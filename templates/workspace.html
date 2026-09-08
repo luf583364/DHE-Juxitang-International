@@ -8,19 +8,32 @@
   <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
   <script type="module" src="{% static 'js/workspace.js' %}"></script>
 </head>
-<body>
+<body class="workspace-screen">
   <a class="skip" href="#content">Skip to content / 跳至内容</a>
   <aside class="sidebar">
     <a class="brand" href="/" aria-label="OECN home">
       <img class="brand-mark" src="{% static 'assets/dhe-brand-seal-sidebar.png' %}" alt="" width="44" height="44">
       <span class="brand-copy"><strong class="brand-wordmark">OECN</strong><small>ORIENTAL MATERIALS</small></span>
     </a>
-    <div class="workspace-label" id="role-label">WORKSPACE</div>
+    <section class="organization-card" aria-label="Current workspace">
+      <span class="organization-avatar" id="organization-initials">OE</span>
+      <span class="organization-copy">
+        <strong id="organization-name">OECN</strong>
+        <small id="role-label">WORKSPACE</small>
+      </span>
+      <span class="organization-state" aria-hidden="true"></span>
+    </section>
     <nav id="navigation" aria-label="Workspace navigation"></nav>
-    <div class="sidebar-bottom"><span class="status-dot"></span><span id="local-note">Local trial · Test data only</span></div>
+    <div class="sidebar-bottom">
+      <span class="sidebar-kicker">YOUR BUSINESS, ORGANIZED</span>
+      <strong id="sidebar-promise">Every next step stays visible.</strong>
+      <span class="trial-note"><span class="status-dot"></span><span id="local-note">Local trial · Test data only</span></span>
+    </div>
   </aside>
   <div class="workspace-body">
-    <header class="topbar"><span id="breadcrumb">Workspace</span><div class="topbar-actions">
+    <header class="topbar">
+      <div class="topbar-heading"><span id="breadcrumb">Workspace</span><strong id="topbar-title">Overview</strong></div>
+      <div class="topbar-actions">
       <button id="refresh-workspace" type="button">Refresh</button><button id="language-toggle" type="button">中文</button><a href="#notifications" id="notification-link"><span id="notification-label">Notifications</span> <span id="unread">0</span></a>
       <details class="account-menu"><summary id="account-label">Account</summary><div><a href="/app/password/" id="password-link">Change password</a><button id="logout" type="button">Sign out</button></div></details>
     </div></header>

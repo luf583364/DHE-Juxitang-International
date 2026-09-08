@@ -169,3 +169,15 @@ class BuyerJourneyTests(LiveServerTestCase):
         expect(buyer.locator('#global-message.error')).to_be_visible()
         expect(buyer.locator('[name=requirements]')).to_have_value('Keep this unsaved customer text')
         self.assertEqual(buyer.request.get(self.live_server_url + '/app/api/inquiries/').json()['inquiries'], [])
+
+    def test_company_review_submission_does_not_discard_unsaved_profile_edits(self):
+        buyer = self.login(self.case.customer.email)
+        self.route(buyer, 'company', '#company-form')
+        original = buyer.locator('#company-form [name=name]').input_value()
+        buyer.locator('#company-form [name=name]').fill(original + ' unsaved')
+        buyer.locator('#submit-company button').click()
+        expect(buyer.locator('#global-message.error')).to_have_text('Save your company edits before submitting this version.')
+        expect(buyer.locator('#company-form [name=name]')).to_have_value(original + ' unsaved')
+        stored = buyer.request.get(self.live_server_url + f'/app/api/companies/{self.case.company.pk}/').json()
+        self.assertEqual(stored['name'], original)
+        self.assertEqual(stored['verification_status'], 'draft')

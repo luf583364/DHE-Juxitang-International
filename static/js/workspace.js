@@ -45,21 +45,38 @@ function bindAction(selector, callback) {
 function go(hash) { const target = '#' + hash.replace(/^#/, ''); if (location.hash === target) render(); else location.hash = target; }
 const app = {root, get user() {return user;}, api, t, esc, notify, go, refresh: () => render(), bindForm, bindAction};
 function head(en, zh, subEn, subZh) {
-  return `<div class="page-head"><div><div class="eyebrow">OECN / ${esc(t('WORKSPACE', '业务工作台'))}</div><h1>${esc(t(en, zh))}</h1><p class="lead">${esc(t(subEn, subZh))}</p></div></div>`;
+  const area = user?.role === 'admin' ? t('ADMINISTRATION','管理后台') : user?.role === 'sales' ? t('SALES WORKSPACE','销售工作台') : t('BUYER WORKSPACE','采购工作台');
+  return `<div class="page-head"><div><div class="eyebrow">OECN / ${esc(area)}</div><h1>${esc(t(en, zh))}</h1><p class="lead">${esc(t(subEn, subZh))}</p></div></div>`;
+}
+function initials(value) {
+  const parts = String(value || 'OECN').trim().split(/\s+/).filter(Boolean);
+  return (parts.length > 1 ? parts.slice(0,2).map(item=>item[0]).join('') : parts[0]?.slice(0,2) || 'OE').toUpperCase();
+}
+function setIdentity(companies = []) {
+  const customer = user.role === 'customer';
+  const name = customer ? (companies[0]?.name || t('Company not linked','尚未关联企业')) : user.role === 'admin' ? t('OECN administration','OECN 管理中心') : t('Assigned customer portfolio','已分配客户组合');
+  document.querySelector('#organization-name').textContent = name;
+  document.querySelector('#organization-initials').textContent = initials(name);
+  document.querySelector('#role-label').textContent = user.role === 'admin' ? t('Administration','管理后台') : user.role === 'sales' ? t('Sales workspace','销售工作台') : t('Buyer workspace','采购工作台');
 }
 function navigation() {
   const customer = user.role === 'customer', admin = user.role === 'admin';
-  const items = [['overview','Overview','工作概览','overview'],['inquiries','Inquiries & quotes','询价与报价','inquiries'],['orders','Orders & contracts','订单与合同','orders'],['company',customer ? 'Company profile' : 'Companies', '企业资料','company'],['files','Files','文件中心','files'],['notifications','Notifications','站内通知','notifications']];
-  if (admin) items.push(['admin-users','Accounts & invitations','账号与邀请','users'],['admin-products','Products','产品管理','products'],['admin-audit','Audit records','操作记录','audit'],['admin-mail','Test outbox','测试发件箱','mail']);
-  document.querySelector('#navigation').innerHTML = items.map(([key,en,zh,glyph]) => `<a href="#${key}" data-nav="${key}"><span class="nav-mark">${icon(glyph)}</span><span>${esc(t(en,zh))}</span></a>`).join('');
-  document.querySelector('#role-label').textContent = state(user.role) + t(' / WORKSPACE',' / 工作台');
-  document.title = t('OECN · Workspace','OECN · 业务工作台');
+  const business = [['overview','Overview','工作概览','overview'],['inquiries','Inquiries & quotes','询价与报价','inquiries'],['orders','Orders & contracts','订单与合同','orders']];
+  const company = [['company',customer ? 'Company profile' : 'Companies',customer ? '企业认证' : '企业管理','company'],['files','Files','文件中心','files'],['notifications','Notifications','站内通知','notifications']];
+  const governance = [['admin-users','Accounts & invitations','账号与邀请','users'],['admin-products','Products','产品管理','products'],['admin-audit','Audit records','操作记录','audit'],['admin-mail','Test outbox','测试发件箱','mail']];
+  const groups = [[admin ? ['Business visibility','业务全局'] : customer ? ['Procurement','采购业务'] : ['Sales operations','销售业务'], business],[admin ? ['Company governance','企业与治理'] : ['Company & records','企业与资料'],company]];
+  if (admin) groups.push([['System control','系统控制'],governance]);
+  const itemHtml = ([key,en,zh,glyph]) => `<a href="#${key}" data-nav="${key}"><span class="nav-mark">${icon(glyph)}</span><span>${esc(t(en,zh))}</span></a>`;
+  document.querySelector('#navigation').innerHTML = groups.map(([label,items])=>`<section class="nav-group"><p>${esc(t(...label))}</p>${items.map(itemHtml).join('')}</section>`).join('');
+  setIdentity();
+  document.title = user.role === 'admin' ? t('OECN · Administration','OECN · 管理后台') : user.role === 'sales' ? t('OECN · Sales workspace','OECN · 销售工作台') : t('OECN · Buyer workspace','OECN · 采购工作台');
   document.querySelector('#navigation').setAttribute('aria-label',t('Workspace navigation','工作台导航'));
   document.querySelector('.skip').textContent=t('Skip to content','跳至正文');
   document.querySelector('#account-label').textContent = user.email;
   document.querySelector('#password-link').textContent = t('Change password','修改密码');
   document.querySelector('#logout').textContent = t('Sign out','退出登录');
   document.querySelector('#local-note').textContent = t('Local trial · Test data only','本地试运行 · 仅限测试数据');
+  document.querySelector('#sidebar-promise').textContent = user.role === 'admin' ? t('Every business rule stays accountable.','让每条业务规则都有据可查。') : user.role === 'sales' ? t('Every assigned customer stays in view.','让每个已分配客户清晰可见。') : t('Every next step stays visible.','让每一步采购都有清晰下一步。');
   document.querySelector('#language-toggle').textContent = lang() === 'zh' ? 'EN' : '中文';
   document.querySelector('#refresh-workspace').textContent = t('Refresh','刷新');
   document.querySelector('#notification-label').innerHTML = icon('notifications')+`<span>${t('Notifications','通知')}</span>`;
@@ -71,10 +88,37 @@ async function unread() {
 async function overview() {
   const [inq, ord, companies] = await Promise.all([api('inquiries/'),api('orders/'),api('companies/')]);
   const queries = inq.inquiries, orders = ord.orders;
-  root.innerHTML = head('A clearer path to your next order.', '让下一笔合作，清晰向前。', 'Your company, inquiries and contracts — in one place.', '企业、询价与合同，在同一处推进。') +
-    `<div class="stats">${[[t('Inquiries','询价'),queries.length,'inquiries'],[t('Awaiting contract','待合同确认'),orders.filter(o=>o.status==='pending_contract').length,'orders'],[t('In execution','执行中'),orders.filter(o=>o.status==='executing').length,'execution'],[t('Companies','企业'),companies.companies.length,'company']].map(([label,n,glyph])=>`<div class="stat"><div class="stat-heading"><small>${esc(label)}</small>${icon(glyph)}</div><strong>${n}</strong></div>`).join('')}</div>`+
-    `<div class="grid-2"><a class="link-card" href="${user.role==='customer'?'#inquiry-new':'#inquiries'}"><div class="eyebrow">01 / ${t('MATERIALS','材料')}</div><h2>${t('From a material to a quotation','从一个型号，到一份报价')} ↗</h2><p class="lead">${t('One inquiry, one grade. Your requirements stay in their original language.','单张询价对应单个型号，原始需求按填写语言保留。')}</p></a><a class="link-card" href="#company"><div class="eyebrow">02 / ${t('COMPANY','企业')}</div><h2>${t('Company verification','企业资料审核')} ↗</h2><p class="lead">${t('Inquire at any time. Company approval is required to accept a quotation.','可先提交询价；接受报价生成订单前，须通过企业审核。')}</p></a></div>`+
-    `<section class="panel" style="margin-top:24px"><div class="panel-head"><h2>${t('Recent inquiries','最近询价')}</h2><a href="#inquiries">${t('View all','查看全部')} →</a></div>${queries.length ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>${t('Grade','型号')}</th><th>${t('Company','企业')}</th><th>${t('Status','状态')}</th></tr></thead><tbody>${queries.slice(0,5).map(q=>`<tr><td><a href="#inquiry-${q.id}">RFQ-${q.id}</a></td><td>${esc(q.product?.model || t('Material selection','待选型'))}</td><td>${esc(q.company_name)}</td><td>${badge(q.status)}</td></tr>`).join('')}</tbody></table></div>` : empty()}</section>`;
+  setIdentity(companies.companies);
+  if (user.role === 'admin') return adminOverview({queries,orders,companies:companies.companies});
+  const customer = user.role === 'customer', company = companies.companies[0];
+  const metrics = [[t('Inquiries','询价'),queries.length,'inquiries'],[t('Awaiting contract','待合同确认'),orders.filter(o=>o.status==='pending_contract').length,'orders'],[t('In execution','执行中'),orders.filter(o=>o.status==='executing').length,'execution'],[customer?t('Company status','企业状态'):t('Assigned companies','已分配企业'),customer?(company?state(company.verification_status):'—'):companies.companies.length,'company']];
+  root.innerHTML = head(customer ? 'Good to have you back.' : 'Keep every customer moving.', customer ? '欢迎回来，采购工作从这里继续。' : '让每个客户，都有清晰的下一步。', customer ? 'Track verification, inquiries, quotations and contracts from one calm workspace.' : 'Your assigned companies, inquiries and orders — in one operational view.', customer ? '企业认证、询价、报价与合同，集中在一个清晰的工作台。' : '集中查看已分配企业、询价与订单。') +
+    `<section class="workspace-welcome"><div><div class="eyebrow">${customer?t('NEXT ACTION','下一步'):t('TODAY\'S PORTFOLIO','今日客户')}</div><h2>${customer?t('Start with a material, finish with a traceable order.','从选材料开始，到可追溯的订单。'):t('Prioritize the requests that need your response.','优先处理等待响应的客户需求。')}</h2><p>${customer?t('One inquiry corresponds to one grade. All quotation and contract versions remain visible.','一张询价对应一个型号，报价与合同版本全程留痕。'):t('Only customers assigned to you appear here.','此处仅展示分配给你的客户。')}</p></div><a class="primary-action" href="${customer?'#inquiry-new':'#inquiries'}">${customer?t('Create an inquiry','创建询价'):t('Review inquiries','处理询价')} <span>↗</span></a></section>`+
+    metricCards(metrics)+
+    `<div class="overview-grid"><section class="panel recent-panel"><div class="panel-head"><div><div class="eyebrow">01 / ${t('PROCUREMENT','采购进度')}</div><h2>${t('Recent inquiries','最近询价')}</h2></div><a href="#inquiries">${t('View all','查看全部')} →</a></div>${inquiryTable(queries)}</section>${companySummary(company,customer,companies.companies.length)}</div>`+
+    `<section class="quick-actions"><div class="section-intro"><div class="eyebrow">03 / ${t('SHORTCUTS','快捷入口')}</div><h2>${t('Continue the work','继续处理')}</h2></div><div class="quick-action-list"><a href="${customer?'#inquiry-new':'#inquiries'}">${icon('inquiries')}<span><strong>${customer?t('New material inquiry','新建材料询价'):t('Inquiry queue','询价队列')}</strong><small>${customer?t('Select one grade and describe the requirement.','选择单个型号并填写需求。'):t('Review requirements and publish quotations.','查看需求并发布报价。')}</small></span><b>↗</b></a><a href="#orders">${icon('orders')}<span><strong>${t('Orders & contracts','订单与合同')}</strong><small>${t('Review locked terms and contract versions.','核对锁定条款与合同版本。')}</small></span><b>↗</b></a></div></section>`;
+}
+function metricCards(metrics) {
+  return `<div class="stats">${metrics.map(([label,n,glyph])=>`<article class="stat"><div class="stat-heading"><small>${esc(label)}</small>${icon(glyph)}</div><strong>${esc(String(n))}</strong><span class="stat-rule"></span></article>`).join('')}</div>`;
+}
+function inquiryTable(queries) {
+  return queries.length ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>${t('Grade','型号')}</th><th>${t('Company','企业')}</th><th>${t('Status','状态')}</th></tr></thead><tbody>${queries.slice(0,5).map(q=>`<tr><td><a href="#inquiry-${q.id}">RFQ-${q.id}</a></td><td>${esc(q.product?.model || t('Material selection','待选型'))}</td><td>${esc(q.company_name)}</td><td>${badge(q.status)}</td></tr>`).join('')}</tbody></table></div>` : empty('No inquiries yet. Create one from a product grade when you are ready.','暂无询价，可从产品型号开始创建。');
+}
+function companySummary(company,customer,count) {
+  const status = company ? state(company.verification_status) : t('Not linked','未关联');
+  const approved = company?.verification_status === 'approved';
+  return `<aside class="panel company-summary"><div class="eyebrow">02 / ${customer?t('COMPANY READINESS','企业准备'):t('PORTFOLIO','客户组合')}</div><div class="summary-title"><span class="summary-seal">${esc(initials(company?.name))}</span><div><h2>${esc(customer?(company?.name||t('Company profile','企业资料')):t('Assigned companies','已分配企业'))}</h2><p>${customer?badge(company?.verification_status||'draft'):`<strong class="portfolio-count">${count}</strong> ${t('companies','家企业')}`}</p></div></div><div class="summary-rule"></div><h3>${customer?(approved?t('Verified and ready','审核已通过'):t('Verification is the next gate','企业审核是下一道关口')):t('Access follows sales assignment','权限遵循销售分配')}</h3><p class="lead">${customer?(approved?t('You can accept a valid latest quotation and generate an order.','可接受最新且有效的报价并生成订单。'):t(`Current status: ${status}. You may submit inquiries now; approval is required before accepting a quotation.`,`当前状态：${status}。可先提交询价，接受报价前须通过审核。`)):t('Only inquiries, orders and files from assigned customers are available.','仅可查看已分配客户的询价、订单和文件。')}</p><a class="summary-link" href="#company">${customer?t('Open company profile','打开企业资料'):t('View assigned companies','查看已分配企业')} <span>→</span></a></aside>`;
+}
+async function adminOverview({queries,orders,companies}) {
+  const [accounts,invites,products] = await Promise.all([api('accounts/'),api('invitations/'),api('products/')]);
+  const pending = companies.filter(item=>item.verification_status==='pending').length;
+  const openInvites = invites.invitations.filter(item=>!item.consumed_at&&!item.revoked_at&&new Date(item.expires_at)>new Date()).length;
+  const activeProducts = products.products.filter(item=>item.is_active).length;
+  root.innerHTML = head('Control the system without losing the business context.','把系统治理，放回真实业务现场。','Review companies, accounts, products and records from one accountable workspace.','企业审核、账号、产品与操作记录，在同一套可追溯工作台中管理。')+
+    `<section class="workspace-welcome admin-welcome"><div><div class="eyebrow">${t('ADMIN COMMAND CENTRE','管理控制台')}</div><h2>${pending?t(`${pending} company review${pending===1?'':'s'} need attention.`,`${pending} 家企业等待审核。`):t('No company reviews are waiting.','当前没有待审核企业。')}</h2><p>${t('Business data remains separated by role; every critical operation leaves a record.','业务数据按角色隔离，关键操作全部留痕。')}</p></div><a class="primary-action" href="#company">${t('Review companies','审核企业')} <span>↗</span></a></section>`+
+    metricCards([[t('Pending reviews','待企业审核'),pending,'company'],[t('Active accounts','启用账号'),accounts.users.filter(item=>item.is_active).length,'users'],[t('Active products','上架产品'),activeProducts,'products'],[t('Open invitations','有效邀请'),openInvites,'mail']])+
+    `<div class="overview-grid admin-overview-grid"><section class="panel command-panel"><div class="panel-head"><div><div class="eyebrow">01 / ${t('GOVERNANCE','治理事项')}</div><h2>${t('Administrative work','管理工作')}</h2></div></div><div class="command-list"><a href="#company"><span class="command-index">01</span><span><strong>${t('Company review & assignment','企业审核与销售分配')}</strong><small>${t('Review submitted profiles and assign responsible sales.','审核企业资料并分配负责销售。')}</small></span><b>${pending}</b></a><a href="#admin-users"><span class="command-index">02</span><span><strong>${t('Accounts & invitations','账号与邀请')}</strong><small>${t('Invite trial users and link customer accounts to companies.','邀请试用账号并关联客户企业。')}</small></span><b>${openInvites}</b></a><a href="#admin-products"><span class="command-index">03</span><span><strong>${t('Product catalogue','产品目录')}</strong><small>${t('Maintain bilingual content, units, documents and availability.','维护双语介绍、单位、附件与上下架。')}</small></span><b>${products.products.length}</b></a></div></section><aside class="panel control-summary"><div class="eyebrow">02 / ${t('CONTROL & TRACE','控制与追溯')}</div><h2>${t('System records','系统记录')}</h2><p class="lead">${t('Audit events are read-only. Test messages stay in the local outbox and are not sent externally.','操作记录只读；测试邮件只进入本地发件箱，不对外发送。')}</p><div class="control-links"><a href="#admin-audit">${icon('audit')}<span>${t('Audit records','操作记录')}</span><b>→</b></a><a href="#admin-mail">${icon('mail')}<span>${t('Test outbox','测试发件箱')}</span><b>→</b></a><a href="#notifications">${icon('notifications')}<span>${t('System notifications','系统通知')}</span><b>→</b></a></div></aside></div>`+
+    `<section class="panel recent-panel"><div class="panel-head"><div><div class="eyebrow">03 / ${t('BUSINESS VISIBILITY','业务全局')}</div><h2>${t('Recent inquiries','最近询价')}</h2></div><a href="#inquiries">${t('View all','查看全部')} →</a></div>${inquiryTable(queries)}</section>`;
 }
 const eventNames = {
   ...extraEvents,
@@ -122,7 +166,10 @@ async function render() {
   const activeKey = route.startsWith('inquiry') ? 'inquiries' : route.startsWith('order') ? 'orders' : route.startsWith('company') ? 'company' : route.startsWith('admin-product') ? 'admin-products' : route;
   const selected=document.querySelector(`[data-nav="${CSS.escape(activeKey)}"]`);
   selected?.classList.add('active');selected?.setAttribute('aria-current','page');
-  document.querySelector('#breadcrumb').textContent = document.querySelector('.active')?.textContent || t('Workspace','工作台');
+  const activeLabel = selected?.querySelector('span:last-child')?.textContent || t('Workspace','工作台');
+  const areaLabel = user.role === 'admin' ? t('Administration','管理后台') : user.role === 'sales' ? t('Sales workspace','销售工作台') : t('Buyer workspace','采购工作台');
+  document.querySelector('#breadcrumb').textContent = `OECN / ${areaLabel}`;
+  document.querySelector('#topbar-title').textContent = activeLabel;
   root.innerHTML=empty('Loading…','正在加载…'); root.setAttribute('aria-busy','true'); navigating=true;
   try {
     if(route==='overview') await overview();

@@ -16,7 +16,7 @@ class WorkspaceVisualTests(LiveServerTestCase):
         page = self.login(self.case.customer.email)
         page.locator('#language-toggle').click()
         expect(page.locator('html')).to_have_attribute('lang', 'zh-CN')
-        page.wait_for_function('document.querySelector("#content").getAttribute("aria-busy") !== "true"')
+        expect(page.locator('#content')).not_to_have_attribute('aria-busy', 'true')
         expect(page.locator('#navigation a')).to_have_count(6)
         expect(page.locator('#navigation a svg.ui-icon')).to_have_count(6)
         expect(page.locator('.stat .ui-icon')).to_have_count(4)
@@ -56,3 +56,22 @@ class WorkspaceVisualTests(LiveServerTestCase):
         # Every explicit label targets exactly one input, including six file inputs.
         self.assertEqual(page.locator('label[for]').evaluate_all('(els)=>els.filter(el=>document.querySelectorAll(`[id="${el.htmlFor}"]`).length!==1).length'),0)
         page.screenshot(path=str(output / 'workspace-company-current.png'), full_page=True)
+
+    def test_admin_overview_uses_same_system_and_remains_reachable_on_short_screens(self):
+        page = self.login(self.case.admin.email)
+        expect(page.locator('#navigation a')).to_have_count(10)
+        expect(page.locator('#organization-name')).to_have_text('OECN 管理中心')
+        expect(page.locator('#role-label')).to_have_text('管理后台')
+        expect(page.locator('.stat')).to_have_count(4)
+        expect(page.locator('.command-list a')).to_have_count(3)
+        expect(page.locator('.control-links a')).to_have_count(3)
+        output = Path(__file__).resolve().parents[2] / 'test-results'
+        output.mkdir(exist_ok=True)
+        page.screenshot(path=str(output / 'workspace-admin-overview.png'), full_page=True)
+        page.set_viewport_size({'width': 1024, 'height': 600})
+        self.assertFalse(page.evaluate('document.documentElement.scrollWidth > innerWidth'))
+        last = page.locator('#navigation a').last
+        last.scroll_into_view_if_needed()
+        expect(last).to_be_visible()
+        self.assertGreater(page.locator('.sidebar').evaluate('(el)=>el.scrollTop'), 0)
+        page.screenshot(path=str(output / 'workspace-admin-short.png'), full_page=False)
