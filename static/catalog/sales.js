@@ -29,7 +29,7 @@
     $('#grade-preview-image').alt = materialAlt(product.family);
     $('#grade-preview-model').textContent = product.model;
     $('#grade-preview-family').textContent = familyName(product.family);
-    $('#grade-preview-quote').href = inquiryURL(product.id);
+    setBusinessTarget($('#grade-preview-quote'), inquiryURL(product.id));
     $('#grade-description').textContent = product['description_' + language] || '';
     $('#grade-unit').textContent = text('Unit: ', '单位：') + (product.unit === 't' ? text('tonne', '吨') : text('kg', '千克'));
     const documentLink = $('#grade-document');
@@ -112,6 +112,30 @@
   $('#grade-search').addEventListener('input', renderProducts);
 
   const inquiryURL = (id) => id ? '/app/?product=' + encodeURIComponent(id) + '#inquiry-new' : '/app/#inquiry-new';
+  let businessSession = null;
+  let businessSessionKnown = false;
+  const sessionPromise = fetch('/app/api/session/', {credentials: 'same-origin', cache: 'no-store'})
+    .then(response => response.ok ? response.json() : null).catch(() => null).then(session => {
+      businessSession = session;
+      businessSessionKnown = true;
+      $$('[data-inquiry-link],[data-workspace-link]').forEach(link => setBusinessTarget(link, link.dataset.businessTarget || link.getAttribute('href')));
+      return session;
+    });
+  const loginURL = target => '/app/login/?next=' + encodeURIComponent(target);
+  function setBusinessTarget(link, target) {
+    link.dataset.businessTarget = target;
+    link.href = businessSessionKnown && !businessSession?.user ? loginURL(target) : target;
+  }
+  $$('[data-inquiry-link],[data-workspace-link]').forEach(link => {
+    setBusinessTarget(link, link.getAttribute('href'));
+    link.addEventListener('click', async event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const session = await sessionPromise;
+      const target = link.dataset.businessTarget;
+      location.assign(session?.user ? target : loginURL(target));
+    });
+  });
   function refreshStatus() {
     $('#catalog-status').textContent = loadState === 'loading'
       ? text('Loading material grades…', '正在加载产品型号…')
@@ -141,7 +165,7 @@
     $$('[data-family]').forEach(card => {
       const matches = products.filter(item => item.family === card.dataset.family);
       card.querySelector('.family-models').textContent = matches.map(item => item.model).join(' / ');
-      card.querySelector('[data-inquiry-link]').href = inquiryURL(matches[0]?.id);
+      setBusinessTarget(card.querySelector('[data-inquiry-link]'), inquiryURL(matches[0]?.id));
     });
     updateSpecimenCaption();
   }

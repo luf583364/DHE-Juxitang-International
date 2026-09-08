@@ -1,10 +1,12 @@
 import secrets
 from pathlib import Path
 from django.test import LiveServerTestCase
+from django.core.management import call_command
 from playwright.sync_api import sync_playwright
 from accounts.models import User
 from accounts.services import create_invitation
 from tests.factories import account_case
+from trading.models import Product
 
 
 class AuthBrowserTests(LiveServerTestCase):
@@ -13,6 +15,8 @@ class AuthBrowserTests(LiveServerTestCase):
 
     def setUp(self):
         self.case = account_case()
+        call_command('seed_products', verbosity=0)
+        self.product = Product.objects.get(model='PPH Y40')
         self.password = secrets.token_urlsafe(24)
         self.case.customer.set_password(self.password)
         self.case.customer.save()
@@ -64,3 +68,20 @@ class AuthBrowserTests(LiveServerTestCase):
         self.page.screenshot(path=str(output / 'auth-mobile.png'), full_page=True)
         self.page.reload()
         self.assertEqual(self.page.locator('h2').inner_text(), '欢迎回来。')
+
+    def test_home_workspace_and_selected_quote_continue_after_login(self):
+        product = self.product
+        self.page.goto(self.live_server_url + '/')
+        workspace = self.page.locator('[data-workspace-link]')
+        workspace.wait_for()
+        self.assertTrue(workspace.is_visible())
+        self.page.wait_for_function("document.querySelector('[data-workspace-link]').getAttribute('href').startsWith('/app/login/')")
+        self.page.wait_for_function(f"document.querySelector('#grade-preview-quote').dataset.businessTarget.includes('product={product.pk}')")
+        self.page.locator('#grade-preview-quote').click()
+        self.page.wait_for_url(lambda url: '/app/login/?next=' in url)
+        self.page.locator('[name=email]').fill(self.case.customer.email)
+        self.page.locator('[name=password]').fill(self.password)
+        self.page.locator('button[type=submit]').click()
+        self.page.wait_for_url(f'{self.live_server_url}/app/?product={product.pk}#inquiry-new')
+        self.page.locator('#inquiry-form').wait_for()
+        self.assertEqual(self.page.locator('[name=product_id]').input_value(), str(product.pk))

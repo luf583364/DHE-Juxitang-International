@@ -69,8 +69,13 @@
       form.querySelectorAll('input[type=password]').forEach(input => { input.value = ''; });
       if (mode === 'login') {
         const next = new URL(new URLSearchParams(location.search).get('next') || '/app/', location.origin);
-        const product = next.origin === location.origin && next.pathname === '/app/' ? next.searchParams.get('product') : null;
-        location.assign(product && /^\d+$/.test(product) ? `/app/?product=${product}#inquiry-new` : '/app/');
+        let target = '/app/';
+        if (next.origin === location.origin && next.pathname === '/app/') {
+          const product = next.searchParams.get('product');
+          if (product && /^\d+$/.test(product)) target = `/app/?product=${product}#inquiry-new`;
+          else if (next.hash === '#inquiry-new') target = '/app/#inquiry-new';
+        }
+        location.assign(target);
         return;
       }
       invitation = '';
