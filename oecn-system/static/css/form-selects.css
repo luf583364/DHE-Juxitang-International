@@ -1,0 +1,20 @@
+/* Shared native dropdown treatment for account associations, invitations and product fields. */
+:is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select { min-height:44px; padding:11px 14px; border-radius:10px; border-color:#cbd4db; background:#fff; font-size:13px; text-align:left; white-space:nowrap; text-overflow:ellipsis; transition:border-color .15s,box-shadow .15s; }
+:is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select:hover:not(:disabled) { border-color:#b79988; }
+:is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select:focus { border-color:#ac5638; outline:2px solid #ac5638; outline-offset:2px; }
+
+/* Native customizable selects retain form submission and keyboard navigation. */
+.invitation-form .field select:disabled { color:#8b969f; background:#f2f4f5; border-color:#dfe4e8; cursor:not-allowed; }
+@supports (appearance:base-select) {
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select,
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select::picker(select) { appearance:base-select; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select { align-items:center; gap:12px; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select::picker-icon { color:#70818b; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) select::picker(select) { margin-top:6px; padding:6px; border:1px solid #d8dfe4; border-radius:12px; background:#fff; box-shadow:0 10px 28px #26374424; max-height:280px; overflow:auto; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) option { padding:11px 12px; min-height:42px; border-radius:7px; color:#415563; font-size:13px; white-space:normal; overflow-wrap:anywhere; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) option + option { margin-top:3px; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) option:hover,
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) option:focus { background:#f7f1ed; outline:none; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) option:checked { background:#f3e6de; color:#944426; font-weight:600; }
+ :is(.accounts-panel .member-form, .product-editor .field, .invitation-form .field, #inquiry-form .field) option::checkmark { color:#a34c2e; }
+}

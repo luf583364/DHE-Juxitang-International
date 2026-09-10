@@ -1,0 +1,133 @@
+"""Real list API, filters and navigation in an isolated browser/database."""
+from datetime import timedelta
+from concurrent.futures import ThreadPoolExecutor
+from django.db import connections
+from pathlib import Path
+from django.conf import settings
+from django.test import LiveServerTestCase, override_settings
+from django.utils import timezone
+from playwright.sync_api import expect
+from tests.e2e import test_buyer_flow as buyer_flow
+from trading.models import Inquiry, Product
+from trading.quote_models import QuoteRevision
+
+
+@override_settings(MIDDLEWARE=[m for m in settings.MIDDLEWARE if m != 'config.middleware.LocalTrialMiddleware'])
+class InquiryLayoutTests(LiveServerTestCase):
+    host='127.0.0.1'
+    port=0
+    login=buyer_flow.BuyerJourneyTests.login
+    route=buyer_flow.BuyerJourneyTests.route
+    tearDown=buyer_flow.BuyerJourneyTests.tearDown
+
+    def setUp(self):
+        buyer_flow.BuyerJourneyTests.setUp(self)
+        try:
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                executor.submit(self.seed_inquiries).result()
+        except BaseException:
+            self.tearDown()
+            raise
+
+    def seed_inquiries(self):
+        try:
+            self.create_inquiries()
+        finally:
+            connections.close_all()
+
+    def test_draft_footer_actions(self):
+        page=self.login(self.case.customer.email)
+        self.route(page,'inquiry-new','#inquiry-form')
+        expect(page.locator('#content')).not_to_have_attribute('aria-busy','true')
+        page.locator('#language-toggle').click()
+        expect(page.locator('#content')).not_to_have_attribute('aria-busy','true')
+        page.set_viewport_size({'width':1920,'height':1000})
+        actions=page.locator('.inquiry-form-actions')
+        back=actions.locator('a')
+        save=actions.locator('button')
+        actions.scroll_into_view_if_needed()
+        b,s=back.bounding_box(),save.bounding_box()
+        self.assertLess(b['x'],s['x'])
+        self.assertAlmostEqual(b['height'],s['height'],delta=1)
+        self.assertAlmostEqual(s['x']+s['width'],actions.bounding_box()['x']+actions.bounding_box()['width'],delta=1)
+        output=Path(__file__).resolve().parents[2]/'test-results'
+        output.mkdir(exist_ok=True)
+        page.screenshot(path=str(output/'inquiry-footer-updated.png'))
+        page.locator('#inquiry-form [name=quantity]').fill('100')
+        page.evaluate('window.confirm=()=>false')
+        back.click()
+        expect(page.locator('#inquiry-form [name=quantity]')).to_have_value('100')
+        save.click()
+        expect(page.locator('#global-message')).to_contain_text('草稿已保存')
+        page.locator('.inquiry-back').click()
+        expect(page.locator('.inquiry-management')).to_be_visible()
+        self.route(page,'inquiry-new','#inquiry-form')
+        page.set_viewport_size({'width':390,'height':1000})
+        actions.scroll_into_view_if_needed()
+        self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        self.assertAlmostEqual(back.bounding_box()['width'],save.bounding_box()['width'],delta=1)
+
+    def create_inquiries(self):
+        self.rows=[]
+        for index,(status,destination) in enumerate([('draft','Bangkok'),('submitted','Singapore'),('submitted','Hamburg'),('ordered','Rotterdam'),('submitted','Shanghai')]):
+            product=Product.objects.all()[index]
+            row=Inquiry.objects.create(company=self.case.company,created_by=self.case.customer,
+                product=product,status=status,quantity_milli=(index+1)*10000,unit=product.unit,currency='USD',
+                details={'destination':destination,'delivery_date':'2099-10-12','trade_terms':'FOB'})
+            self.rows.append(row)
+            if index in (2,4):
+                QuoteRevision.objects.create(inquiry=row,version=1,inquiry_revision=row.revision,
+                    status='published',quantity_milli=10000,unit=product.unit,currency='USD',
+                    unit_price_10000=10000,total_minor=1000,expires_at=timezone.now()+timedelta(days=7 if index==2 else -1),
+                    inquiry_snapshot={},created_by=self.case.sales)
+        Inquiry.objects.create(company=self.case.other_company,created_by=self.case.outsider,
+            details={'destination':'PRIVATE OTHER COMPANY'})
+
+    def test_preview_layout_filters_search_navigation_and_scope(self):
+        page=self.login(self.case.customer.email)
+        page.locator('#language-toggle').click()
+        page.locator('#navigation [data-nav=inquiries]').click()
+        expect(page.locator('.inquiry-management h1')).to_have_text('从采购需求，到明确报价。')
+        expect(page.locator('#inquiry-form')).to_have_count(0)
+        expect(page.locator('#inquiry-table tbody tr')).to_have_count(5)
+        expect(page.locator('#inquiry-table')).not_to_contain_text('PRIVATE OTHER COMPANY')
+        expect(page.locator('#inquiry-count')).to_have_text('共 5 条记录')
+        output=Path(__file__).resolve().parents[2]/'test-results'
+        output.mkdir(exist_ok=True)
+        for width in [360,390,768,1024,1440,1920]:
+            page.set_viewport_size({'width':width,'height':1000})
+            if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
+                page.screenshot(path=str(output/'inquiries-overflow.png'),full_page=True)
+                self.fail(str((width,page.locator('body *').evaluate_all('(els)=>els.filter(el=>el.getBoundingClientRect().right>innerWidth).slice(0,12).map(el=>[el.tagName,el.className,el.getBoundingClientRect().width])'))))
+            if width in [390,1920]:
+                page.screenshot(path=str(output/f'inquiries-aligned-{width}.png'),full_page=True)
+        for status,count in [('draft',1),('awaiting_quote',2),('awaiting_confirmation',1),('ordered',1)]:
+            control=page.locator(f'[data-inquiry-filter={status}]')
+            control.click()
+            expect(control).to_have_attribute('aria-pressed','true')
+            expect(page.locator('#inquiry-table tbody tr')).to_have_count(count)
+        page.locator('[data-inquiry-filter=awaiting_quote]').click()
+        page.locator('#inquiry-search').fill(' shangHAI ')
+        expect(page.locator('#inquiry-table tbody tr')).to_have_count(1)
+        expect(page.locator('#inquiry-table')).to_contain_text('Shanghai')
+        page.locator('#inquiry-search').fill('Hamburg')
+        expect(page.locator('#inquiry-table .empty')).to_be_visible()
+        page.locator('[data-inquiry-filter=all]').click()
+        expect(page.locator('#inquiry-table tbody tr')).to_have_count(1)
+        page.locator('#inquiry-search').fill(f'RFQ-{self.rows[0].pk}')
+        page.locator('.inquiry-view').click()
+        expect(page.locator('#inquiry-form')).to_be_visible()
+        expect(page.locator('#inquiry-form [name=destination]')).to_have_value('Bangkok')
+        page.locator('#navigation [data-nav=inquiries]').click()
+        page.locator('.inquiry-create').click()
+        expect(page.locator('#inquiry-form')).to_be_visible()
+        expect(page.locator('#inquiry-form [name=destination]')).to_have_value('')
+        page.locator('#navigation [data-nav=inquiries]').click()
+        page.locator('#language-toggle').click()
+        expect(page.locator('.inquiry-management h1')).to_have_text('From requirements to a clear quotation.')
+        sales=self.login(self.case.sales.email)
+        self.route(sales,'inquiries','.inquiry-list-card')
+        expect(sales.locator('.inquiry-create')).to_have_count(0)
+        expect(sales.locator('#inquiry-table tbody tr')).to_have_count(5)
+        expect(sales.locator('#inquiry-table')).to_contain_text(self.case.company.name)
+        expect(sales.locator('#inquiry-table')).not_to_contain_text('PRIVATE OTHER COMPANY')

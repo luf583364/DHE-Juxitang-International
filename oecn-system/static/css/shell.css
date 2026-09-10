@@ -1,0 +1,61 @@
+/* Shared geometry stays stable across routes and during API requests. */
+html { scrollbar-gutter: stable; }
+@supports not (scrollbar-gutter: stable) { html { overflow-y: scroll; } }
+.workspace-screen { font-family:Aptos,"Source Han Sans SC","Microsoft YaHei",sans-serif; }
+.workspace-screen .sidebar { width:250px; padding:30px 18px 20px; }
+.workspace-screen .workspace-body { margin-left:250px; }
+.workspace-screen .topbar { height:85px; padding:0 36px; }
+.workspace-screen main { max-width:1560px; padding:36px 44px 0; min-height:calc(100vh - 150px); }
+#content :is(.page-head,.dashboard-heading) { display:flex; align-items:center; justify-content:space-between; gap:28px; min-height:110px; margin:0 0 28px; }
+#content :is(.page-head,.dashboard-heading)>div:first-child { min-width:0; }
+#content :is(.page-head,.dashboard-heading) .eyebrow { font:600 9px/1.5 Bahnschrift,sans-serif; letter-spacing:.15em; margin:0; color:#687c89; }
+#content :is(.page-head,.dashboard-heading) h1 { margin:12px 0 9px; font-size:32px; line-height:1.35; letter-spacing:-.03em; font-weight:650; color:#263744; }
+#content :is(.page-head,.dashboard-heading) :is(p,.lead) { margin:0; font-size:13px; line-height:1.6; color:#617381; }
+#content[aria-busy=true] { cursor:progress; }
+.workspace-screen .topbar-actions { gap:16px; }
+.workspace-screen .topbar #refresh-workspace { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:124px; min-height:42px; padding:8px 12px; border:1px solid #cbd4db; border-radius:8px; background:#fff; color:#415563; font-size:12px; font-weight:600; }
+.workspace-screen #refresh-workspace::before { content:none; }
+.workspace-screen #refresh-workspace .ui-icon { width:18px; height:18px; }
+.workspace-screen .topbar #refresh-workspace:hover:not(:disabled) { color:#963f24; border-color:#c49a86; background:#fcf6f2; }
+.workspace-screen .topbar #refresh-workspace[aria-busy=true] { opacity:1; color:#963f24; background:#f5e8e1; cursor:progress; }
+.workspace-screen #refresh-workspace[aria-busy=true] .ui-icon { animation:toolbar-refresh 1s linear infinite; }
+.workspace-screen .topbar #language-toggle { display:inline-grid; grid-template-columns:1fr 1fr; gap:3px; min-width:108px; min-height:42px; padding:4px; border:1px solid #d5b8aa; border-radius:9px; background:#f8f2ee; color:#715a4f; font-size:12px; font-weight:650; }
+.workspace-screen #language-toggle>span { display:grid; place-items:center; min-width:44px; padding:5px 8px; border-radius:5px; line-height:1.5; }
+.workspace-screen #language-toggle .is-current { background:#a34c2e; color:#fff; box-shadow:0 1px 3px #572b2424; }
+.workspace-screen .topbar #language-toggle:hover:not(:disabled) { border-color:#a34c2e; background:#f1e3da; }
+@keyframes toolbar-refresh { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .workspace-screen #refresh-workspace .ui-icon { animation:none !important; } }
+@media(max-width:1200px) and (min-width:761px) {
+ .workspace-screen .sidebar { width:205px; padding-inline:13px; }
+ .workspace-screen .workspace-body { margin-left:205px; }
+ .workspace-screen .topbar { padding-inline:24px; }
+ .workspace-screen main { padding:30px 24px 0; }
+}
+@media(max-width:1050px) {
+ #content :is(.page-head,.dashboard-heading) { align-items:flex-start; flex-wrap:wrap; gap:20px; }
+}
+@media(max-width:1050px) and (min-width:761px) {
+ .workspace-screen .topbar { height:auto; min-height:85px; flex-wrap:wrap; gap:8px; padding-block:12px; }
+ .workspace-screen .topbar-heading { flex:1 1 100%; }
+ .workspace-screen .topbar-actions { width:100%; min-width:0; gap:10px; }
+ .workspace-screen .topbar-actions .account-menu { flex:1; min-width:0; }
+ .workspace-screen .account-menu summary { max-width:100%; white-space:nowrap; }
+ .workspace-screen .topbar #refresh-workspace { width:44px; min-width:44px; padding:10px; }
+ .workspace-screen #refresh-workspace>span { display:none; }
+}
+@media(max-width:760px) {
+ .workspace-screen .topbar-actions { gap:6px; width:100%; flex-wrap:nowrap; }
+ .workspace-screen .topbar-actions .account-menu { flex:1; min-width:0; }
+ .workspace-screen .account-menu summary { max-width:100%; white-space:nowrap; }
+ .workspace-screen #notification-link { gap:4px; padding-inline:3px; flex-shrink:0; }
+ .workspace-screen .topbar #refresh-workspace { width:44px; min-width:44px; padding:10px; }
+ .workspace-screen #refresh-workspace>span { display:none; }
+ .workspace-screen .topbar #language-toggle { min-width:100px; }
+ .workspace-screen .sidebar { position:static; width:auto; padding:15px 16px 8px; }
+ .workspace-screen .workspace-body { margin:0; }
+ .workspace-screen .topbar { height:auto; min-height:74px; padding:12px 20px; }
+ .workspace-screen main { padding:24px 18px 0; }
+ #content :is(.page-head,.dashboard-heading) { flex-direction:column; min-height:110px; margin-bottom:24px; }
+ #content :is(.page-head,.dashboard-heading) h1 { font-size:26px; }
+ #content :is(.page-head,.dashboard-heading) :is(p,.lead) { font-size:12px; }
+}

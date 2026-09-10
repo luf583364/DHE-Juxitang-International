@@ -1,0 +1,100 @@
+.company-directory { color:#263744; }
+.directory-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:#fff; border:1px solid #dce3e7; border-radius:12px; padding:25px 0; margin-bottom:24px; }
+.directory-metric { display:flex; gap:16px; padding:0 26px; border-right:1px solid #e6ebed; }
+.directory-metric:last-child { border-right:0; }
+.directory-metric-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:10px; background:#edf2f4; color:#597380; flex:none; }
+.directory-metric-icon.pending { background:#fbefd9; color:#9c702e; }
+.directory-metric-icon.approved { background:#eaf1e8; color:#63805a; }
+.directory-metric-icon.incomplete { background:#f6e9e1; color:#ad6344; }
+.directory-metric>div>span { font-size:13px; font-weight:550; color:#546875; }
+.directory-metric strong { display:block; margin:8px 0; font:600 30px/1 Bahnschrift,sans-serif; }
+.directory-metric small { font-size:11px; color:#75848e; }
+.directory-layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; align-items:stretch; }
+.directory-list { display:flex; flex-direction:column; min-width:0; border:1px solid #dce3e7; border-radius:12px; background:#fff; overflow:hidden; }
+.directory-side { display:contents; }
+.directory-list,.directory-create { grid-row:1; }
+.directory-create { grid-column:2; }
+.directory-list-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:25px 26px 20px; }
+.directory-list-heading .eyebrow,.directory-create .eyebrow { font-size:9px; letter-spacing:.14em; margin:0 0 9px; color:#8d6a53; }
+.directory-list h2 { margin:0; font-size:20px; font-weight:650; }
+.directory-list-heading p { margin:7px 0 0; font-size:12px; color:#74838d; }
+.directory-total { padding:6px 11px; border-radius:20px; background:#f0f4f5; color:#667b87; font-size:12px; white-space:nowrap; }
+.directory-tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding:0 26px 20px; }
+.directory-filters { display:flex; gap:4px; flex-wrap:wrap; }
+.directory-filters button { min-height:36px; padding:8px 11px; border:0; background:transparent; color:#647785; border-radius:7px; font-size:12px; }
+.directory-filters button[aria-pressed=true] { background:#f3e6de; color:#984329; font-weight:650; }
+.directory-filters button:hover { background:#f6efeb; }
+.directory-search { display:flex; align-items:center; gap:8px; border:1px solid #d9e1e6; border-radius:8px; padding:0 10px; width:230px; max-width:100%; background:#fafbfc; color:#758893; }
+.directory-search .ui-icon { width:16px; height:16px; }
+.directory-search input { background:transparent; border:0; min-width:0; width:100%; height:38px; padding:7px 0; color:#415563; font:inherit; font-size:12px; }
+.directory-search:focus-within { outline:2px solid #ac5638; outline-offset:2px; }
+.directory-search input:focus-visible { outline:none; }
+.directory-results { min-height:288px; flex:1; }
+.directory-table-wrap { overflow-x:auto; }
+.directory-list table { min-width:630px; table-layout:fixed; white-space:normal; }
+.directory-list th { padding:14px 18px; font-size:13px; font-weight:600; text-align:center; background:#f5f7f8; border-top:1px solid #e8edef; color:#637783; }
+.directory-list th:first-child { text-align:left; width:51%; padding-left:26px; }
+.directory-list th:nth-child(2) { width:16%; }
+.directory-list th:nth-child(3) { width:13%; }
+.directory-list th:nth-child(4) { width:20%; }
+.directory-list td { padding:24px 14px; text-align:center; }
+.directory-list td:first-child { padding-left:26px; text-align:left; }
+.directory-company { display:flex; align-items:center; gap:14px; }
+.directory-company-icon { display:grid; place-items:center; width:42px; height:46px; border:1px solid #e0e8eb; border-radius:10px; background:#f3f7f7; color:#66848b; flex:none; }
+.directory-company>div { min-width:0; }
+.directory-company a.directory-company-name { min-height:0; font-size:14px; line-height:1.6; color:#263f4d; font-weight:650; text-decoration:none; overflow-wrap:anywhere; }
+.directory-company-name:hover { text-decoration:underline !important; }
+.directory-company p { font-size:11px; line-height:1.65; margin:6px 0 0; color:#7a8992; }
+.directory-version { font:500 13px Bahnschrift,sans-serif; color:#73858f; }
+.directory-list .directory-view { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:6px 10px; border:1px solid #dbe2e6; border-radius:7px; color:#556e7c; text-decoration:none; font-size:12px; white-space:nowrap; }
+.directory-view .ui-icon { width:14px; height:14px; }
+.directory-list .directory-view:hover { color:#984329; background:#fcf6f2; border-color:#d3b3a3; }
+.directory-list-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:15px 26px; border-top:1px solid #e7ecef; text-align:left; color:#7a8992; font-size:11px; }
+.directory-list-footer>span:last-child { display:flex; align-items:center; gap:6px; }
+.directory-list-footer .ui-icon { width:14px; height:14px; }
+.directory-list-footer .directory-pagination { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+.directory-pagination button { min-height:34px; padding:6px 11px; border:1px solid #dbe2e6; border-radius:7px; background:#fff; color:#556e7c; font-size:12px; }
+.directory-pagination button:hover:not(:disabled) { background:#fcf6f2; color:#984329; border-color:#d3b3a3; }
+.directory-pagination button:disabled { opacity:.45; cursor:default; }
+.directory-page-number { min-width:76px; text-align:center; font-variant-numeric:tabular-nums; }
+.directory-empty { min-height:280px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:35px 24px; }
+.directory-empty>.ui-icon { width:32px; height:32px; color:#a5b4bc; margin-bottom:18px; }
+.directory-empty h3 { margin:0; font-size:15px; color:#536c7a; }
+.directory-empty p { margin:8px 0 0; color:#7a8992; font-size:12px; }
+.directory-create { border:1px solid #e4d9d0; border-radius:12px; background:#fbf6f0; padding:25px; }
+.directory-create-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#efe0d3; color:#a55937; margin-bottom:20px; }
+.directory-create h2 { font-size:21px; font-weight:650; margin:0; }
+.directory-create>p { font-size:12px; color:#857462; margin:10px 0 22px; line-height:1.8; }
+.directory-create .field { gap:9px; }
+.directory-create .field input { border-radius:8px; border-color:#d9cabc; }
+.directory-create form>button { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; margin-top:15px; border-radius:8px; }
+.directory-create form>button .ui-icon { width:16px; height:16px; }
+.directory-create>small { display:block; margin-top:12px; color:#94806e; font-size:11px; }
+.directory-guide { margin-top:24px; padding-top:20px; border-top:1px solid #e4d9d0; }
+.directory-guide h3 { font-size:12px; font-weight:500; margin-bottom:16px; color:#7c736a; }
+.directory-guide ol { list-style:none; padding:0; margin:0; }
+.directory-guide li { display:flex; gap:12px; padding-bottom:14px; }
+.directory-guide li>span { flex:none; display:grid; place-items:center; width:26px; height:26px; border:1px solid #dce3e7; border-radius:50%; font:500 10px Bahnschrift,sans-serif; color:#8497a2; }
+.directory-guide strong { font-size:12px; font-weight:600; color:#5d7481; }
+.directory-guide p { font-size:11px; margin:5px 0 0; color:#83919a; }
+.directory-guide>a { display:inline-flex; align-items:center; gap:8px; min-height:38px; font-size:12px; color:#9c5235; text-decoration:none; }
+.directory-guide>a .ui-icon { width:14px; height:14px; }
+@media(max-width:1250px) {
+ .directory-layout { grid-template-columns:minmax(0,1fr); }
+ .directory-list,.directory-create { grid-column:auto; grid-row:auto; }
+ .directory-side { display:block; }
+ .directory-metric { padding-inline:18px; gap:12px; }
+}
+@media(max-width:760px) {
+ .directory-summary { grid-template-columns:1fr 1fr; gap:24px 0; padding:22px 0; }
+ .directory-metric { padding-inline:15px; gap:10px; }
+ .directory-metric:nth-child(2) { border-right:0; }
+ .directory-metric-icon { width:30px; height:30px; border-radius:8px; }
+ .directory-metric small { font-size:10px; }
+ .directory-metric>div>span { font-size:12px; }
+ .directory-metric strong { font-size:26px; }
+ .directory-tools { padding:0 18px 18px; }
+ .directory-search { width:100%; }
+ .directory-list-heading { padding:22px 18px 18px; }
+ .directory-list-footer { padding:15px 18px; }
+}

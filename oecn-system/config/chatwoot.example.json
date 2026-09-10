@@ -1,0 +1,5 @@
+{
+  "base_url": "http://YOUR_CHATWOOT_SERVER:3000",
+  "inbox_identifier": "YOUR_API_INBOX_IDENTIFIER",
+  "hmac_secret": ""
+}

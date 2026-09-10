@@ -1,10 +1,40 @@
-.venv/
-__pycache__/
+# Local tools and credentials
+/.autoglm-output/
+/.browser-act-data/
+/.browser-act-tools/
+/.local-history/
+/.release-work/
+/config/
+**/.venv/
+**/node_modules/
+**/__pycache__/
 *.py[cod]
-var/
-backups/
-.env*
+.env
+.env.*
 !.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Business data, runtime configuration, and operational evidence
+**/var/
+**/backups/
 *.sqlite3*
-test-results/
-.coverage
+*.db
+*.log
+**/test-results/
+**/.coverage
+**/.pytest_cache/
+/audit-screenshots/
+/output/
+/oecn-system/stage-report-*/
+/redesign-prototype/snapshots/
+/redesign-prototype/preview-*.png
+/chatwoot-support/config.json
+
+# OS/editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp

@@ -1,0 +1,63 @@
+/* Inquiry management follows the approved procurement preview. */
+
+.inquiry-management .page-head { min-height:100px; margin:0 0 30px; }
+.inquiry-management .page-head h1 { font-size:27px; line-height:1.6; letter-spacing:-.03em; margin:10px 0; font-weight:600; }
+.inquiry-management .eyebrow { font:600 9px/1.5 Bahnschrift,sans-serif; letter-spacing:.15em; margin:0; color:#737b83; }
+.inquiry-management .lead { font-size:13px; color:#616971; }
+.inquiry-management .inquiry-create { min-height:41px; padding:10px 19px; border-radius:5px; font-size:12px; text-decoration:none; white-space:nowrap; background:#a34c2e; border:1px solid #a34c2e; }
+.inquiry-management .inquiry-create:hover { background:#843a21; }
+.inquiry-list-card { border:1px solid #e0e4e7; border-radius:8px; background:#fff; overflow:hidden; }
+.inquiry-toolbar { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:17px 21px; border-bottom:1px solid #e0e4e7; }
+.inquiry-filters { display:flex; align-items:center; gap:3px; flex-wrap:wrap; }
+.inquiry-filters button { border:0; min-height:36px; padding:9px 12px; font-size:12px; color:#61717e; background:transparent; border-radius:4px; white-space:nowrap; }
+.inquiry-filters button:hover { background:#f3f5f6; }
+.inquiry-filters button[aria-pressed=true] { background:#f5e8e1; color:#963f24; font-weight:600; }
+.inquiry-search { display:flex; align-items:center; gap:7px; flex:0 1 260px; min-width:180px; border:1px solid #cbd4db; border-radius:5px; padding:0 10px; color:#6e7e89; }
+.inquiry-search:focus-within { outline:2px solid #a34c2e; outline-offset:2px; }
+.inquiry-search .ui-icon { width:14px; height:14px; }
+.inquiry-search input { width:100%; min-width:0; height:39px; border:0; outline:none; color:#354551; font-size:12px; background:transparent; }
+.inquiry-search input:focus-visible { outline:none; }
+.inquiry-list-card .table-wrap { border:0; border-radius:0; }
+.inquiry-list-card table { table-layout:fixed; white-space:normal; color:#425d70; }
+.inquiry-list-card th { position:relative; padding:12px 22px; background:#f3f5f6; font-size:11px; color:#516776; }
+.inquiry-list-card td { padding:16px 24px; height:82px; border-color:#e6edf1; font-size:13px; overflow-wrap:anywhere; }
+.inquiry-list-card th:first-child { width:21%; }
+.inquiry-list-card th:nth-child(2) { width:13%; }
+.inquiry-list-card th:nth-child(3) { width:18%; }
+.inquiry-list-card th:nth-child(4) { width:14%; }
+.inquiry-list-card th:nth-child(5) { width:19%; }
+.inquiry-list-card td small { display:block; font:400 11px/1.6 Bahnschrift,"Microsoft YaHei",sans-serif; color:#72828d; margin-top:5px; }
+.inquiry-list-card .inquiry-product { min-height:0; display:inline; font-weight:600; color:#273b49; text-decoration:none; line-height:1.6; }
+.inquiry-list-card .inquiry-product:hover { color:#a34c2e; text-decoration:underline; }
+.inquiry-list-card .inquiry-view { gap:10px; font-size:12px; font-weight:400; text-decoration:none; color:#516776; }
+.inquiry-list-card .inquiry-view:hover { color:#a34c2e; }
+.inquiry-status { display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:4px; font-size:11px; line-height:1.5; background:#e7eddf; color:#506735; }
+.inquiry-status::before { content:""; width:4px; height:4px; flex:none; border-radius:50%; background:currentColor; }
+.inquiry-status.draft { background:#f5e2c3; color:#895b22; }
+.inquiry-status.awaiting_confirmation { background:#f7e8dc; color:#984b2e; }
+.inquiry-list-footer { display:flex; justify-content:space-between; gap:16px; padding:13px 24px; border-top:1px solid #e6edf1; font-size:11px; color:#72828d; }
+.inquiry-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.inquiry-form-actions { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-top:28px; padding-top:22px; border-top:1px solid #e2e8ec; }
+.inquiry-form-actions>.inquiry-back,.inquiry-form-actions>button { display:inline-flex; justify-content:center; align-items:center; gap:9px; min-height:44px; min-width:126px; padding:11px 18px; border-radius:8px; font-size:13px; font-weight:600; line-height:20px; }
+.inquiry-form-actions>.inquiry-back { background:#fff; border:1px solid #cbd5dd; color:#526b7a; text-decoration:none; transition:background .15s,border-color .15s,color .15s; }
+.inquiry-form-actions>.inquiry-back:hover { border-color:#b79886; background:#fbf5f1; color:#974528; }
+.inquiry-back .ui-icon { width:17px; height:17px; transform:rotate(180deg); }
+@media(max-width:480px) { .inquiry-form-actions { gap:10px; } .inquiry-form-actions>.inquiry-back,.inquiry-form-actions>button { flex:1; min-width:0; padding-inline:12px; } }
+@media(max-width:1200px) and (min-width:761px){
+
+ .inquiry-toolbar{flex-wrap:wrap;gap:12px}
+ .inquiry-search{flex-basis:260px}
+}
+@media(max-width:1000px){
+ .inquiry-list-card table{min-width:760px}
+}
+@media(max-width:760px){
+
+ .inquiry-management .page-head{gap:16px;margin-bottom:24px}
+ .inquiry-management .page-head h1{font-size:25px}
+ .inquiry-toolbar{padding:14px;flex-wrap:wrap;gap:12px}
+ .inquiry-filters{gap:2px}
+ .inquiry-filters button{min-height:44px;padding:9px 10px}
+ .inquiry-search{flex-basis:100%}
+ .inquiry-list-footer{padding:13px 16px;flex-wrap:wrap;gap:6px}
+}

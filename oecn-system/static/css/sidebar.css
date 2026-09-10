@@ -1,0 +1,93 @@
+/* Account settings share the procurement workspace's neutral palette. */
+.account-settings{display:grid;gap:24px}
+.account-identity{display:flex;align-items:center;gap:22px;padding:30px 32px;border:1px solid #dce2e6;border-radius:10px;background:linear-gradient(110deg,#fff 55%,#faf5f1);border-top:3px solid #b96948}
+.account-avatar{display:grid;place-items:center;flex:0 0 68px;height:68px;border:1px solid #e3cbbd;border-radius:18px;background:#f4e5da;color:#984e30;font:600 23px/1 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:1px}
+.account-identity-copy{min-width:0;flex:1}
+.account-kicker{color:#6b7983;font-size:10px;font-weight:600;letter-spacing:1.5px;line-height:1.5}
+.account-identity h2{margin:9px 0 7px;font-size:23px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;letter-spacing:0}
+.account-identity p{margin:0;color:#61727e;font-size:13px;line-height:1.7}
+.account-role{display:flex;align-items:center;gap:8px;flex-shrink:0;padding:9px 14px;border:1px solid #dce2e6;border-radius:20px;background:#fff;color:#526570;font-size:13px}
+.account-role .ui-icon{width:17px;height:17px}
+.account-settings-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.43fr);align-items:start;gap:24px}
+.account-main{display:grid;gap:22px;min-width:0}
+.account-card{padding:28px 30px;border:1px solid #dce2e6;border-radius:10px;background:#fff}
+.account-card-heading{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.account-section-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:11px;background:#f6eae3;color:#a15336}
+.account-section-icon.sage{background:#edf2ee;color:#5f7868}
+.account-section-icon .ui-icon{width:22px;height:22px}
+.account-card h2{margin:0;font-size:19px;line-height:1.5}
+.account-card-heading p{margin:5px 0 0;font-size:13px;color:#637581;line-height:1.7}
+.account-info{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin:0 0 24px;padding:20px 22px;background:#f7f9fa;border:1px solid #e9edf0;border-radius:8px}
+.account-info dt{margin-bottom:9px;font-size:12px;color:#677985}
+.account-info dd{margin:0;font-size:15px;color:#2c414e;line-height:1.6;overflow-wrap:anywhere}
+.account-password-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.account-password-row h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.account-password-row p{margin:0;font-size:13px;color:#637581;line-height:1.7}
+.account-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex-shrink:0;min-height:42px;padding:10px 17px;border:1px solid #c8d1d8;border-radius:6px;background:#fff;color:#344d5c;font-size:13px;text-decoration:none}
+.account-button:hover{border-color:#b58168;background:#fcf8f5;color:#984e30}
+.account-button .ui-icon{width:15px;height:15px}
+.account-language-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.account-language-option{display:flex;align-items:center;gap:14px;min-height:90px;padding:18px;border:1px solid #d8e0e5;border-radius:8px;background:#fff;color:#334956;text-align:left;box-shadow:none}
+.account-language-option:hover{background:#f8fafb;border-color:#a7b7c2}
+.account-language-option[aria-pressed=true]{border-color:#ad6446;background:#fcf5f0;box-shadow:inset 0 0 0 1px #ad6446}
+.account-language-symbol{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:7px;background:#f0f3f5;color:#617581;font-size:19px;font-weight:500}
+.account-language-option[aria-pressed=true] .account-language-symbol{background:#f3e3d7;color:#a05033}
+.account-language-option strong{display:block;font-size:15px;line-height:1.4;font-weight:600}
+.account-language-option small{display:block;margin-top:5px;font-size:12px;font-weight:400;color:#6b7c88}
+.account-language-check{margin-left:auto;display:flex;color:#a55336;visibility:hidden}
+.account-language-option[aria-pressed=true] .account-language-check{visibility:visible}
+.account-preference-note{display:flex;align-items:flex-start;gap:8px;margin:17px 0 0;color:#667b6c;font-size:12px;line-height:1.7}
+.account-preference-note .ui-icon{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.account-support{padding:28px 24px;border:1px solid #dbe3df;border-radius:10px;background:#eff4f1}
+.account-support h2{margin:14px 0 10px;color:#3e5d50;font-size:21px;line-height:1.6}
+.account-support>p{margin:0 0 26px;color:#5d7268;font-size:13px;line-height:1.9}
+.account-support-link{display:grid;grid-template-columns:36px minmax(0,1fr) 16px;align-items:center;gap:10px;padding:18px 0;border-top:1px solid #d9e3dc;text-decoration:none;color:#304e43}
+.account-support-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #dde7e0;border-radius:8px;background:#fff;color:#628071}
+.account-support-link strong{display:block;font-size:14px;font-weight:600;line-height:1.5}
+.account-support-link small{display:block;margin-top:6px;font-size:12px;color:#5d7367;line-height:1.6}
+.account-support-link>.ui-icon{width:16px;height:16px}
+.account-support-link:hover strong{color:#a04e30;text-decoration:underline;text-underline-offset:4px}
+.account-support-note{padding-top:22px;margin-top:4px;border-top:1px solid #d9e3dc;color:#647a6f;font-size:12px;line-height:1.9}
+.account-settings a:focus-visible,.account-settings button:focus-visible{outline:2px solid #a65336;outline-offset:4px}
+@media(max-width:1120px){.account-settings-grid{grid-template-columns:1fr}.account-support{max-width:none}}
+@media(max-width:760px){.account-identity{padding:24px 20px;gap:16px;flex-wrap:wrap}.account-avatar{flex-basis:50px;height:50px;border-radius:13px;font-size:19px}.account-identity-copy{flex-basis:calc(100% - 66px)}.account-identity h2{font-size:18px}.account-role{margin-left:66px}.account-card{padding:24px 20px}.account-info{grid-template-columns:1fr;gap:18px;padding:18px}.account-password-row{align-items:flex-start;flex-direction:column;gap:16px}.account-language-options{grid-template-columns:1fr}.account-language-option{min-height:80px}.account-support{padding:24px 20px}}
+/* Customer sidebar proportions match the approved procurement reference. */
+[data-workspace-role=customer] .sidebar .brand { padding:0 12px; gap:12px; min-height:50px; border:0; max-width:none; }
+[data-workspace-role=customer] .sidebar .brand-mark { width:40px; height:40px; flex-basis:40px; }
+[data-workspace-role=customer] .sidebar .brand-wordmark { font:600 23px/1.15 Bahnschrift,sans-serif; letter-spacing:.12em; }
+[data-workspace-role=customer] .sidebar .brand small { margin-top:7px; font:11px/1.5 Aptos,"Microsoft YaHei",sans-serif; letter-spacing:.06em; color:#70777e; }
+[data-workspace-role=customer] .sidebar .organization-card { margin:32px 3px 22px; padding:13px 10px; min-height:62px; grid-template-columns:32px minmax(0,1fr) 6px; gap:10px; background:#f7f8f9; }
+[data-workspace-role=customer] .sidebar .organization-avatar { width:32px; height:34px; font-size:10px; font-weight:500; }
+[data-workspace-role=customer] .sidebar .organization-copy strong { font-size:12px; font-weight:600; line-height:1.2; }
+[data-workspace-role=customer] .sidebar .organization-copy small { font-size:10px; margin-top:4px; letter-spacing:0; text-transform:none; }
+[data-workspace-role=customer] .sidebar nav { padding:0; }
+[data-workspace-role=customer] .sidebar .nav-group { margin:0 0 18px; }
+[data-workspace-role=customer] .sidebar .nav-group>p { margin:19px 13px 9px; font-size:11px; line-height:1.5; letter-spacing:.03em; color:#75808a; }
+[data-workspace-role=customer] .sidebar nav a { min-height:48px; margin:5px 0; padding:12px 14px; gap:10px; font-size:13px; font-weight:400; border-radius:6px; }
+[data-workspace-role=customer] .sidebar nav a.active { font-weight:600; }
+[data-workspace-role=customer] .sidebar nav a::before { left:0; top:14px; bottom:14px; }
+[data-workspace-role=customer] .sidebar nav .nav-mark { width:20px; flex-basis:20px; }
+[data-workspace-role=customer] .sidebar nav .ui-icon { width:20px; height:20px; }
+[data-workspace-role=customer] .sidebar .sidebar-bottom { display:flex; flex-direction:column; gap:0; margin-top:auto; padding:30px 14px 0; border-top:0; }
+[data-workspace-role=customer] .sidebar .sidebar-kicker { font-size:7px; letter-spacing:.12em; line-height:1.5; }
+[data-workspace-role=customer] .sidebar #sidebar-promise { white-space:pre-line; max-width:none; margin:12px 0 20px; font-size:14px; font-weight:400; line-height:1.85; color:#70777e; }
+[data-workspace-role=customer] #workspace-help { display:flex; align-items:center; justify-content:space-between; gap:10px; order:2; min-height:44px; padding:12px 0; border-top:1px solid #e0e4e7; text-decoration:none; font-size:12px; color:#354856; }
+[data-workspace-role=customer] #workspace-help:hover { color:#a34c2e; }
+[data-workspace-role=customer] #workspace-help .ui-icon { width:13px; height:13px; }
+[data-workspace-role=customer] .sidebar .trial-note { order:3; font-size:10px; color:#73808a; margin-top:4px; }
+[data-workspace-role=customer] .sidebar .status-dot { display:none; }
+[data-workspace-role=customer] #navigation,[data-workspace-role=customer] .sidebar .brand,[data-workspace-role=customer] .sidebar .organization-card,[data-workspace-role=customer] .sidebar .sidebar-bottom { flex-shrink:0; }
+@media(max-width:1200px) and (min-width:761px){
+ [data-workspace-role=customer] .sidebar .brand{padding-inline:5px;gap:10px}
+ [data-workspace-role=customer] .sidebar .brand-mark{width:36px;height:36px;flex-basis:36px}
+ [data-workspace-role=customer] .sidebar nav a{padding-inline:10px}
+}
+@media(max-width:760px){
+ [data-workspace-role=customer] .sidebar .brand{padding:0;min-height:44px}
+ [data-workspace-role=customer] .sidebar .brand small{font-size:10px;margin-top:5px}
+ [data-workspace-role=customer] .sidebar .organization-card{margin:15px 0 10px;padding:9px 11px;min-height:60px}
+ [data-workspace-role=customer] .sidebar nav{padding:4px 1px;overflow-x:auto}
+ [data-workspace-role=customer] .sidebar .nav-group>p{display:none}
+ [data-workspace-role=customer] .sidebar nav a{padding:9px 10px;margin:0;min-height:44px}
+ [data-workspace-role=customer] .sidebar .sidebar-bottom{display:none}
+}

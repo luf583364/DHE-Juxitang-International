@@ -1,0 +1,24 @@
+.audit-panel .table-wrap { border-radius:12px; }
+.audit-panel table { table-layout:fixed; min-width:1080px; }
+.audit-panel th { font-size:13px; font-weight:600; padding:16px; }
+.audit-panel th:nth-child(1) { width:21%; }
+.audit-panel th:nth-child(2) { width:20%; }
+.audit-panel th:nth-child(3) { width:21%; }
+.audit-panel th:nth-child(4) { width:13%; }
+.audit-panel th:nth-child(5) { width:25%; }
+.audit-panel td { vertical-align:top; padding:20px 16px; line-height:38px; white-space:normal; overflow-wrap:anywhere; }
+.audit-record { line-height:1.6; }
+.audit-record>summary { display:inline-flex; align-items:center; justify-content:space-between; gap:18px; min-height:38px; min-width:126px; padding:8px 13px; border:1px solid #d7e0e5; border-radius:8px; background:#fff; color:#526b7a; font-size:13px; font-weight:600; list-style:none; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+.audit-record>summary::-webkit-details-marker { display:none; }
+.audit-record>summary:hover { background:#fbf5f1; border-color:#d2b29f; color:#974528; }
+.audit-record[open]>summary { background:#f5e8df; border-color:#dec2b0; color:#974528; }
+.audit-record-chevron { width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .15s; }
+.audit-record[open] .audit-record-chevron { transform:translateY(2px) rotate(225deg); }
+.audit-record .audit-label-open,.audit-record[open] .audit-label-closed { display:none; }
+.audit-record[open] .audit-label-open { display:inline; }
+.audit-record-content { margin-top:12px; border:1px solid #e0e6e9; border-radius:10px; overflow:hidden; background:#fbfcfd; box-shadow:0 3px 10px #26374406; }
+.audit-record-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid #e5eaed; background:#f3f6f7; }
+.audit-record-heading strong { font-size:12px; font-weight:600; color:#516977; }
+.audit-record-heading>span { font-size:10px; color:#81909a; white-space:nowrap; }
+.audit-record-content pre { margin:0; padding:14px; max-height:280px; overflow:auto; background:transparent; color:#405868; font:12px/1.85 Consolas,"Cascadia Mono",monospace; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2; }
+.audit-record-content pre:focus-visible { outline:2px solid #ac5638; outline-offset:-3px; }

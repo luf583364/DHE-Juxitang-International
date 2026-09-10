@@ -1,0 +1,13 @@
+/* Keep account headings and their controls on the same column axis. */
+.accounts-panel .table-wrap { border-radius:12px; }
+.accounts-panel table { min-width:1080px; table-layout:fixed; }
+.accounts-panel th { padding:18px 16px; text-align:center; font-size:14px; font-weight:650; color:#415563; }
+.accounts-panel th:nth-child(1) { width:25%; }
+.accounts-panel th:nth-child(2), .accounts-panel th:nth-child(3) { width:9%; }
+.accounts-panel th:nth-child(4) { width:37%; }
+.accounts-panel th:nth-child(5) { width:20%; }
+.accounts-panel td { padding:18px 16px; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
+.accounts-panel td small { display:block; margin-top:5px; }
+.accounts-panel td .actions { justify-content:center; flex-wrap:nowrap; gap:10px; }
+.accounts-panel td button { flex-shrink:0; border-radius:8px; }
+.accounts-panel .member-form .field { flex:1; max-width:290px; }

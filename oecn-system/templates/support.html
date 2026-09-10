@@ -1,0 +1,36 @@
+<button class="support-launcher" id="support-launcher" type="button" aria-controls="support-panel" aria-expanded="false" aria-label="Customer service">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 12H3v7h4v-7H4Zm16 0h1v7h-4v-7h3ZM20 19c0 2-2 3-6 3h-2"/></svg>
+  <span data-support-text="launcher">Contact us</span>
+</button>
+<section class="support-panel" id="support-panel" role="dialog" aria-labelledby="support-title" hidden>
+  <header class="support-header">
+    <div class="support-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 12H3v7h4v-7H4Zm16 0h1v7h-4v-7h3ZM20 19c0 2-2 3-6 3h-2"/></svg></div>
+    <div class="support-heading"><small>OECN · CUSTOMER CARE</small><h2 id="support-title" data-support-text="title">Customer service</h2></div>
+    <button id="support-close" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="support-notice">
+    <div class="support-status" id="support-status" role="status" aria-live="polite"></div>
+    <button class="support-retry" id="support-retry" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-2l2 3M4 15l2 3a8 8 0 0 0 13-2"/></svg><span data-support-text="retry">Reconnect</span></button>
+  </div>
+  <div class="support-messages" id="support-messages" role="log" aria-live="polite" aria-relevant="additions" tabindex="0">
+    <button class="support-history" id="support-history" type="button" hidden data-support-text="history">Load earlier messages</button>
+    <div class="support-welcome">
+      <small data-support-text="welcomeLabel">HERE TO HELP</small>
+      <h3 data-support-text="welcome">Let's start a conversation.</h3>
+      <p data-support-text="intro">Ask us about materials, purchasing or your order.</p>
+      <div class="support-topics" role="group" aria-label="Conversation topics">
+        <button type="button" data-support-topic="materials"><span data-support-text="materials">Material selection</span><i aria-hidden="true">↗</i></button>
+        <button type="button" data-support-topic="purchase"><span data-support-text="purchase">Purchasing</span><i aria-hidden="true">↗</i></button>
+        <button type="button" data-support-topic="order"><span data-support-text="order">Order support</span><i aria-hidden="true">↗</i></button>
+      </div>
+    </div>
+  </div>
+  <form class="support-composer" id="support-form">
+    <label class="support-sr-only" for="support-input" data-support-text="input">Your message</label>
+    <div class="support-input-box">
+      <textarea id="support-input" rows="2" maxlength="2000" placeholder="Write your message…"></textarea>
+      <div class="support-input-actions"><span id="support-count" aria-hidden="true">0 / 2000</span><button id="support-send" type="submit" disabled><span data-support-text="send">Send</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></svg></button></div>
+    </div>
+    <p class="support-input-hint" data-support-text="hint">Enter to send · Shift + Enter for a new line</p>
+  </form>
+</section>

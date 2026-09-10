@@ -1,0 +1,11 @@
+# 碳纤维独立首屏素材
+
+- 文件：`carbon-fiber-hero-upright-v2.png`
+- 生成方式：内置 image_gen，2026-09-08。
+- 用途：仅 CF 首屏；与下方产品卡片的横放卷筒图区分。产品卡片及型号预览继续用 `carbon-fiber-tow-v1.png`。
+- 构图：直立卷筒、略俯视、顶端纸芯可见；黑色丝束及前景尾端，深色摄影背景。
+- 使用边界：AI 材料类别示意，不是 OEGQ800/OEGQ1000 或任何具体批次实拍。放大交互保留。
+
+## 最终提示词
+
+Use case: product-mockup. Asset type: a new dedicated premium B2B materials website hero photograph, square composition, distinct from a horizontal bobbin product card. Create a highly photorealistic studio macro photograph of ONE industrial continuous black carbon fiber tow bobbin standing upright on its circular end, vertical cardboard core axis, viewed slightly from above at a three-quarter angle. Its hollow kraft paper core is clearly visible at the top with rough paper fibers, believable wall thickness and a dark interior. The cylindrical winding is made of thousands of extremely fine continuous graphite-black filaments, finely layered circumferential winding with natural small irregularities, occasional subtly diagonal tow passes and restrained directional silver-gray sheen. The bobbin is tall rather than squat, height about 1.4 times diameter. It occupies the central 60 percent width and 62 percent height of the frame, top beginning around 15 percent and bottom near 77 percent. One narrow black untwisted flat tow tail gently curls from its base toward the lower right foreground, with a few fine separated filaments at the tip, entirely within the frame. Real weight and a soft contact shadow on a dark matte charcoal-green tabletop, seamless dark near-black background. Restrained photographic softbox lighting, subtle rimlight, deep black material still showing intricate filament detail; real optical depth and slight surface micro-irregularity. High-end commercial product photography, NOT a smooth CGI cylinder, not plastic, rubber, tape, a wire coil, shiny metal, a woven carbon cloth or checkerboard pattern. No giant spool flanges. No typography, logos, labels, watermark, packaging, arrows or graphics. Leave top 12 percent and bottom 17 percent mostly dark and uncluttered for website text overlays. Neutral cool silver sheen, no gold cast on carbon. This is an unbranded generic material-family illustration, not a claim of any named grade or batch.

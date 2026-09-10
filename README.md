@@ -1,49 +1,62 @@
-# OECN 独立销售业务系统
+# DHE-Juxitang-International
 
-本地内部试运行版。保留现有销售首页视觉，接入真实数据库、三角色权限和业务流程；不是对外生产部署。
+东华能源聚烯堂国际业务网站与业务工作台。当前版本 **0.1.0**，保存日期 **2026-09-10**，后续通过 Git 分支和版本标签持续迭代。
 
-## 启动
+本地目录名称：`e-juxitang-international`。网站现有页面品牌仍使用 OECN；这次目录与仓库重命名不改变业务页面文案。
 
-本机运行环境已位于 `.venv`，业务数据库与初始五个产品型号已初始化，**没有默认管理员密码或预设客户账号**。
+## 项目内容
 
-1. 首次使用双击 `首次初始化.cmd`，按提示自行设置管理员邮箱与密码。已有管理员时不需重复初始化。
-2. 日常双击 `启动试运行.cmd`，打开 `http://127.0.0.1:8877/app/`。
-3. 用管理员邀请测试人员，关联企业、分配销售。邀请码仅用于本机测试，邮件只进入私有测试发件箱。
-4. 双击 `停止试运行.cmd` 停止本系统，不影响旧演示站。
+| 目录 | 内容 |
+| --- | --- |
+| `oecn-system/` | 正式开发系统：Django 后端、产品网站、账户权限、询价报价、订单合同、文件、业务工作台、Chatwoot 客服 |
+| `redesign-prototype/` | 独立静态原型、材料展示及原型验证脚本 |
+| `chatwoot-support/` | 独立 Node.js 客服组件演示；主站实际使用 Django API 接入 |
+| `docs/` | 项目设计和实施记录 |
+| `启动网站.cmd` | Windows 主站启动入口 |
 
-首页为 `http://127.0.0.1:8877/`；工作台、账户及接口统一位于 `/app/`。只监听回环地址，不开放内网或公网。旧演示站仍在独立的 `../redesign-prototype`，其外链和数据均未更改。
+仓库包含源码、页面、产品图片、数据库迁移、依赖锁定文件、测试和文档。真实数据库、账户信息、上传附件、密钥、Chatwoot 本地配置、缓存、截图和历史压缩备份保留在本机，不进入 Git。旧业务系统的 Git 历史保留为本仓库的祖先提交。
 
-## 可操作的闭环
+## 首次启动
 
-邀请设置密码 → 企业资料与证明文件 → 客户询价 → 企业审核 → 销售发布报价 → 客户接受有效报价生成唯一订单 → 销售上传合同 → 客户确认指定合同版本 → 销售核对执行。
-
-- 客户仅访问本企业，支持同企业多个账号共享业务；销售仅负责分配的企业；管理员维护企业审核、销售分配、成员关联、账号与产品。
-- 单询价单型号，草稿真实落库；未审核企业可询价，接受报价前必须通过审核。
-- 报价和合同保留版本，订单锁定成交快照；商业变更生成新版本，不直接覆盖；执行中替换合同需明确暂停并重新确认。
-- 执行前取消需原因；执行后客户申请，销售批准或驳回。
-- 文件仅 PDF/JPG/PNG，每个不超过 10 MiB，按内容验证，受权限保护下载；不是恶意文件扫描服务。
-- 真实通知、未读提示、应用层只读操作记录及私有测试发件箱；不调用 SMTP。
-- 客户页面 EN/中文；系统状态和错误本地化，不翻译客户需求、文件内容或审核意见。
-
-明确不含支付、实际物流、电子签章、库存、ERP 和公开价格。合同确认只是系统操作记录，不是电子签署。
-
-## 维护与验收
-
-- `docs/runbook.md`：运行环境、初始管理员、启动停止、备份与恢复到新隔离目录。
-- `docs/acceptance.md`：实际验收结果及后续部署边界。
-- `docs/backend-acceptance.md`：跨模块权限、完整业务及本机五并发测试数据。
-- `docs/workspace-design.md`：按 `ui-ux-pro-max` 整理的图标、演示版灰白/陶土色配色、交互与对比度。
-- `docs/asset-provenance.md`：复用图片和脚本的来源与哈希；旧站未改。
-
-技术采用 Django 5.2 LTS、原生页面/JavaScript 和 SQLite，精确依赖见 `requirements.lock`。遵循 ponytail 复用原生认证、会话、CSRF、ORM 与备份能力，不额外引入 SPA、JWT 或消息队列。SQLite 仅用于本机小范围试运行，后续共享部署需单独评估 PostgreSQL。
-
-运行测试前停止试运行，确保 8877 空闲：
+准备 Python 3.12。在仓库根目录打开 PowerShell：
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test --noinput
-.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
+cd oecn-system
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe tools/setup_local.py
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_products
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe tools/start.py start --no-browser
 ```
 
-浏览器验收需要本机 Chrome 和 `requirements-dev.lock`。启动器真实启停测试默认不抢占端口，单独协调空闲后设置 `OECN_LIVE_LAUNCHER_TESTS=1` 再运行 `tests.test_launcher tests.test_backup`。
+管理员账号和密码由使用者交互式创建，没有默认密码。已有本机环境与数据库时，直接双击根目录 `启动网站.cmd`，不要重新初始化。
 
-`var/`、`backups/`、密钥、数据文件和浏览器测试截图不进入 Git。备份仍包含业务与账号密码摘要，必须作为私有资料保存；本机操作系统文件权限也需由运行方管理。没有对外推送代码、发送真实邮件或发布业务系统。
+- 网站：<http://127.0.0.1:8877/>
+- 工作台：<http://127.0.0.1:8877/app/>
+- 停止服务：`oecn-system/停止试运行.cmd`
+
+当前为本机试运行系统，监听回环地址。共享部署需另行配置生产服务、HTTPS、数据库及备份。详细步骤见 [操作手册](oecn-system/docs/runbook.md)。
+
+## Chatwoot 客服
+
+主站使用 Chatwoot **API 收件箱**，后端需要能够访问 Chatwoot 服务。支持侧边拖动吸附入口、中英文界面、消息收发和模板问候。
+
+复制 `oecn-system/config/chatwoot.example.json` 到 `oecn-system/var/chatwoot.json`，只填写服务地址和 API Inbox Identifier；不要填写身份验证密钥、Webhook Secret 或个人 API Token。模板问候的双语展示配置另见 `oecn-system/config/chatwoot-greetings.example.json`。
+
+本地配置不会上传。保存后在客服窗口点击“重新连接”。从受限工具环境启动时，须确保运行进程获准访问内网；可直接使用本机启动脚本。详见 [Chatwoot 接入说明](oecn-system/docs/chatwoot.md)。
+
+## 验证
+
+在 `oecn-system` 目录安装开发依赖后运行测试；浏览器测试需要本机 Chrome，且测试前停止网站以释放 8877 端口：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.lock
+.\.venv\Scripts\python.exe tools/start.py stop
+.\.venv\Scripts\python.exe manage.py test --noinput
+```
+
+## 后续版本
+
+`main` 为主分支，`0.1.0` 为本次保存标签。后续改动使用独立分支，验证后合并；发布时更新 `VERSION`、`CHANGELOG.md` 并创建新的标签，保留 `0.1.0` 不变。
