@@ -17,7 +17,9 @@ CHANGE_FIELDS = ('quantity', 'unit_price', 'unit', 'currency', 'terms')
 
 
 def orders_for(actor):
-    return Order.objects.filter(company__in=companies_for(actor)).select_related('company')
+    actor = current_user(actor)
+    orders = Order.objects.filter(company__in=companies_for(actor)).select_related('company')
+    return orders.exclude(source='direct', contracts__isnull=True) if actor.role == 'customer' else orders
 
 
 def scoped_order(actor, order_id):
@@ -78,15 +80,17 @@ def changed_snapshot(before, changes):
     return snapshot, differences
 
 
-def upload_contract(*, actor, order_id, uploaded_file, expected_revision, changes=None, reason=''):
+def upload_contract(*, actor, order_id, uploaded_file, expected_revision, changes=None, reason='', generation_snapshot=None):
     with file_transaction():
         actor = sales_actor(actor)
         order = scoped_order(actor, order_id)
         check_revision(expected_revision, order.revision)
-        if order.status not in ('pending_contract', 'pending_sales_review', 'executing'):
+        if order.status not in ('direct_draft', 'pending_contract', 'pending_sales_review', 'executing'):
             invalid('order_locked')
         if order.status == 'executing' and changes is None:
             invalid('pause_acknowledgement_required')
+        if order.source == 'direct' and order.company.verification_status != 'approved':
+            invalid('company_not_approved')
         previous = latest_contract(order)
         reason = note_text(reason, required=previous is not None or bool(changes))
         old_revision = order.commercial_revisions.order_by('-version').first()
@@ -96,7 +100,8 @@ def upload_contract(*, actor, order_id, uploaded_file, expected_revision, change
         commercial = OrderRevision.objects.create(order=order, version=old_revision.version + 1 if old_revision else 1,
             snapshot=snapshot, differences=differences, reason=reason, proposed_by=actor)
         contract = ContractRevision.objects.create(order=order, version=previous.version + 1 if previous else 1,
-            order_revision=commercial, document=document, uploaded_by=actor, reason=reason)
+            order_revision=commercial, document=document, uploaded_by=actor, reason=reason,
+            generation_snapshot=deepcopy(generation_snapshot or {}))
         prior_status = order.status
         transition(order, 'pending_contract')
         record_event(actor=actor, action='contract.uploaded', target=f'contract:{contract.pk}', company=order.company,
@@ -121,12 +126,12 @@ def confirm_contract(*, actor, contract_id, expected_revision):
         invalid('version_conflict')
     require_contract_file(contract, order)
     existing = Confirmation.objects.filter(contract=contract).first()
-    if existing and order.status in ('pending_sales_review', 'executing'):
+    if existing and order.status in ('pending_sales_review', 'executing', 'completed'):
         return existing
     if order.status != 'pending_contract':
         invalid('order_locked')
     confirmation = Confirmation.objects.create(contract=contract, customer=actor)
-    transition(order, 'pending_sales_review')
+    transition(order, 'completed' if order.source == 'direct' else 'pending_sales_review')
     record_event(actor=actor, action='contract.confirmed', target=f'contract:{contract.pk}', company=order.company,
         version=contract.version, detail={'order_id': order.pk, 'order_revision': contract.order_revision.version},
         recipients=responsible_recipients(order.company), event_key=f'contract:{contract.pk}:confirmed')
@@ -161,12 +166,12 @@ def cancel_order(*, actor, order_id, expected_revision, reason):
     reason = note_text(reason)
     if order.status == 'cancelled':
         return order
-    if order.status not in ('pending_contract', 'pending_sales_review'):
+    if order.status not in ('direct_draft', 'pending_contract', 'pending_sales_review'):
         invalid('cancellation_request_required')
     transition(order, 'cancelled')
     record_event(actor=actor, action='order.cancelled', target=f'order:{order.pk}', company=order.company,
         version=order.revision, detail={'reason': reason},
-        recipients=list(company_recipients(order.company)) + list(responsible_recipients(order.company)),
+        recipients=(list(company_recipients(order.company)) if order.source != 'direct' or order.contracts.exists() else []) + list(responsible_recipients(order.company)),
         event_key=f'order:{order.pk}:cancelled')
     return order
 

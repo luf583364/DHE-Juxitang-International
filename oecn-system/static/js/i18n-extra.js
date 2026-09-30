@@ -1,5 +1,19 @@
 // System labels only. Never translate customer requirements, filenames, contract contents or review reasons.
 export const extraErrors = {
+  direct_customer_required:['Select a company with a registered customer account.','请选择已关联注册客户账号的企业。'],
+  contract_draft_stale: ['The order terms changed after this draft was saved. Review the current terms and save the draft again before previewing.', '订单商业条款已变化，请核对当前条款并重新保存草稿，再预览合同。'],
+  contract_details_invalid: ['Check the contract fields and their length (maximum 500 characters).', '请检查合同字段及长度（最多 500 字）。'],
+  contract_details_required: ['Complete the required contract details before generation.', '请先补全合同必填资料。'],
+  contract_date_invalid: ['Enter valid contract dates.', '请填写有效的合同日期。'],
+  contract_date_past: ['Shipment and payment deadlines cannot be in the past.', '最迟装运和到账截止日期不能早于今天。'],
+  contract_email_invalid: ['Enter valid contact email addresses.', '请填写有效的联系人邮箱。'],
+  contract_correspondent_incomplete: ['Provide both correspondent bank and SWIFT, or leave both empty.', '中转银行名称和 SWIFT 请同时填写或同时留空。'],
+  contract_preset_incomplete: ['Complete and save the required seller, bank and contact details before creating a snapshot.', '请先补全并保存卖方、收款银行和联系人必填资料，再生成快照。'],
+  contract_snapshot_label_invalid: ['Give the snapshot a name of up to 100 characters.', '请为快照填写不超过 100 字的名称。'],
+  contract_snapshot_exists: ['This saved version already has a snapshot. Save a change before creating another.', '当前预填版本已有快照，请修改并保存资料后再生成新快照。'],
+  contract_snapshot_invalid: ['This snapshot is unavailable. Refresh and choose a saved card.', '此快照不可用，请刷新后重新选择。'],
+  contract_contact_incomplete: ['Provide both the second sales contact name and email.', '请同时填写第二销售联系人的姓名和邮箱。'],
+  contract_renderer_unavailable: ['PDF generation failed. Check Chrome or the installed Playwright browser, then retry.', 'PDF 生成失败，请检查 Chrome 或已安装的 Playwright 浏览器后重试。'],
   "account_changed": [
     "This account changed during the request. Sign in again before retrying.",
     "账号信息已变更，请重新登录后再试。"
@@ -363,6 +377,9 @@ export const extraErrors = {
 };
 
 export const extraEvents = {
+  'account.registered':['Customer registered','客户已注册'],
+  'order.direct_created':['Directed order drafted','已创建定向订单草稿'],
+  'contract.details_saved': ['Contract details saved', '合同资料已保存'],
   "invitation.accepted": [
     "Invitation accepted",
     "邀请已接受"

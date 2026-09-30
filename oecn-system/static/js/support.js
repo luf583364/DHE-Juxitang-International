@@ -200,6 +200,17 @@
     input.focus(); connect();
     timer = setInterval(poll, 4000);
   }
+  window.addEventListener('oecn-support:draft', event => {
+    const draft = typeof event.detail?.message === 'string' ? event.detail.message.trim() : '';
+    if (!draft) return;
+    if (panel.hidden) toggleChat();
+    input.value = draft.slice(0, input.maxLength);
+    controls(); input.focus();
+  });
+  window.addEventListener('oecn-support:open', () => {
+    if (panel.hidden) toggleChat();
+    else input.focus();
+  });
   launcher.addEventListener('click', event => {
     if (suppressClick && event.detail !== 0) { suppressClick = false; return; }
     suppressClick = false;

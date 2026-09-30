@@ -2,6 +2,7 @@
 import secrets
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from django.conf import settings
 from django.core.management import call_command
 from django.test import LiveServerTestCase, override_settings
 from playwright.sync_api import sync_playwright, expect
@@ -9,9 +10,10 @@ from tests.factories import account_case
 from documents.tests.test_storage import pdf_upload
 
 
+@override_settings(MIDDLEWARE=[m for m in settings.MIDDLEWARE if m != 'config.middleware.LocalTrialMiddleware'])
 class BuyerJourneyTests(LiveServerTestCase):
     host = '127.0.0.1'
-    port = 8877
+    port = 0
 
     def setUp(self):
         self.media = TemporaryDirectory()
@@ -83,6 +85,7 @@ class BuyerJourneyTests(LiveServerTestCase):
         self.route(buyer, 'inquiry-new', '#inquiry-form')
         product_id = buyer.request.get(self.live_server_url + '/app/api/products/').json()['products'][0]['id']
         buyer.locator('[name=product_id]').select_option(str(product_id))
+        buyer.locator('#inquiry-form [name=unit]').select_option('t')
         for name, value in {'quantity':'1250.125','requirements':'Original customer text / 保留原文',
                             'trade_terms':'FOB test port','transport_mode':'Sea freight',
                             'destination':'Test port','delivery_date':'2099-10-12','payment_terms':'Test payment terms'}.items():
@@ -102,7 +105,10 @@ class BuyerJourneyTests(LiveServerTestCase):
         expect(admin.locator('#global-message')).to_have_text('审核结论已记录。')
         # Sales creates and explicitly publishes a complete quotation.
         self.route(sales, f'inquiry-{inquiry_id}', '#quote-form')
-        for name, value in {'unit_price':'2.3456','expires_at':'2099-10-01T10:30',
+        sales.locator('#quote-form [name=delivery_time_preset]').select_option('custom')
+        sales.locator('#quote-form [name=expires_in_days]').select_option('7')
+        expect(sales.locator('#quote-form [name=unit]')).to_have_value('t')
+        for name, value in {'unit_price':'2.3456',
                             'delivery_time':'Test delivery schedule','fees_note':'All test fees included in unit price'}.items():
             sales.locator(f'#quote-form [name={name}]').fill(value)
         sales.locator('#quote-form [name=tax_status]').select_option('included')
@@ -123,7 +129,7 @@ class BuyerJourneyTests(LiveServerTestCase):
         self.route(buyer, f'order-{order_id}', '#confirm-contract')
         buyer.locator('#confirm-contract [name=acknowledge]').check()
         buyer.locator('#confirm-contract button').click()
-        expect(buyer.locator('#global-message')).to_have_text('This contract version is confirmed. Sales will check it before execution.')
+        expect(buyer.locator('#global-message')).to_have_text('This contract version is confirmed. Awaiting an execution check by sales or an administrator.')
         self.route(sales, f'order-{order_id}', '#execute-order')
         sales.locator('#execute-order [name=acknowledge]').check()
         sales.locator('#execute-order button').click()
@@ -150,18 +156,32 @@ class BuyerJourneyTests(LiveServerTestCase):
         expect(buyer.locator('#confirm-contract button')).to_have_text('Confirm contract v2')
         out = Path(__file__).resolve().parents[2] / 'test-results'
         out.mkdir(exist_ok=True)
-        buyer.screenshot(path=str(out / 'buyer-order.png'), full_page=True)
+        review = buyer.locator('.order-review-grid')
+        expect(review.locator('.order-commercial-panel')).to_be_visible()
+        expect(review.locator('.contract-review-panel')).to_be_visible()
+        expect(review.locator('.contract-previous')).to_have_count(1)
+        expect(review.locator('.contract-previous .contract-record')).to_be_hidden()
+        review.locator('.contract-previous summary').click()
+        expect(review.locator('.contract-previous .contract-record')).to_be_visible()
+        review.locator('.contract-previous summary').click()
+        buyer.screenshot(path=str(out / 'buyer-order-review-live.png'), full_page=True)
         for width in [360,390,768,1440,1920]:
             buyer.set_viewport_size({'width':width,'height':900})
             overflow=buyer.evaluate('document.documentElement.scrollWidth > innerWidth')
             if overflow:
-                buyer.screenshot(path=str(out / f'buyer-order-overflow-{width}.png'), full_page=True)
+                buyer.screenshot(path=str(out / f'buyer-order-review-overflow-{width}.png'), full_page=True)
             details=buyer.evaluate('Array.from(document.querySelectorAll("main *")).filter(el=>el.getBoundingClientRect().right>innerWidth).slice(0,12).map(el=>({tag:el.tagName,cls:el.className,width:el.getBoundingClientRect().width,text:el.textContent.slice(0,80)}))') if overflow else []
             self.assertFalse(overflow, {'viewport':width,'elements':details})
+            if width in (390,1440):
+                review.screenshot(path=str(out / f'buyer-order-review-panel-{width}.png'))
+            if width==1440:
+                left=review.locator('.order-commercial-panel').bounding_box()
+                right=review.locator('.contract-review-panel').bounding_box()
+                self.assertLess(left['x']+left['width'],right['x'])
         buyer.locator('#language-toggle').click()
         expect(buyer.locator('#confirm-contract button')).to_have_text('确认合同 v2')
         buyer.set_viewport_size({'width':390,'height':844})
-        buyer.screenshot(path=str(out / 'buyer-order-mobile.png'), full_page=True)
+        buyer.screenshot(path=str(out / 'buyer-order-review-mobile-live.png'), full_page=True)
 
     def test_failed_save_has_no_success_and_keeps_entries(self):
         buyer = self.login(self.case.customer.email)
@@ -172,6 +192,7 @@ class BuyerJourneyTests(LiveServerTestCase):
         expect(buyer.locator('#global-message.error')).to_be_visible()
         expect(buyer.locator('[name=requirements]')).to_have_value('Keep this unsaved customer text')
         self.assertEqual(buyer.request.get(self.live_server_url + '/app/api/inquiries/').json()['inquiries'], [])
+
 
     def test_company_review_submission_does_not_discard_unsaved_profile_edits(self):
         buyer = self.login(self.case.customer.email)

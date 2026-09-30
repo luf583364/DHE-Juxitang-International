@@ -27,9 +27,12 @@ def _page(request, queryset):
 
 @endpoint('GET')
 def notifications(request):
-    queryset = _notifications(request.user).select_related('event')
+    queryset = _notifications(request.user).select_related('event', 'event__company')
     rows, next_cursor = _page(request, queryset)
     items = [{'id': row.pk, 'action': row.event.action, 'target': row.event.target,
+              'company_id': row.event.company_id,
+              'company_name': row.event.company.name if row.event.company_id else None,
+              'order_id': row.event.detail.get('order_id') if row.event.action=='contract.uploaded' else None,
               'version': row.event.version, 'created_at': row.event.created_at,
               'read_at': row.read_at} for row in rows]
     return JsonResponse({'items': items, 'next_cursor': next_cursor,

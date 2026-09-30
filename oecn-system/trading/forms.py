@@ -11,7 +11,8 @@ KEY_COMPANY_FIELDS = ('name', 'full_registered_name', 'country', 'registration_n
 DOCUMENT_KINDS = ('license', 'registration', 'charter', 'owners', 'bank', 'other')
 REQUIRED_DOCUMENTS = ('license', 'registration')
 PRODUCT_FIELDS = ('model', 'family', 'name_en', 'name_zh', 'description_en', 'description_zh',
-                  'unit', 'is_active', 'technical_document')
+                  'unit', 'is_active', 'technical_document', 'contract_origin', 'contract_hs_code',
+                  'contract_packing')
 
 
 class CompanyForm(forms.ModelForm):

@@ -61,3 +61,146 @@
  .inquiry-search{flex-basis:100%}
  .inquiry-list-footer{padding:13px 16px;flex-wrap:wrap;gap:6px}
 }
+
+/* Customer view after an inquiry has been submitted. */
+.submitted-inquiry-head,.submitted-result,.submitted-record,.submitted-changes,.submitted-quote-panel{width:100%}
+.submitted-inquiry-head{margin-bottom:20px}
+.submitted-inquiry-head h1{font:400 clamp(32px,3vw,40px)/1.2 Georgia,"Noto Serif SC","Songti SC",serif;letter-spacing:-.04em}
+.submitted-result{display:flex;align-items:center;gap:17px;min-height:78px;padding:16px 20px;margin-bottom:20px;background:#eaf4eb;border-left:3px solid #347454}
+.submitted-result-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#d6e9d9;color:#347454;font-size:17px;font-weight:700}
+.submitted-result-copy{min-width:0;flex:1}
+.submitted-result h2{margin:0 0 3px;font-size:16px;font-weight:700;line-height:1.4;color:#254831}
+.submitted-result p{margin:0;color:#55735e;font-size:11px;line-height:1.65}
+.submitted-result-next{flex:none;min-width:160px;padding-left:20px;border-left:1px solid #c9dbcb}
+.submitted-result-next small{display:block;color:#73917a;font-size:9px;font-weight:700;letter-spacing:.08em}
+.submitted-result-next strong,.submitted-result-next a{display:block;margin-top:3px;color:#294e36;font-size:12px;font-weight:700}
+.submitted-result-next a:hover{text-decoration:underline}
+.submitted-record{background:#fff;border:1px solid #e1e6de;box-shadow:0 12px 30px #20352a0a}
+.submitted-record-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:21px 27px;border-bottom:1px solid #e1e6de}
+.submitted-kicker{display:block;color:#a17852;font-size:9px;font-weight:700;letter-spacing:.15em}
+.submitted-record-head h2{margin:5px 0 0;font:400 21px/1.3 Georgia,"Noto Serif SC","Songti SC",serif;color:#24342b}
+.submitted-version{padding:5px 8px;border-radius:3px;background:#eef3ed;color:#59715e;font-size:10px;white-space:nowrap}
+.submitted-spotlight{display:grid;grid-template-columns:1fr .75fr;gap:18px;padding:24px 27px;background:#f9f7f1;border-bottom:1px solid #e1e6de}
+.submitted-spotlight span,.submitted-company span,.submitted-field span{display:block;color:#819084;font-size:10px;margin-bottom:4px}
+.submitted-spotlight strong{display:block;font:400 31px/1.15 Georgia,"Noto Serif SC","Songti SC",serif;letter-spacing:-.03em;color:#24342b;overflow-wrap:anywhere}
+.submitted-spotlight>div:last-child strong{font-size:26px}
+.submitted-company{display:flex;align-items:baseline;gap:17px;padding:13px 27px;border-bottom:1px solid #e1e6de}
+.submitted-company span{flex:none;margin:0}
+.submitted-company strong{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.submitted-information{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+.submitted-info-column{padding:25px 27px 22px;min-width:0}
+.submitted-info-column+.submitted-info-column{border-left:1px solid #e1e6de}
+.submitted-info-column h3{margin:0 0 19px;font:400 17px/1.25 Georgia,"Noto Serif SC","Songti SC",serif;color:#304638}
+.submitted-info-column h3::before{content:"";display:inline-block;width:7px;height:7px;margin-right:10px;background:#a55234;vertical-align:3px}
+.submitted-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.submitted-field{min-width:0}
+.submitted-field strong{display:block;font-size:12px;font-weight:650;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.submitted-field.wide{grid-column:1/-1}
+.submitted-field:nth-child(3){grid-column:1/-1}
+.submitted-info-column+.submitted-info-column .submitted-field:nth-child(3){grid-column:auto}
+.submitted-field:nth-child(4).wide{padding-top:15px;border-top:1px solid #edf0e9}
+.submitted-versions{margin:0 27px;border-top:1px solid #e1e6de}
+.submitted-versions summary{display:flex;align-items:center;justify-content:space-between;min-height:51px;list-style:none;cursor:pointer;color:#4f6955;font-size:11px;font-weight:700}
+.submitted-versions summary::-webkit-details-marker{display:none}
+.submitted-versions summary::after{content:"＋";color:#a55234;font-size:18px;font-weight:400}
+.submitted-versions[open] summary::after{content:"−"}
+.submitted-versions>div{padding:0 0 19px}
+.submitted-versions h3{margin:14px 0 5px;font-size:12px}
+.submitted-versions p{font-size:11px;color:#657568}
+.submitted-changes{padding:17px 24px;margin-top:15px;border:1px solid #e1e6de;background:#fff}
+.submitted-changes-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.submitted-changes h2{margin:0 0 3px;font:400 17px/1.3 Georgia,"Noto Serif SC","Songti SC",serif}
+.submitted-changes-head p{margin:0;color:#68776d;font-size:11px}
+.submitted-changes-head button{flex:none;min-height:40px;padding:8px 12px;border-color:#b9cbbd;color:#426d4d;background:#fff;font-size:11px;font-weight:700}
+.submitted-changes-head button:hover{background:#f1f6f0}
+.submitted-changes .timeline{margin:17px 0 0}
+.submitted-changes #request-change{margin-top:20px;padding-top:20px;border-top:1px solid #e1e6de}
+.submitted-changes #request-change .actions{display:flex;justify-content:flex-end;gap:10px}
+.submitted-quote-panel{margin-top:18px}
+
+/* Sales quotation record: focus on the latest version, retain full history on demand. */
+.quote-history-panel{padding:0;overflow:hidden;border-color:#dde3e1;background:#fff}
+.quote-history-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:23px 27px;border-bottom:1px solid #e5e9e6}
+.quote-history-kicker,.quote-history-current-label{display:block;color:#a06446;font:700 10px/1.3 Bahnschrift,"Microsoft YaHei",sans-serif;letter-spacing:.13em}
+.quote-history-heading h2{margin:5px 0 4px;color:#23372f;font-size:19px;font-weight:700}
+.quote-history-heading p{margin:0;color:#75837b;font-size:11px;line-height:1.6}
+.quote-history-count{flex:none;color:#728077;font-size:11px}
+.quote-history-panel .quote-history-current{margin:0;padding:25px 27px 28px;border:0;background:#fcfbf7}
+.quote-history-current-label{margin-bottom:13px}
+.quote-history-current .panel-head{margin-bottom:10px}
+.quote-history-current .panel-head h3{margin:0;color:#283b31;font-size:16px}
+.quote-history-current .amount{margin:0 0 23px;color:#243c2f;font:600 clamp(29px,3vw,38px)/1.15 Bahnschrift,"Microsoft YaHei",sans-serif;letter-spacing:-.03em}
+.quote-history-current .detail-grid{gap:20px 28px;padding:20px 0 3px;border-top:1px solid #e3e8e1}
+.quote-history-current .detail-grid>div{min-width:0}
+.quote-history-current .detail-grid dt{color:#829087;font-size:10px;margin-bottom:5px}
+.quote-history-current .detail-grid dd{color:#354239;font-size:12px;line-height:1.55}
+.quote-history-current .detail-grid>div:nth-child(-n+3) dd{font-size:13px;font-weight:650}
+.quote-history-current .muted.small{margin:16px 0 0;color:#7e8980;font-size:10px}
+.quote-history-current .actions{margin-top:19px}
+.quote-history-current .actions:empty{display:none}
+.quote-history-current .actions button{min-height:41px;font-size:12px}
+.quote-history-older{margin:0;padding:0!important;border-top:1px solid #e5e9e6!important}
+.quote-history-fold>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.7fr) auto;align-items:center;gap:20px;min-height:79px;padding:14px 27px;list-style:none;background:#fff;transition:background .15s}
+.quote-history-fold>summary::-webkit-details-marker{display:none}
+.quote-history-fold>summary:hover{background:#f7f9f6}
+.quote-history-fold[open]>summary{background:#f5f7f3;border-bottom:1px solid #e5e9e6}
+.quote-history-fold-identity{display:grid;gap:3px;min-width:0}
+.quote-history-fold-identity strong{color:#33473a;font-size:13px}
+.quote-history-fold-identity small{color:#849086;font-size:10px}
+.quote-history-fold-amount{color:#33473a;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.quote-history-fold-end{display:flex;align-items:center;justify-content:flex-end;gap:16px}
+.quote-history-fold-toggle{display:inline-flex;align-items:center;gap:8px;color:#687c6b;font-size:11px;white-space:nowrap}
+.quote-history-fold-toggle::after{content:"⌄";display:inline-block;color:#a06446;font-size:18px;line-height:10px;transition:transform .15s}
+.quote-history-fold[open] .quote-history-fold-toggle::after{transform:rotate(180deg)}
+.quote-history-older-content{padding:23px 27px 27px;background:#fff}
+.quote-history-older-content .panel-head{margin-bottom:9px}
+.quote-history-older-content .panel-head h3{font-size:13px}
+.quote-history-older-content .amount{font-size:22px}
+.quote-history-older-content .detail-grid{gap:17px 24px;margin-top:14px;border-top:1px solid #edf0eb;padding-top:19px}
+.quote-history-older-content .detail-grid dt{margin-bottom:5px}
+.quote-history-older-content .detail-grid dd{font-size:12px}
+.quote-history-older-content .muted.small{font-size:10px}
+@media(max-width:760px){
+ .quote-history-heading,.quote-history-panel .quote-history-current,.quote-history-older-content{padding-left:18px;padding-right:18px}
+ .quote-history-fold>summary{padding-left:18px;padding-right:18px}
+ .quote-history-current .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .quote-history-heading{align-items:flex-start;gap:12px}
+ .quote-history-heading h2{font-size:17px}
+ .quote-history-heading p{font-size:10px}
+ .quote-history-count{font-size:10px}
+ .quote-history-current .amount{font-size:28px}
+ .quote-history-current .detail-grid{gap:18px 14px}
+ .quote-history-fold>summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .quote-history-fold-amount{grid-column:1;grid-row:2;font-size:14px}
+ .quote-history-fold-end{grid-column:2;grid-row:1/3;gap:6px;flex-direction:column;align-items:flex-end}
+}
+@media(max-width:760px){
+ .submitted-result-next{min-width:132px}
+ .submitted-information{grid-template-columns:1fr}
+ .submitted-info-column+.submitted-info-column{border-left:0;border-top:1px solid #e1e6de}
+}
+@media(max-width:520px){
+ .submitted-result{align-items:flex-start;flex-wrap:wrap;gap:10px 12px;padding:15px 17px}
+ .submitted-result h2{font-size:14px}
+ .submitted-result p{font-size:10px}
+ .submitted-result-next{flex-basis:100%;min-width:0;margin-left:44px;padding:8px 0 0;border-left:0;border-top:1px solid #c9dbcb}
+ .submitted-result-next small,.submitted-result-next strong,.submitted-result-next a{display:inline;font-size:10px}
+ .submitted-result-next strong,.submitted-result-next a{margin:0 0 0 7px}
+ .submitted-record-head{padding:19px 17px}
+ .submitted-record-head h2{font-size:19px}
+ .submitted-spotlight{gap:9px;padding:20px 17px}
+ .submitted-spotlight strong{font-size:27px}
+ .submitted-spotlight>div:last-child strong{font-size:21px}
+ .submitted-company{display:block;padding:12px 17px}
+ .submitted-company span{margin-bottom:2px}
+ .submitted-info-column{padding:20px 17px}
+ .submitted-info-column h3{margin-bottom:16px;font-size:16px}
+ .submitted-fields{gap:17px 13px}
+ .submitted-field strong{font-size:11px}
+ .submitted-versions{margin-inline:17px}
+ .submitted-changes{padding:17px}
+ .submitted-changes-head{display:block}
+ .submitted-changes-head button{width:100%;margin-top:14px}
+}

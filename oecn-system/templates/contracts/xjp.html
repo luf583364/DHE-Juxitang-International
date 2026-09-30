@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ c.contract_no }}</title><style>@page{size:A4}*{box-sizing:border-box}body{font-family:Arial,"Microsoft YaHei",sans-serif;color:#111;font-size:11px;margin:0}
+.toolbar{position:sticky;top:12px;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px;min-height:82px;padding:13px 18px;border:1px solid #dbe0df;border-radius:10px;background:#fff;color:#263943;box-shadow:0 8px 28px rgba(32,45,50,.10);font-family:Aptos,"Segoe UI","Microsoft YaHei",sans-serif}
+.toolbar-back,.toolbar-print{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 12px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
+.toolbar-back{justify-self:start;border:1px solid #d5dfe3;background:#fff;color:#425968}
+.toolbar-back:hover{border-color:#afbfca;background:#f6f8f9}
+.toolbar-print{justify-self:end;border:1px solid #a65438;background:#a65438;color:#fff;cursor:pointer}
+.toolbar-print:hover{border-color:#8d422c;background:#8d422c}
+.toolbar svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toolbar-heading{display:grid;justify-items:center;gap:3px;min-width:0;text-align:center}
+.toolbar-eyebrow{color:#8a604d;font-size:9px;font-weight:700;letter-spacing:1.3px}
+.toolbar-heading strong{font-size:15px;line-height:1.35}
+.toolbar-status{display:inline-flex;align-items:center;gap:6px;color:#7d5947;font-size:11px;line-height:1.4;white-space:nowrap}
+.toolbar-status::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#b47754}
+.toolbar-status small{color:#79858a;font-size:10px}
+.toolbar :is(a,button):focus-visible{outline:2px solid #a65438;outline-offset:3px}
+.page{break-before:page;max-width:184mm;margin:auto}.page:first-of-type{break-before:auto}
+.draft-notice{border:1px solid #b87740;padding:10px;color:#7b4527;text-align:center;line-height:1.6}header h1{font-size:22px;letter-spacing:1px;font-weight:400;text-align:center;margin:10px 0 22px}
+.meta{display:flex;justify-content:space-between;border-block:1px solid;padding:9px 0;margin-bottom:15px;font-size:10px;gap:12px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:12px}
+td,th{font-size:11px!important;line-height:1.4;padding:4px 3px!important;vertical-align:top;overflow-wrap:anywhere;white-space:normal;font-weight:400}
+tr{break-inside:avoid}tr:empty{height:8px}td[style*="height:54px"]{height:38px!important}
+.terms p{font-size:10px;margin:0 0 7px;line-height:1.42;text-align:justify;orphans:3;widows:3}
+h2{font-size:12px;letter-spacing:.4px;text-align:center;margin:16px 0 12px}
+.supplement th{width:35%;text-align:left}.supplement{border-block:1px solid #aaa}
+footer{margin:20px 0;text-align:center;font-size:9px;line-height:1.5;border-top:1px solid #aaa;padding-top:8px}
+@media screen{body{background:#e9ebe9;padding:24px}.page{background:white;margin:0 auto 24px;padding:35px;max-width:210mm;box-shadow:0 2px 15px #0001}.toolbar{max-width:210mm;margin:0 auto 24px}}
+@media screen and (max-width:680px){body{padding:12px}.toolbar{top:8px;grid-template-columns:minmax(0,1fr) auto;gap:11px;padding:13px}.toolbar-heading{grid-column:1/-1;grid-row:1;justify-items:start;text-align:left}.toolbar-back{grid-column:1;grid-row:2}.toolbar-print{grid-column:2;grid-row:2}.toolbar-status{white-space:normal}}
+
+@media print{.toolbar{display:none}.page{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><nav class="toolbar" aria-label="合同预览操作 / Contract preview actions">
+  <a class="toolbar-back" href="/app/#order-{{ c.order_id }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span>返回订单 / Edit order</span></a>
+  <div class="toolbar-heading"><small class="toolbar-eyebrow">DRAFT PREVIEW</small><strong>合同草稿预览</strong><span class="toolbar-status">尚未发送客户 <small>/ Not sent to customer</small></span></div>
+  <button class="toolbar-print" id="contract-print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 15h12v6H6zM18 12h.01"/></svg><span>打印 / Print</span></button>
+</nav><section class="page"><header><h1>SALES CONTRACT</h1>{% if c.is_preview %}<p class="draft-notice">DRAFT / 合同草稿 — NOT ISSUED / 尚未提交客户{% if c.missing_fields %}<br>Fields marked [To be completed] have no confirmed source yet. / 标注项尚缺已确认资料。{% endif %}</p>{% endif %}<div class="meta"><span>SALES CONTRACT NO: {{ c.contract_no }}</span><span>DATE: {{ c.contract_date }}</span><span>CONTRACT PART 1 / 3</span></div></header><table class="form_info b"><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:20%;border:solid 0px;">BUYER :</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;" colspan="2">SELLER:</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:20%;border:solid 0px;">{{ c.details.buyer_name }}</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;" colspan="2">{{ c.details.seller_name }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:20%;border:solid 0px;height:54px">{{ c.details.buyer_address }}</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;height:54px" colspan="2">{{ c.details.seller_address }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:20%;border:solid 0px;">Tel: {{ c.details.buyer_tel }}</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;" colspan="2">
+                            Tel: {{ c.details.seller_tel }}<br />
+                            {% if c.details.seller_fax %}Fax: {{ c.details.seller_fax }}{% endif %}
+                        </td>
+                    </tr></table><table class="form_info b"><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;">NO. PRODUCT/ COMMODITY/ GRADE</td>
+                        <td class="text_align_left" style="width:20%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;">ORIGIN</td>
+                        <td class="text_align_left" style="width:15%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;">QUANTITY</td>
+                        <td class="text_align_left" style="width:15%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;">UNIT PRICE</td>
+                        <td class="text_align_left" style="width:15%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;">AMOUNT</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">{{ c.grade }}</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;">{{ c.details.origin }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;">{{ c.quantity }} {{ c.unit }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;">{{ c.currency }} {{ c.unit_price }}/{{ c.unit }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;">{{ c.amount }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">PACKING:</td>
+                        <td class="text_align_left" style="width:35%;border:solid 0px;" colspan="2">{{ c.details.packing }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;">TOLERANCE</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;">{{ c.details.clause_tolerance|linebreaksbr }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">H.S. CODE:</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;" colspan="4">{{ c.details.hs_code }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">{{ c.currency_name }}:</td>
+                        <td class="text_align_left" style="width:35%;border:solid 0px;height:54px;" colspan="2">{{ c.amount_words }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;">TOTAL</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;">{{ c.amount }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">INCOTERM:</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;" colspan="4">{{ c.terms.trade_terms }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">SPECIFICATION:</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;" colspan="4">{{ c.details.clause_specification|linebreaksbr }}</td>
+                    </tr><tr class="e text_align_left"></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;">SHIPMENT ARRANGEMENT:</td>
+                        <td class="text_align_left" style="width:65%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;" colspan="4"></td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">LOAD PORT :</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;" colspan="2">{{ c.details.load_port }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;" colspan="2">{{ c.details.clause_transshipment|linebreaksbr }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">DISCHARGE PORT :</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;" colspan="2">{{ c.details.discharge_port }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;" colspan="2">{{ c.details.clause_partial_shipment|linebreaksbr }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">SHIPMENT :</td>
+                        <td class="text_align_left" style="width:20%;border:solid 0px;" colspan="2">{{ c.terms.delivery_time }}</td>
+                        <td class="text_align_left" style="width:15%;border:solid 0px;" colspan="2">LATEST SHIPMENT: {{ c.details.latest_shipment }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;height:36px;">PAYMENT TERMS :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;height:36px;" colspan="4">{{ c.terms.payment_terms }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;">DEADLINE FOR :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;" colspan="4">
+                            &nbsp&nbsp&nbsp&nbsp TT ADVANCE DUE DATE<br />
+                            UNLESS OTHERWISE AGREED BY THE SELLER, THE LC AND/OR TT PAYMENT SHALL
+                            BE RECEIVED BY THE SELLER NO LATER THAN {{ c.details.advance_date }}
+                        </td>
+                    </tr><tr></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;" colspan="5">{{ c.details.clause_payment_default|linebreaksbr }}</td>
+                    </tr><tr></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;" colspan="5">{{ c.details.clause_waiver|linebreaksbr }}</td>
+                    </tr><tr></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;" colspan="5">{{ c.details.clause_remedies|linebreaksbr }}</td>
+                    </tr><tr></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 1px;border-left:solid 0px;border-right:solid 0px;" colspan="5">TT REMITTANCE / LC BENEFICIARY INFORMATION:</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;" colspan="5">{{ c.details.clause_remittance|linebreaksbr }}</td>
+                    </tr></table><footer>{{ c.details.seller_name }}<br>{{ c.details.seller_address }}<br>Tel: {{ c.details.seller_tel }} {% if c.details.seller_fax %} · Fax: {{ c.details.seller_fax }}{% endif %}</footer></section><section class="page"><header><h1>SALES CONTRACT</h1><div class="meta"><span>SALES CONTRACT NO: {{ c.contract_no }}</span><span>DATE: {{ c.contract_date }}</span><span>CONTRACT PART 2 / 3</span></div></header><table class="form_info b"><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">4) BANK DETAILS:</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4"></td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">BANK :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4">{{ c.details.bank_name }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">SWIFT CODE :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4">{{ c.details.bank_swift }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">ADDRESS :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4">{{ c.details.bank_address }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">CORRS BANK :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4">{{ c.details.corrs_bank }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">SWIFT CODE :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4">{{ c.details.bank_swift2 }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">BENEFICIARY :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4">{{ c.details.seller_name }}</td>
+                    </tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:35%;border:solid 0px;text-align:left">ACCOUNT NUMBER :</td>
+                        <td class="text_align_left" style="width:65%;border:solid 0px;text-align:left" colspan="4">{{ c.details.bank_account }}</td>
+                    </tr><tr class="e text_align_left"></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;text-align:left" colspan="5">{{ c.details.clause_shipping_documents|linebreaksbr }}</td>
+                    </tr><tr class="e text_align_left"></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;text-align:left" colspan="5">{{ c.details.clause_additional_conditions|linebreaksbr }}</td>
+                    </tr><tr class="e text_align_left"></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;text-align:left" colspan="5">{{ c.details.clause_force_majeure|linebreaksbr }}</td>
+                    </tr><tr class="e text_align_left"></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;text-align:left" colspan="5">{{ c.details.clause_governing_law|linebreaksbr }}</td>
+                    </tr></table><footer>{{ c.details.seller_name }}<br>{{ c.details.seller_address }}<br>Tel: {{ c.details.seller_tel }} {% if c.details.seller_fax %} · Fax: {{ c.details.seller_fax }}{% endif %}</footer></section><section class="page"><header><h1>SALES CONTRACT</h1><div class="meta"><span>SALES CONTRACT NO: {{ c.contract_no }}</span><span>DATE: {{ c.contract_date }}</span><span>CONTRACT PART 3 / 3</span></div></header><table class="form_info b"><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;text-align:left" colspan="5">{{ c.details.clause_arbitration|linebreaksbr }}</td>
+                    </tr></table><h2>CONFIRMED ORDER DETAILS</h2><table class="supplement">
+<tr><th>ORDER / INQUIRY / QUOTATION</th><td>ORD-{{ c.order_id }} / RFQ-{{ c.inquiry_id }} / QUOTE-{{ c.accepted_quote_id }}</td></tr>
+<tr><th>TRANSPORT MODE</th><td>{{ c.terms.transport_mode }}</td></tr>
+<tr><th>AGREED DESTINATION</th><td>{{ c.terms.destination }}</td></tr>
+<tr><th>TAX TREATMENT</th><td>{{ c.terms.tax_status }}</td></tr>
+<tr><th>INCLUDED FEES / NO EXTRA FEES</th><td>{{ c.terms.fees_note }}</td></tr>
+<tr><th>CUSTOMER REQUIREMENTS</th><td>{{ c.requirements }}</td></tr></table><table class="form_info b"><tr class="e text_align_left">
+                        <td style="width:25%;border:solid 0px;">
+                            TRADER :
+                        </td>
+                        <td style="width:25%;border:solid 0px;">
+                            {{ c.details.trader1_name }}
+                        </td>
+                        <td style="width:23%;border:solid 0px;">
+                            {{ c.details.trader1_email }}
+                        </td>
+                        {% if c.details.trader1_mobile %}
+                        <td class="text_align_left" style="width:27%;border:solid 0px;">MOBILE: {{ c.details.trader1_mobile }}</td>
+                        {% endif %}
+                    </tr><tr class="e text_align_left">
+                        <td style="width:25%;border:solid 0px;"></td>
+                        <td style="width:25%;border:solid 0px;">
+                            {{ c.details.trader2_name }}
+                        </td>
+                        <td style="width:23%;border:solid 0px;">
+                            {{ c.details.trader2_email }}
+                        </td>
+                        {% if c.details.trader2_mobile %}
+                            <td class="text_align_left" style="width:27%;border:solid 0px;">MOBILE: {{ c.details.trader2_mobile }}</td>
+                        {% endif %}
+                    </tr><tr class="e text_align_left">
+                        <td style="width:25%;border:solid 0px;">OPERATIONS :</td>
+                        <td style="width:25%;border:solid 0px;">
+                            {{ c.details.operations_name }}
+                        </td>
+                        <td style="width:23%;border:solid 0px;">
+                            {{ c.details.operations_email }}
+                        </td>
+                        {% if c.details.operations_mobile %}
+                            <td class="text_align_left" style="width:27%;border:solid 0px;"> MOBILE:{{ c.details.operations_mobile }}</td>
+                        {% endif %}
+                    </tr><tr class="e text_align_left"></tr><tr class="e text_align_left">
+                        <td class="text_align_left" style="width:100%;border:solid 0px;" colspan="4">
+                            THE AGREEMENT CONTAINS THE ENTIRE AGREEMENT BETWEEN THE SELLER AND THE BUYER WITH RESPECT TO THE MATTERS
+                            SET FORTH IN THE RECAP (THE CONTRACT EMAIL DATED {{ c.contract_date }} BY WHICH THE PARTIES CONFIRM THE AGREEMENT) AND
+                            SUPERSEDES ANY PRIOR UNDERSTANDING, AGREEMENT AND/OR STATEMENT OF INTENT IN THE NEGOTIATIONS, BOTH WRITTEN
+                            AND ORAL, THAT RELATE TO THE AGREEMENT.
+                        </td>
+                    </tr><tr class="e text_align_left">
+                        <td style="width:100%;border:solid 0px;" colspan="4">
+                            THIS CONTRACT IS VALID AND BINDING EVEN IF NOT SIGNED BY THE PARTIES. THE TERMS OF THIS CONTRACT SHALL BE
+                            DEEMED TO BE ACCEPTED BY BUYER UNLESS BUYER OBJECTS TO THE TERMS OF THIS CONTRACT IN WRITING WITHIN (1)
+                            WORKING DAY OF THE RECEIPT OF THE TERMS OF THIS CONTRACT SENT BY SELLER.
+                        </td>
+                    </tr><tr></tr><tr>
+                        <td style="width:40%;text-align:left;border:solid 0px;" colspan="2"><span style="font-weight:bold;">FOR THE SELLER : </span></td>
+                        <td style="width:40%;text-align:left;border:solid 0px;" colspan="2"><span style="font-weight:bold;">FOR THE BUYER ：</span></td>
+                    </tr><tr></tr><tr></tr><tr></tr><tr></tr><tr>
+                        <td style="width:40%;text-align:left;border:solid 1px;border-left:solid 0px;border-right:solid 0px;border-top:solid 0px;" colspan="2"><span style="font-weight:bold;"> </span></td>
+                        <td style="width:40%;text-align:left;border:solid 1px;border-left:solid 0px;border-right:solid 0px;border-top:solid 0px;" colspan="2"><span style="font-weight:bold;"></span>
+                    </tr><tr>
+                        <td style="width:40%;text-align:left;border:solid 0px;" colspan="2"><span>{{ c.details.seller_name }}</span></td>
+                        <td style="width:40%;text-align:left;border:solid 0px;" colspan="2"><span>COMPANY STAMP & AUTHORIZED SIGNATORIES</span>
+                    </tr></table><footer>{{ c.details.seller_name }}<br>{{ c.details.seller_address }}<br>Tel: {{ c.details.seller_tel }} {% if c.details.seller_fax %} · Fax: {{ c.details.seller_fax }}{% endif %}</footer></section><section class="page"><header><h1>SALES CONTRACT</h1><div class="meta"><span>SALES CONTRACT NO: {{ c.contract_no }}</span><span>DATE: {{ c.contract_date }}</span><span>GENERAL TERMS · PART 1 / 2</span></div></header><h2>GENERAL TERMS AND CONDITIONS CONTRACT OF SALE</h2><div class="terms"><p>1.{{ c.details.clause_general_1|linebreaksbr }}</p><p>2.{{ c.details.clause_general_2|linebreaksbr }}</p><p>3.{{ c.details.clause_general_3|linebreaksbr }}</p><p>4.{{ c.details.clause_general_4|linebreaksbr }}</p><p>5.{{ c.details.clause_general_5|linebreaksbr }}</p><p>6.{{ c.details.clause_general_6|linebreaksbr }}</p><p>7.{{ c.details.clause_general_7|linebreaksbr }}</p><p>8.{{ c.details.clause_general_8|linebreaksbr }}</p></div><footer>{{ c.details.seller_name }}<br>{{ c.details.seller_address }}<br>Tel: {{ c.details.seller_tel }} {% if c.details.seller_fax %} · Fax: {{ c.details.seller_fax }}{% endif %}</footer></section><section class="page"><header><h1>SALES CONTRACT</h1><div class="meta"><span>SALES CONTRACT NO: {{ c.contract_no }}</span><span>DATE: {{ c.contract_date }}</span><span>GENERAL TERMS · PART 2 / 2</span></div></header><h2>GENERAL TERMS AND CONDITIONS CONTRACT OF SALE</h2><div class="terms"><p>9.{{ c.details.clause_general_9|linebreaksbr }}</p><p>10.{{ c.details.clause_general_10|linebreaksbr }}</p><p>11.{{ c.details.clause_general_11|linebreaksbr }}</p><p>12.{{ c.details.clause_general_12|linebreaksbr }}</p><p>13.{{ c.details.clause_general_13|linebreaksbr }}</p><p>14.{{ c.details.clause_general_14|linebreaksbr }}</p><p>15.{{ c.details.clause_general_15|linebreaksbr }}</p><p>16.{{ c.details.clause_general_16|linebreaksbr }}</p><p>17.{{ c.details.clause_general_17|linebreaksbr }}</p><p>18.{{ c.details.clause_general_18|linebreaksbr }}</p><p>19.{{ c.details.clause_general_19|linebreaksbr }}</p></div><footer>{{ c.details.seller_name }}<br>{{ c.details.seller_address }}<br>Tel: {{ c.details.seller_tel }} {% if c.details.seller_fax %} · Fax: {{ c.details.seller_fax }}{% endif %}</footer></section><script src="/static/js/contract-print.js"></script></body></html>

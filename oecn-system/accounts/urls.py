@@ -1,7 +1,11 @@
 from django.urls import path
-from accounts import views
+from accounts import views, registration
 
 urlpatterns = [
+    path('api/registration/captcha/', registration.captcha),
+    path('api/registration/code/', registration.send_code),
+    path('api/registration/create/', registration.register),
+    path('api/registration/mail/', registration.local_mail),
     path('api/session/', views.session_info),
     path('api/login/', views.login_user),
     path('api/logout/', views.logout_user),

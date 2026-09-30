@@ -25,7 +25,9 @@ def login_page(request):
     target = login_target(request)
     if request.user.is_authenticated:
         return redirect(target)
-    return render(request, 'accounts/auth.html', {'mode': 'login', 'login_target': target})
+    registered_email = request.session.pop('registration_complete_email', '')
+    return render(request, 'accounts/auth.html', {'mode': 'login', 'login_target': target,
+                                                  'registered_email': registered_email})
 
 
 @require_GET
@@ -37,3 +39,10 @@ def join_page(request):
 @require_GET
 def password_page(request):
     return render(request, 'accounts/auth.html', {'mode': 'password'})
+
+
+@require_GET
+def register_page(request):
+    if request.user.is_authenticated:
+        return redirect('/app/')
+    return render(request,'accounts/register.html')

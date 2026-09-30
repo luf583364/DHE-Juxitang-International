@@ -5,11 +5,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>OECN · Account</title>
   <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  {% if mode == 'login' %}<link rel="stylesheet" href="{% static 'css/auth-design.css' %}">{% endif %}
   <script src="{% static 'js/auth.js' %}" defer></script>
 </head>
-<body data-auth-mode="{{ mode }}" data-login-target="{{ login_target|default:'/app/' }}">
-  <header><a class="brand" href="/" aria-label="OECN home"><span class="diamond" aria-hidden="true"></span><span>OECN<small>ORIENTAL MATERIALS</small></span></a><nav aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></nav></header>
+<body class="{% if mode == 'login' %}auth-designed auth-login{% endif %}" data-auth-mode="{{ mode }}" data-login-target="{{ login_target|default:'/app/' }}">
+  <header><a class="brand" href="/" aria-label="OECN home"><img class="brand-mark" src="{% static 'assets/dhe-brand-seal-sidebar.png' %}" alt="" width="44" height="44"><span>OECN<small>ORIENTAL MATERIALS</small></span></a><nav aria-label="Language"><a class="home-link" href="/" data-en="Back to website ↗" data-zh="返回官网 ↗">Back to website ↗</a><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></nav></header>
   <main>
+    {% if mode == 'login' %}{% include 'accounts/brand-panel.html' with entry='login' %}{% else %}
     <section class="introduction" aria-label="OECN workspace">
       <p class="eyebrow">OECN / PRIVATE WORKSPACE</p>
       <h1><span data-en="The next step." data-zh="让合作，">The next step.</span><em data-en="Made clear." data-zh="清晰向前。">Made clear.</em></h1>
@@ -17,11 +19,12 @@
       <div class="material-labels"><span>01 / POLYPROPYLENE</span><span>02 / CARBON FIBER</span></div>
       <p class="trial-note" data-en="Internal trial · Test data only" data-zh="内部试运行 · 仅使用测试数据">Internal trial · Test data only</p>
     </section>
+    {% endif %}
     <section class="account-panel" aria-labelledby="form-title">
       <p class="eyebrow" data-en="YOUR ACCOUNT" data-zh="你的账户">YOUR ACCOUNT</p>
       {% if mode == 'login' %}
-      <h2 id="form-title" data-en="Welcome back." data-zh="欢迎回来。">Welcome back.</h2>
-      <p class="form-intro" data-en="Sign in with your invited account to submit inquiries, receive quotations and track orders in your workspace. Your selected grade will be kept." data-zh="使用受邀账户登录，在工作台提交询价、接收报价并跟进订单。官网已选型号会保留。">Sign in with your invited account to submit inquiries, receive quotations and track orders in your workspace. Your selected grade will be kept.</p>
+      <h2 id="form-title" data-en="{% if registered_email %}Account created.{% else %}Welcome back.{% endif %}" data-zh="{% if registered_email %}账号已创建。{% else %}欢迎回来。{% endif %}">{% if registered_email %}Account created.{% else %}Welcome back.{% endif %}</h2>
+      <p class="form-intro" data-en="{% if registered_email %}Sign in to enter your workspace. You can complete company verification from the overview.{% else %}Access your inquiries, orders and contracts, all in one place.{% endif %}" data-zh="{% if registered_email %}请登录企业工作台。登录后可从工作概览进入企业认证。{% else %}登录企业工作台，管理询价、订单与合同。{% endif %}">{% if registered_email %}Sign in to enter your workspace. You can complete company verification from the overview.{% else %}Access your inquiries, orders and contracts, all in one place.{% endif %}</p>
       {% elif mode == 'join' %}
       <h2 id="form-title" data-en="Set your password." data-zh="设置你的密码。">Set your password.</h2>
       <p class="form-intro" data-en="Use the email address associated with your invitation. The invitation can be used once." data-zh="请填写邀请对应的邮箱。此链接用于首次开通或密码重置，仅可使用一次。">Use the email address associated with your invitation. The invitation can be used once.</p>
@@ -31,7 +34,7 @@
       {% endif %}
       <form id="account-form">
         {% if mode != 'password' %}
-        <label><span data-en="Email" data-zh="邮箱">Email</span><input type="email" name="email" autocomplete="username" required maxlength="254"></label>
+        <label><span data-en="Email" data-zh="邮箱">Email</span><input type="email" name="email" autocomplete="username" required maxlength="254" value="{{ registered_email|default:'' }}"></label>
         {% else %}
         <label><span data-en="Current password" data-zh="当前密码">Current password</span><input type="password" name="old_password" autocomplete="current-password" required maxlength="128"></label>
         {% endif %}
@@ -44,7 +47,8 @@
         <button class="primary" type="submit"><span data-en="{% if mode == 'login' %}Sign in{% else %}Save password{% endif %}" data-zh="{% if mode == 'login' %}登录{% else %}保存密码{% endif %}">{% if mode == 'login' %}Sign in{% else %}Save password{% endif %}</span><span aria-hidden="true">↗</span></button>
       </form>
       <a id="return-login" href="/app/login/" {% if mode == 'login' %}hidden{% endif %} data-en="Return to sign in →" data-zh="返回登录 →">Return to sign in →</a>
-      <p class="help" data-en="No invitation, or forgotten your password? Ask your trial administrator for a new invitation. Public registration is not available." data-zh="尚未收到邀请，或忘记密码？请联系试运行管理员获取新邀请，当前不开放自由注册。">No invitation, or forgotten your password? Ask your trial administrator for a new invitation. Public registration is not available.</p>
+      {% if mode == 'login' %}<div class="registration-entry"><strong data-en="New to OECN?" data-zh="首次使用 OECN？">New to OECN?</strong><a href="/app/register/" data-en="Create a company account ↗" data-zh="注册企业账号 ↗">Create a company account ↗</a><p data-en="One company profile, connected to every order." data-zh="完善一份企业资料，关联每一笔合作。">One company profile, connected to every order.</p></div>{% endif %}
+      <p class="help" data-en="Forgot your password? Contact your administrator for a reset invitation." data-zh="忘记密码？请联系管理员获取密码重置邀请。">Forgot your password? Contact your administrator for a reset invitation.</p>
     </section>
   </main>
   <footer><span>OECN · MATERIALS & BUSINESS</span><span data-en="Private by design. Shared by permission." data-zh="企业资料隔离，按权限协作。">Private by design. Shared by permission.</span></footer>

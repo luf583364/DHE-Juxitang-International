@@ -11,6 +11,8 @@ def contract_data(contract):
     return {'id': contract.pk, 'order_id': contract.order_id, 'version': contract.version,
             'order_revision': contract.order_revision.version, 'document_id': contract.document_id,
             'filename': contract.document.original_name, 'uploaded_by': contract.uploaded_by_id,
+            'source': 'generated' if contract.generation_snapshot else 'uploaded',
+            'contract_no': contract.generation_snapshot.get('contract_no', ''),
             'created_at': contract.created_at, 'reason': contract.reason,
             'confirmation': {'customer_id': confirmation.customer_id, 'created_at': confirmation.created_at}
                             if confirmation else None}
@@ -39,7 +41,7 @@ def order_data(order, *, history=False):
     commercial = order.commercial_revisions.order_by('-version').first()
     result = {'id': order.pk, 'inquiry_id': order.inquiry_id, 'company_id': order.company_id,
               'company_name': order.company.name, 'accepted_quote_id': order.accepted_quote_id,
-              'status': order.status, 'revision': order.revision, 'created_at': order.created_at,
+              'source': order.source, 'status': order.status, 'revision': order.revision, 'created_at': order.created_at,
               'snapshot': order.snapshot, 'current_snapshot': commercial.snapshot if commercial else order.snapshot,
               'current_commercial_version': commercial.version if commercial else 0,
               'needs_contract_confirmation': order.status == 'pending_contract' and commercial is not None

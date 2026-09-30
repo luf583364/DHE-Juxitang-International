@@ -20,7 +20,7 @@ class ProductsListTests(LiveServerTestCase):
         page=self.login(self.case.admin.email)
         page.set_viewport_size({'width':1920,'height':1000})
         self.route(page,'admin-products','.products-panel')
-        for index in range(8):
+        for index in range(9):
             heading=page.locator('.products-panel th').nth(index)
             cell=page.locator('.products-panel tbody tr').first.locator('td').nth(index)
             h,c=heading.bounding_box(),cell.bounding_box()
@@ -96,3 +96,45 @@ class ProductsListTests(LiveServerTestCase):
         self.assertTrue(select.evaluate('(e)=>e.matches(":open")'))
         self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         page.keyboard.press('Escape')
+
+
+    def test_move_buttons_persist_order_and_cross_page_boundaries(self):
+        page=self.login(self.case.admin.email)
+        self.route(page,'admin-products','.products-panel')
+        rows=page.locator('.products-panel tbody tr')
+        expect(rows).to_have_count(5)
+        expect(rows.first.locator('[data-direction=up]')).to_be_disabled()
+        expect(rows.last.locator('[data-direction=down]')).to_be_disabled()
+        first_id=rows.nth(0).get_attribute('data-product')
+        second_id=rows.nth(1).get_attribute('data-product')
+        panel=page.locator('.products-panel').element_handle()
+        top_before=page.locator('main').bounding_box()['y']
+        rows.first.locator('[data-direction=down]').click()
+        expect(rows.first).to_have_attribute('data-product', second_id)
+        expect(rows.nth(1)).to_have_attribute('data-product', first_id)
+        self.assertTrue(page.locator('.products-panel').evaluate('(el,previous)=>el===previous',panel))
+        self.assertAlmostEqual(page.locator('main').bounding_box()['y'],top_before,delta=1)
+        expect(page.locator('#global-message')).to_be_hidden()
+        expect(page.locator('.products-move-announcement')).to_contain_text('排序已保存')
+        expect(rows.nth(1).locator('[data-direction=up]')).to_be_enabled()
+        public=page.request.get(self.live_server_url+'/app/api/products/').json()['products']
+        self.assertEqual([str(item['id']) for item in public[:2]], [second_id,first_id])
+        site=page.context.new_page()
+        site.goto(self.live_server_url+'/')
+        expect(site.locator('.grade-row').first).to_have_attribute('data-code', public[0]['model'])
+        site.close()
+        self.route(page,'admin-products','.products-panel')
+        expect(rows.first).to_have_attribute('data-product', second_id)
+
+        db_call(lambda:Product.objects.bulk_create([
+            Product(model=f'MOVE TEST {i:02d}',family='pp',name_zh='测试排序',name_en='Order test')
+            for i in range(7)
+        ]))
+        self.route(page,'admin-products','.products-panel')
+        page.locator('[data-product-page="1"]').click()
+        crossing_id=rows.first.get_attribute('data-product')
+        rows.first.locator('[data-direction=up]').click()
+        expect(page.locator('.products-page-number')).to_have_text('第 1 / 2 页')
+        expect(rows.last).to_have_attribute('data-product', crossing_id)
+        page.set_viewport_size({'width':390,'height':1000})
+        self.assertTrue(page.evaluate('document.documentElement.scrollWidth <= innerWidth'))

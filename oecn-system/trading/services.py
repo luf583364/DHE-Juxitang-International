@@ -1,5 +1,6 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import F, Max
 from django.utils import timezone
 from accounts.models import Company, User
 from accounts.policies import current_user, require_admin, require_company
@@ -43,14 +44,17 @@ def validate_documents(company, documents, *, required=False):
         invalid('documents_invalid')
     if required and any(kind not in documents for kind in REQUIRED_DOCUMENTS):
         invalid('documents_required')
-    for kind, document_id in documents.items():
-        if type(document_id) is not int:
+    for kind, value in documents.items():
+        ids = value if isinstance(value,list) else [value]
+        if not 1 <= len(ids) <= 5 or any(type(item) is not int for item in ids) or len(set(ids)) != len(ids):
             invalid('documents_invalid')
-        document = StoredDocument.objects.filter(pk=document_id, company=company, kind=kind).first()
-        if document is None:
-            invalid('documents_invalid')
-        if not document_path(document.storage_name).is_file():
-            invalid('document_missing')
+        for document_id in ids:
+            document = StoredDocument.objects.filter(pk=document_id, company=company, kind=kind).first()
+            if document is None:
+                invalid('documents_invalid')
+            if not document_path(document.storage_name).is_file():
+                invalid('document_missing')
+
 
 
 @transaction.atomic
@@ -175,7 +179,36 @@ def save_product(*, actor, data, product_id=None, expected_revision=None):
     product = form.save(commit=False)
     if product.pk:
         product.revision += 1
+    else:
+        product.display_order = (Product.objects.aggregate(last=Max('display_order'))['last'] or 0) + 1
     product.save()
     record_event(actor=actor, action='product.saved', target=f'product:{product.pk}', version=product.revision,
                  detail={'model': product.model, 'is_active': product.is_active})
     return product
+
+
+@transaction.atomic
+def move_product(*, actor, product_id, direction, neighbor_id):
+    from events.services import record_event
+    actor = require_admin(actor)
+    if direction not in ('up', 'down') or type(neighbor_id) is not int:
+        invalid('invalid_fields')
+    products = list(Product.objects.select_for_update().order_by(F('display_order').asc(nulls_last=True), 'pk'))
+    index = next((i for i, item in enumerate(products) if item.pk == product_id), None)
+    if index is None:
+        invalid('product_invalid')
+    adjacent = index + (-1 if direction == 'up' else 1)
+    if adjacent < 0 or adjacent >= len(products):
+        invalid('invalid_fields')
+    product, neighbor = products[index], products[adjacent]
+    if neighbor.pk != neighbor_id:
+        invalid('version_conflict')
+    for position, item in enumerate(products, start=1):
+        if item.display_order != position:
+            Product.objects.filter(pk=item.pk).update(display_order=position)
+    Product.objects.filter(pk=product.pk).update(display_order=adjacent + 1)
+    Product.objects.filter(pk=neighbor.pk).update(display_order=index + 1)
+    record_event(actor=actor, action='product.moved', target=f'product:{product.pk}',
+                 detail={'model': product.model, 'direction': direction,
+                         'from_position': index + 1, 'to_position': adjacent + 1})
+    return adjacent + 1

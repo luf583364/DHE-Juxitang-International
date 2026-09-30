@@ -3,7 +3,7 @@ import {icon} from './icons.js';
 
 // Mail contents stay in this page's memory and are always rendered as plain text.
 export async function renderMail(app) {
-  const initial = await app.api('test-mail/');
+  const [initial,registration] = await Promise.all([app.api('test-mail/'),app.api('registration/mail/')]);
   let items = initial.items, cursor = initial.next_cursor;
   let selected = items[0]?.id, query = '', original = false;
   app.root.innerHTML = `
@@ -21,6 +21,8 @@ export async function renderMail(app) {
       <section class="mail-reader" aria-label="邮件详情"></section>
     </section>
     <dialog class="mail-dialog" aria-labelledby="mail-dialog-title"></dialog>`;
+  if(registration.items.length)app.root.querySelector('.mail-notice').insertAdjacentHTML('afterend',
+    '<details class="panel" id="registration-test-mail"><summary>注册验证码测试邮件（仅管理员可见）</summary>'+registration.items.map(item=>'<article><strong>'+esc(item.recipient)+'</strong><pre>'+esc(item.body)+'</pre><small>有效至 '+esc(date(item.expires_at))+'</small></article>').join('')+'</details>');
   const workbench = app.root.querySelector('.mail-workbench');
   const list = workbench.querySelector('.mail-list');
   const reader = workbench.querySelector('.mail-reader');

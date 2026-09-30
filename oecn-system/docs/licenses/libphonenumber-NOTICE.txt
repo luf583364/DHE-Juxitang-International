@@ -1,0 +1,4 @@
+Country calling code mapping in static/js/calling-codes.js derives from PhoneNumberMetadata.xml.
+Copyright (C) 2009 The Libphonenumber Authors. Licensed under Apache-2.0.
+Source: https://github.com/google/libphonenumber
+Retrieved 2026-09-28. Only region identifiers and calling codes are included; names are rendered through Intl.DisplayNames.

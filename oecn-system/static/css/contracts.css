@@ -94,6 +94,71 @@
 .contract-form-footer>span .ui-icon { flex-shrink:0; width:17px; height:17px; }
 .contract-form-footer button { display:inline-flex; justify-content:center; align-items:center; gap:9px; flex-shrink:0; min-height:44px; padding:11px 18px; font-size:13px; }
 .contract-form-footer button .ui-icon { width:17px; height:17px; }
+
+/* Buyer review keeps the terms and the contract for one decision in view. */
+.order-review-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; margin:0 0 16px; padding:22px 25px; border:1px solid #dce7de; border-left:3px solid #5a8067; border-radius:7px; background:#f3f8f2; }
+.order-review-intro>div { min-width:0; }
+.order-review-intro>div>span { color:#718b76; font:700 10px/1.3 Bahnschrift,"Microsoft YaHei",sans-serif; letter-spacing:.12em; }
+.order-review-intro h2 { margin:5px 0 3px; color:#274231; font-size:19px; font-weight:650; }
+.order-review-intro p { margin:0; color:#5e7563; font-size:12px; line-height:1.6; }
+.order-review-intro ol { display:flex; align-items:center; gap:8px; flex:none; margin:0; padding:0; list-style:none; }
+.order-review-intro li { display:flex; align-items:center; gap:7px; color:#4b6953; font-size:11px; white-space:nowrap; }
+.order-review-intro li+li::before { content:"→"; margin-right:2px; color:#a1b3a5; }
+.order-review-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(350px,.85fr); gap:16px; align-items:start; margin-bottom:22px; }
+.order-review-grid>.panel { min-width:0; margin:0; }
+.order-review-grid .order-commercial-panel { padding:26px 27px 20px; border-color:#dce3dd; border-radius:9px; }
+.order-commercial-panel .panel-head { gap:10px; margin-bottom:23px; }
+.order-review-grid .order-commercial-panel .panel-head h2 { margin:0; color:#2a3d32; font-size:16px; font-weight:650; }
+.order-commercial-total-label { display:block; color:#829085; font:700 10px/1.3 Bahnschrift,"Microsoft YaHei",sans-serif; letter-spacing:.1em; }
+.order-review-grid .order-commercial-panel>.amount { margin:5px 0 24px; color:#253f2e; font:600 clamp(27px,2.4vw,37px)/1.1 Bahnschrift,"Microsoft YaHei",sans-serif; letter-spacing:-.03em; overflow-wrap:anywhere; }
+.order-review-grid .order-commercial-panel>.detail-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:20px 17px; padding:22px 0 15px; border-top:1px solid #e6ebe5; }
+.order-review-grid .order-commercial-panel>.detail-grid>div { grid-column:span 3; min-width:0; }
+.order-review-grid .order-commercial-panel>.detail-grid>div:nth-child(-n+3) { grid-column:span 2; }
+.order-review-grid .order-commercial-panel>.detail-grid>div:last-child { grid-column:1/-1; }
+.order-review-grid .order-commercial-panel>.detail-grid dt { margin-bottom:5px; color:#829087; font-size:10px; }
+.order-review-grid .order-commercial-panel>.detail-grid dd { color:#334238; font-size:12px; line-height:1.6; }
+.order-review-grid .order-commercial-panel>.detail-grid>div:nth-child(-n+3) dd { font-size:13px; font-weight:650; }
+.order-review-grid .order-commercial-panel>.muted.small { margin:12px 0 0; color:#839087; font-size:10px; }
+.order-review-grid .order-commercial-panel>details { margin-top:19px; padding-top:10px; border-top:1px solid #e6ebe5; }
+.order-review-grid .order-commercial-panel>details>summary { color:#536d57; font-size:11px; font-weight:600; }
+.order-review-grid .order-commercial-panel>details[open] { padding-bottom:15px; }
+.order-review-grid .contract-review-panel { border-color:#dce3dd; border-radius:9px; }
+.contract-review-panel .contract-panel-heading { padding:23px 23px 19px; }
+.contract-review-panel .contract-panel-heading h2 { color:#2b3d33; font-size:16px; }
+.contract-review-panel .contract-record.is-current { margin:0 23px; padding:23px 0 25px; }
+.contract-review-panel .contract-record-heading { align-items:flex-start; margin-bottom:16px; }
+.contract-review-panel .contract-record-heading time { color:#87928a; font-size:10px; text-align:right; }
+.contract-review-panel .contract-record-file { align-items:stretch; flex-direction:column; gap:12px; }
+.contract-review-panel .contract-document-link { width:100%; max-width:none; padding:15px 13px; border:1px solid #dfe7de; border-radius:7px; background:#f8faf6; }
+.contract-review-panel .contract-document-link:hover { border-color:#9cb69f; background:#f2f7ef; }
+.contract-review-panel .contract-document-link strong { font-size:12px; }
+.contract-review-panel .contract-document-link small { font-size:10px; }
+.contract-review-panel .contract-document-link>.ui-icon { margin-left:auto; }
+.contract-review-panel .contract-confirmation-state { align-self:flex-start; }
+.contract-review-panel .contract-confirmation-note { margin-top:12px; font-size:11px; }
+.contract-review-panel #confirm-contract { margin-top:21px; padding:17px; border:1px solid #eadfd5; border-radius:7px; background:#faf6f2; }
+.contract-review-panel #confirm-contract .checkbox { color:#3d4a40; font-size:12px; line-height:1.7; }
+.contract-review-panel #confirm-contract .checkbox input { flex:none; accent-color:#a65335; }
+.contract-review-panel #confirm-contract .actions { margin-top:16px; }
+.contract-review-panel #confirm-contract button { width:100%; min-height:43px; font-size:12px; font-weight:650; }
+.contract-previous { border-top:1px solid #e5ebe7; }
+.contract-previous>summary { padding:18px 23px; color:#526d59; font-size:11px; font-weight:600; overflow-wrap:anywhere; }
+.contract-previous[open]>.contract-record { margin:0 23px; border-top:1px solid #e5ebe7; }
+@media(max-width:1180px) { .order-review-intro { align-items:flex-start; flex-direction:column; gap:15px; } .order-review-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:760px) {
+ .order-review-intro { margin-bottom:12px; padding:17px; }
+ .order-review-intro h2 { font-size:17px; }
+ .order-review-intro ol { flex-wrap:wrap; gap:6px 8px; }
+ .order-review-intro li { font-size:10px; }
+ .order-review-grid { gap:12px; }
+ .order-review-grid .order-commercial-panel { padding:21px 18px 16px; }
+ .order-review-grid .order-commercial-panel>.detail-grid { gap:18px 13px; }
+ .order-review-grid .order-commercial-panel>.detail-grid>div:nth-child(-n+3) { grid-column:span 3; }
+ .contract-review-panel .contract-panel-heading { padding:19px 18px; }
+ .contract-review-panel .contract-record.is-current { margin:0 18px; padding:19px 0; }
+ .contract-previous>summary { padding:16px 18px; }
+ .contract-previous[open]>.contract-record { margin:0 18px; }
+}
 @media(max-width:1100px) {
  .contract-attachment-grid,.contract-change-grid { grid-template-columns:minmax(0,1fr); gap:20px; }
  .contract-upload-context { padding:0 0 0 4px; }

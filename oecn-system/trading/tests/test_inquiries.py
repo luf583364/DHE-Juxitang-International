@@ -142,6 +142,13 @@ class InquiryTests(TestCase):
         with self.assertRaisesMessage(ValidationError, 'product_unavailable'):
             submit_inquiry(actor=self.customer, inquiry_id=draft.pk, expected_revision=draft.revision)
 
+    def test_assigned_submission_notifies_sales_and_admin(self):
+        inquiry = self.draft()
+        submit_inquiry(actor=self.customer, inquiry_id=inquiry.pk, expected_revision=inquiry.revision)
+        recipients = set(Notification.objects.filter(event__action='inquiry.submitted',
+            event__target=f'inquiry:{inquiry.pk}').values_list('recipient_id', flat=True))
+        self.assertEqual(recipients, {self.sales.pk, self.admin.pk})
+
     def test_unassigned_submission_notifies_admin_and_event_failure_rolls_back(self):
         self.company.assigned_sales = None
         self.company.save(update_fields=['assigned_sales'])

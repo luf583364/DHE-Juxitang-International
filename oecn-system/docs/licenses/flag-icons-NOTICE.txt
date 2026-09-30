@@ -1,0 +1,2 @@
+Flags in static/assets/flags/ are from https://github.com/lipis/flag-icons (MIT).
+Retrieved 2026-09-28. Ascension Island and Tristan da Cunha use source sh-ac.svg and sh-ta.svg. See flag-icons-LICENSE.txt.

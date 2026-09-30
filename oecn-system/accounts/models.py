@@ -24,6 +24,11 @@ class User(AbstractUser):
         SALES = 'sales', 'Sales'
         ADMIN = 'admin', 'Administrator'
 
+    full_name = models.CharField(max_length=200, blank=True)
+    country = models.CharField(max_length=100, blank=True)
+    mobile = models.CharField(max_length=60, blank=True)
+    self_registered = models.BooleanField(default=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
     username = None
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=12, choices=Role.choices, default=Role.CUSTOMER)
@@ -94,3 +99,20 @@ class LoginThrottle(models.Model):
     key = models.CharField(max_length=64, primary_key=True)
     attempts = models.PositiveIntegerField(default=0)
     window_start = models.DateTimeField()
+
+
+class RegistrationChallenge(models.Model):
+    email = models.EmailField(unique=True)
+    session_digest = models.CharField(max_length=64)
+    code_digest = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+    sent_at = models.DateTimeField()
+    attempts = models.PositiveIntegerField(default=0)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+
+class RegistrationMail(models.Model):
+    recipient = models.EmailField()
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()

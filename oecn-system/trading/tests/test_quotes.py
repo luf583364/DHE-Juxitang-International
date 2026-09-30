@@ -82,6 +82,23 @@ class QuoteTests(TestCase):
         quote = publish_case(self.case)
         self.assertEqual(quote.total_minor, 112396)
 
+    def test_inquiry_tonnes_can_be_quoted_when_catalog_default_is_kg(self):
+        self.case.inquiry.unit = 't'
+        self.case.inquiry.save(update_fields=['unit'])
+        draft = save_quote_draft(actor=self.case.sales, inquiry_id=self.case.inquiry.pk,
+            data=quote_data(unit='t', quantity='10000'), expected_latest_version=0)
+        self.assertEqual(publish_quote(actor=self.case.sales, quote_id=draft.pk).unit, 't')
+
+    def test_validity_days_are_limited_and_calculated_by_server(self):
+        before = timezone.now()
+        draft = save_quote_draft(actor=self.case.sales, inquiry_id=self.case.inquiry.pk,
+            data=quote_data(expires_at=None, expires_in_days=3), expected_latest_version=0)
+        self.assertAlmostEqual((draft.expires_at-before).total_seconds(), 3*86400, delta=5)
+        for days in (0, 8, 1.5, True, '2'):
+            with self.subTest(days=days), self.assertRaises(ValidationError):
+                save_quote_draft(actor=self.case.sales, inquiry_id=self.case.inquiry.pk,
+                    data=quote_data(expires_at=None, expires_in_days=days), expected_latest_version=1)
+
     def test_customer_and_other_sales_cannot_write_or_read_prices(self):
         quote = publish_case(self.case)
         for actor in [self.case.customer, self.case.other_sales, self.case.outsider]:
@@ -94,15 +111,22 @@ class QuoteTests(TestCase):
             withdraw_quote(actor=self.case.sales, quote_id=quote.pk, reason='Changed')
 
     def test_publication_rejects_unknown_inactive_or_changed_product_unit(self):
-        for product_id, active, unit in [(None, True, 'kg'), (self.case.product.pk, False, 'kg'),
-                                         (self.case.product.pk, True, 't')]:
+        for product_id, active in [(None, True), (self.case.product.pk, False)]:
             self.case.inquiry.product_id = product_id
             self.case.inquiry.save(update_fields=['product'])
-            Product.objects.filter(pk=self.case.product.pk).update(is_active=active, unit=unit)
+            Product.objects.filter(pk=self.case.product.pk).update(is_active=active)
             draft = save_quote_draft(actor=self.case.sales, inquiry_id=self.case.inquiry.pk, data=quote_data(),
                 expected_latest_version=QuoteRevision.objects.filter(inquiry=self.case.inquiry).count())
             with self.assertRaises(ValidationError):
                 publish_quote(actor=self.case.sales, quote_id=draft.pk)
+        self.case.inquiry.product = self.case.product
+        self.case.inquiry.save(update_fields=['product'])
+        Product.objects.filter(pk=self.case.product.pk).update(is_active=True, unit='kg')
+        draft = save_quote_draft(actor=self.case.sales, inquiry_id=self.case.inquiry.pk, data=quote_data(),
+            expected_latest_version=QuoteRevision.objects.filter(inquiry=self.case.inquiry).count())
+        Product.objects.filter(pk=self.case.product.pk).update(unit='t')
+        with self.assertRaises(ValidationError):
+            publish_quote(actor=self.case.sales, quote_id=draft.pk)
 
     def test_stale_draft_save_publication_and_withdrawal_reason(self):
         first = publish_case(self.case)

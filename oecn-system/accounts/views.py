@@ -15,7 +15,7 @@ from accounts.services import accept_invitation, assign_sales, change_password, 
 
 
 def user_data(user):
-    return {'id': user.pk, 'email': user.email, 'role': user.role, 'language': user.language}
+    return {'id': user.pk, 'email': user.email, 'role': user.role, 'language': user.language, 'full_name':user.full_name, 'country':user.country, 'mobile':user.mobile, 'self_registered':user.self_registered}
 
 
 @endpoint('GET', public=True)

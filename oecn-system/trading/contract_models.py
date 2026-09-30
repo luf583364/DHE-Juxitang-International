@@ -43,7 +43,38 @@ class OrderRevision(FrozenRecord):
         constraints = [models.UniqueConstraint(fields=['order', 'version'], name='order_commercial_version')]
 
 
+class OrderContractDetails(models.Model):
+    order = models.OneToOneField('trading.Order', on_delete=models.PROTECT, related_name='contract_details')
+    values = models.JSONField(default=dict, blank=True)
+    proposed_changes = models.JSONField(default=dict, blank=True)
+    based_on_commercial_version = models.PositiveIntegerField(default=0)
+    preset_snapshot = models.ForeignKey('trading.ContractPresetSnapshot', null=True, blank=True,
+                                        on_delete=models.PROTECT, related_name='+')
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class ContractPreset(models.Model):
+    values = models.JSONField(default=dict, blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                   on_delete=models.PROTECT, related_name='+')
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class ContractPresetSnapshot(FrozenRecord):
+    label = models.CharField(max_length=100)
+    values = models.JSONField()
+    source_revision = models.PositiveIntegerField(unique=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+
+
 class ContractRevision(FrozenRecord):
+    generation_snapshot = models.JSONField(default=dict, blank=True)
     order = models.ForeignKey('trading.Order', on_delete=models.PROTECT, related_name='contracts')
     version = models.PositiveIntegerField()
     order_revision = models.ForeignKey(OrderRevision, on_delete=models.PROTECT, related_name='contracts')

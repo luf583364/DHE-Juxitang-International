@@ -14,7 +14,7 @@
   <main id="main-content">
     <section class="screen is-active sales-home" id="top" data-screen="home" aria-label="OECN sales website">
       <header class="sales-header">
-        <a class="sales-brand" href="#top" aria-label="OECN Home"><span class="sales-mark" aria-hidden="true">◇</span><span>OECN<small>ORIENTAL MATERIALS</small></span></a>
+        <a class="sales-brand" href="#top" aria-label="OECN Home"><img class="sales-mark" src="/static/assets/dhe-brand-seal-sidebar.png" alt="" width="44" height="44"><span>OECN<small>ORIENTAL MATERIALS</small></span></a>
         <nav id="sales-nav" aria-label="Main navigation">
           <a href="#products" data-zh="产品目录">Products</a><a href="#selection" data-zh="选材支持">Material selection</a><a href="#contact" data-zh="联系我们">Contact</a><a class="workspace-link" data-workspace-link href="/app/" data-zh="业务工作台 ↗">Business workspace ↗</a>
         </nav>
@@ -60,14 +60,45 @@
         <div><p data-zh="告诉我们最终产品、加工方式以及关键材料要求。你的采购需求会帮助销售进一步确认适合讨论的型号。">Tell us your end product, processing method and material requirements. Give our sales team the context to discuss suitable grades with you.</p><a class="sales-button outline" data-inquiry-link href="/app/#inquiry-new"><span data-zh="描述我的需求">Discuss my requirements</span><i>↗</i></a></div>
       </section>
 
-      <section class="sales-process reveal" id="contact">
+      <section class="sales-process reveal" id="purchase-process">
         <div class="sales-section-heading"><div><p class="sales-eyebrow" data-zh="03 / 开始采购">03 / START A CONVERSATION</p><h2><span data-zh="下一步，">Your next step.</span><br><em data-zh="让需求更具体。">A better-informed quote.</em></h2></div><a class="sales-button gold" data-inquiry-link href="/app/#inquiry-new"><span data-zh="准备采购询价">Prepare your inquiry</span><i>↗</i></a></div>
         <div class="process-steps"><article><span>01</span><h3 data-zh="选择材料">Choose a material</h3><p data-zh="无需登录即可浏览型号。选定材料后，点击询价进入工作台。">Browse grades without signing in. Select a material, then request a quote to continue in the workspace.</p></article><article><span>02</span><h3 data-zh="登录并提交询价">Sign in and submit</h3><p data-zh="使用受邀企业账户登录，填写数量、目的地与交期，直接提交给负责销售。">Sign in with your invited company account, add quantity, destination and timing, then submit directly to your sales contact.</p></article><article><span>03</span><h3 data-zh="在工作台接收报价">Receive your quotation</h3><p data-zh="销售在工作台回复报价，确认后转为订单。邮件仅用于提醒，无需另发询价邮件。">Sales replies with a quotation in your workspace. Accept it to create an order; email is only a notification.</p></article></div>
       </section>
-      <footer class="sales-footer"><a class="sales-brand" href="#top"><span>OECN<small>ORIENTAL MATERIALS</small></span></a><p data-zh="聚丙烯与碳纤维 · 企业采购">Polypropylene & carbon fiber · Business procurement</p><a href="#top" class="sales-text-link"><span data-zh="返回顶部">Back to top</span><i>↑</i></a><small data-zh="本机独立试运行 · 仅受邀企业账号可办理业务">Private local trial · Invited business accounts only</small></footer>
+      <section class="sales-contact reveal" id="contact" aria-labelledby="contact-title">
+        <div class="sales-contact-heading"><div><p class="sales-eyebrow" data-zh="04 / 联系我们">04 / CONTACT US</p><h2 id="contact-title"><span data-zh="让业务沟通，">Business conversations,</span><br><em data-zh="更直接。">made direct.</em></h2></div><div class="sales-contact-intro"><p data-zh="材料选型、采购条件或订单进度，都可以直接联系我们的业务团队。">Talk to our business team about material selection, purchasing terms or an existing order.</p><button class="sales-button gold magnetic" id="sales-contact-open" type="button"><span data-zh="在线留言">Start a conversation</span><i>↗</i></button></div></div>
+        <div class="sales-contact-details">
+          <div><small>01 / <span data-zh="地址">LOCATION</span></small><address><strong data-zh="中国 · 南京">NANJING · CHINA</strong><span data-zh="江苏省南京市仙林大道徐庄软件园紫气路1号">No. 1 Ziqi Road, Xuzhuang Software Park, Xianlin Avenue, Nanjing, Jiangsu</span></address></div>
+          <div><small>02 / <span data-zh="邮箱">EMAIL</span></small><a href="mailto:callinhao@chinadhe.com">callinhao@chinadhe.com</a><p data-zh="适用于一般业务联系与资料往来。">For general business enquiries and document exchange.</p></div>
+          <div><small>03 / <span data-zh="业务工作台">WORKSPACE</span></small><a data-workspace-link href="/app/" data-zh="登录业务工作台 ↗">Enter business workspace ↗</a><p data-zh="询价、报价与订单进度在工作台内集中处理。">Manage inquiries, quotations and orders in one place.</p></div>
+        </div>
+      </section>
+      <footer class="sales-footer">
+        <div class="sales-footer-main">
+          <div class="sales-footer-brand"><a class="sales-brand" href="#top"><img class="sales-mark" src="/static/assets/dhe-brand-seal-sidebar.png" alt="" width="44" height="44"><span>OECN<small>ORIENTAL MATERIALS</small></span></a><p data-zh="好材料，连接下一次合作。">Good materials for what you make next.</p></div>
+          <nav class="sales-footer-links" aria-label="Explore"><strong data-zh="浏览">Explore</strong><a href="#products" data-zh="产品目录">Products</a><a href="#selection" data-zh="选材支持">Material selection</a></nav>
+          <nav class="sales-footer-links" aria-label="Business"><strong data-zh="业务">Business</strong><a href="#contact" data-zh="联系我们">Contact us</a><a data-workspace-link href="/app/" data-zh="业务工作台">Business workspace</a></nav>
+          <a href="#top" class="sales-back-top" aria-label="Back to top"><span data-zh="返回顶部">Back to top</span><i>↑</i></a>
+        </div>
+        <div class="sales-footer-legal"><span data-zh="东方能源 版权所有 © 2026">© 2026 Oriental Energy. All rights reserved.</span><span>苏ICP备2024070004号-4</span><span data-zh="仅受邀企业账号可办理业务">Invited business accounts only</span></div>
+      </footer>
     </section>
 
   </main>
+  <dialog id="inquiry-entry-dialog" class="inquiry-entry-dialog" aria-labelledby="inquiry-dialog-title">
+    <div class="inquiry-dialog-top">
+      <span class="inquiry-dialog-eyebrow" data-zh="OECN / 询价准备">OECN / BEFORE YOU CONTINUE</span>
+      <button id="inquiry-dialog-close" class="inquiry-dialog-close" type="button" aria-label="Close" data-zh-label="关闭弹窗">×</button>
+      <div class="inquiry-dialog-product"><strong id="inquiry-dialog-model"></strong><span id="inquiry-dialog-family"></span></div>
+    </div>
+    <div class="inquiry-dialog-body">
+      <h2 id="inquiry-dialog-title" data-zh="登录后继续询价">Sign in to continue your inquiry</h2>
+      <p id="inquiry-dialog-intro"></p>
+      <div id="inquiry-dialog-saved" class="inquiry-dialog-saved"><span aria-hidden="true">✓</span><span data-zh="已选型号会保留，登录后无需重新查找。">Your selected grade will be kept after sign-in.</span></div>
+      <a id="inquiry-dialog-login" class="inquiry-dialog-login" href="/app/login/"><span data-zh="登录并继续询价">Sign in and continue</span><i aria-hidden="true">↗</i></a>
+      <button id="inquiry-dialog-browse" class="inquiry-dialog-browse" type="button" data-zh="继续浏览产品">Continue browsing</button>
+    </div>
+    <p class="inquiry-dialog-foot" data-zh="尚无受邀账户？请联系试运行管理员获取邀请。">No invited account? Ask your trial administrator for an invitation.</p>
+  </dialog>
   {% include 'support.html' %}
   <script src="/static/catalog/sales.js" defer></script>
   <script src="/static/js/support.js" defer></script>

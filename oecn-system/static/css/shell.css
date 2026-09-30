@@ -55,7 +55,10 @@ html { scrollbar-gutter: stable; }
  .workspace-screen .workspace-body { margin:0; }
  .workspace-screen .topbar { height:auto; min-height:74px; padding:12px 20px; }
  .workspace-screen main { padding:24px 18px 0; }
- #content :is(.page-head,.dashboard-heading) { flex-direction:column; min-height:110px; margin-bottom:24px; }
+ #content :is(.page-head,.dashboard-heading) { flex-direction:column; min-height:151px; margin-bottom:24px; }
  #content :is(.page-head,.dashboard-heading) h1 { font-size:26px; }
  #content :is(.page-head,.dashboard-heading) :is(p,.lead) { font-size:12px; }
+}
+@media(max-width:480px) {
+ #content :is(.page-head,.dashboard-heading) { min-height:205px; }
 }

@@ -1,26 +1,31 @@
 from django.http import JsonResponse
+from django.db.models import F
 from django.shortcuts import get_object_or_404
 from accounts.policies import companies_for, current_user, require_company
 from config.api import endpoint, payload
 from trading.forms import COMPANY_FIELDS, PRODUCT_FIELDS
 from trading.models import Product
-from trading.services import (company_snapshot, create_company, save_company, submit_company, review_company, save_product)
+from trading.services import (company_snapshot, create_company, save_company, submit_company, review_company, save_product, move_product)
 
 
-def product_data(product):
-    return {**{field: getattr(product, field) for field in PRODUCT_FIELDS if field != 'technical_document'},
-            'id': product.pk, 'revision': product.revision, 'technical_document': product.technical_document_id}
+def product_data(product, *, include_contract=False):
+    return {**{field: getattr(product, field) for field in PRODUCT_FIELDS
+               if field != 'technical_document' and (include_contract or not field.startswith('contract_'))},
+            'id': product.pk, 'revision': product.revision, 'display_order': product.display_order,
+            'technical_document': product.technical_document_id}
 
 
 @endpoint('GET', 'POST', public=True)
 def products(request):
     if request.method == 'POST':
         product = save_product(actor=request.user, data=payload(request, PRODUCT_FIELDS))
-        return JsonResponse(product_data(product), status=201)
+        return JsonResponse(product_data(product, include_contract=True), status=201)
     query = Product.objects.filter(is_active=True)
-    if request.user.is_authenticated and current_user(request.user).role == 'admin':
+    admin = request.user.is_authenticated and current_user(request.user).role == 'admin'
+    if admin:
         query = Product.objects.all()
-    return JsonResponse({'products': [product_data(product) for product in query.order_by('id')]})
+    return JsonResponse({'products': [product_data(product, include_contract=admin)
+                                      for product in query.order_by(F('display_order').asc(nulls_last=True), 'id')]})
 
 
 @endpoint('GET', 'POST', public=True)
@@ -29,12 +34,22 @@ def product_detail(request, product_id):
         data = payload(request, (*PRODUCT_FIELDS, 'expected_revision'), ('expected_revision',))
         product = save_product(actor=request.user, product_id=product_id,
                                expected_revision=data.pop('expected_revision'), data=data)
+        admin = True
     else:
         query = Product.objects.filter(is_active=True)
-        if request.user.is_authenticated and current_user(request.user).role == 'admin':
+        admin = request.user.is_authenticated and current_user(request.user).role == 'admin'
+        if admin:
             query = Product.objects.all()
         product = get_object_or_404(query, pk=product_id)
-    return JsonResponse(product_data(product))
+    return JsonResponse(product_data(product, include_contract=admin))
+
+
+
+@endpoint('POST')
+def product_move(request, product_id):
+    data = payload(request, ('direction', 'neighbor_id'), ('direction', 'neighbor_id'))
+    position = move_product(actor=request.user, product_id=product_id, **data)
+    return JsonResponse({'id': product_id, 'display_order': position})
 
 
 def submission_data(submission):
@@ -48,6 +63,7 @@ def company_data(company):
     return {**company_snapshot(company), 'id': company.pk, 'revision': company.revision,
             'verification_status': company.verification_status,
             'assigned_sales_id': company.assigned_sales_id,
+            'has_customers': company.memberships.filter(user__is_active=True,user__role='customer').exists(),
             'submissions': [submission_data(item) for item in company.submissions.order_by('-revision')]}
 
 

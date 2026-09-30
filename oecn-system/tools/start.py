@@ -1,6 +1,6 @@
 """Local-only launcher. Control identity is authenticated; a PID is never killed."""
 import argparse
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import hashlib
 import hmac
 import http.client
@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import socket
 from socketserver import ThreadingMixIn
 import subprocess
@@ -180,6 +181,13 @@ def preflight(data_dir):
                                 env=child_environment(data_dir), capture_output=True, text=True)
         if result.returncode:
             raise TrialError('Configuration or migrations need attention; run manage.py check and migrate explicitly. Database was not changed.')
+    try:
+        with closing(sqlite3.connect(data_dir / 'app.sqlite3', timeout=5)) as database:
+            database.execute('BEGIN IMMEDIATE')
+            database.execute(f'CREATE TABLE "__trial_write_probe_{secrets.token_hex(8)}" (id INTEGER)')
+            database.rollback()
+    except sqlite3.OperationalError as error:
+        raise TrialError('Trial database is not writable; start the service with access to the private data directory.') from error
 
 
 class QuietHandler(WSGIRequestHandler):

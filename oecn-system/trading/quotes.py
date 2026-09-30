@@ -1,5 +1,5 @@
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timedelta
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Max
@@ -15,7 +15,7 @@ from trading.money import parse_scaled, money_total
 from trading.quote_models import QuoteRevision, Order
 from trading.services import invalid, company_recipients
 
-QUOTE_FIELDS = ('quantity', 'unit', 'currency', 'unit_price', 'terms', 'expires_at')
+QUOTE_FIELDS = ('quantity', 'unit', 'currency', 'unit_price', 'terms', 'expires_at', 'expires_in_days')
 TERM_FIELDS = ('trade_terms', 'payment_terms', 'transport_mode', 'delivery_time', 'destination',
                'tax_status', 'fees_note', 'fees_final')
 
@@ -92,17 +92,26 @@ def save_quote_draft(*, actor, inquiry_id, data, expected_latest_version):
     unit, currency = data.get('unit', inquiry.unit), data.get('currency', inquiry.currency)
     if unit not in ('kg', 't'):
         invalid('unit_invalid')
+    if unit != inquiry.unit:
+        invalid('unit_mismatch')
     if currency not in ('USD', 'CNY', 'EUR'):
         invalid('currency_invalid')
     revision = InquiryRevision.objects.filter(inquiry=inquiry, revision=inquiry.revision).first()
     if revision is None:
         invalid('inquiry_revision_invalid')
+    days = data.get('expires_in_days')
+    if days not in (None, ''):
+        if type(days) is not int or not 1 <= days <= 7 or data.get('expires_at') not in (None, ''):
+            invalid('expiry_invalid')
+        expires_at = timezone.now() + timedelta(days=days)
+    else:
+        expires_at = parsed_expiry(data.get('expires_at'))
     # Freeze both submitted customer text and the offered product information.
     snapshot = inquiry_snapshot(inquiry)
     quote = QuoteRevision.objects.create(inquiry=inquiry, version=current + 1,
         inquiry_revision=inquiry.revision, quantity_milli=quantity, unit=unit, currency=currency,
         unit_price_10000=price, total_minor=money_total(quantity, price) if quantity and price else None,
-        terms=checked_terms(data.get('terms', {})), expires_at=parsed_expiry(data.get('expires_at')),
+        terms=checked_terms(data.get('terms', {})), expires_at=expires_at,
         product_snapshot=snapshot['product'], inquiry_snapshot=deepcopy(revision.snapshot), created_by=actor)
     record_event(actor=actor, action='quote.draft_saved', target=f'quote:{quote.pk}', company=inquiry.company,
                  version=quote.version, detail={'inquiry_id': inquiry.pk})
@@ -120,8 +129,10 @@ def tradable_quote(quote):
         invalid('product_unavailable')
     if not quote.product_snapshot or quote.product_snapshot['id'] != product.pk:
         invalid('version_conflict')
-    if quote.unit != inquiry.unit or quote.unit != product.unit or quote.unit != quote.product_snapshot['unit']:
+    if quote.unit != inquiry.unit:
         invalid('unit_mismatch')
+    if product.unit != quote.product_snapshot.get('unit'):
+        invalid('product_unit_changed')
     if not quote.quantity_milli or not quote.unit_price_10000:
         invalid('quote_incomplete')
     if quote.expires_at is None or quote.expires_at <= timezone.now():
@@ -197,6 +208,8 @@ def accept_quote(*, actor, quote_id):
         invalid('version_conflict')
     order = Order.objects.create(company=company, inquiry=inquiry, accepted_quote=quote, created_by=actor,
         snapshot={'product': deepcopy(quote.product_snapshot), 'inquiry': deepcopy(quote.inquiry_snapshot),
+                  'buyer': {'name': company.full_registered_name or company.name,
+                            'address': company.registered_address, 'tel': company.phone, 'company_revision': company.revision},
                   'quote': {'id': quote.pk, 'version': quote.version, 'inquiry_revision': quote.inquiry_revision,
                             'quantity_milli': quote.quantity_milli, 'unit': quote.unit, 'currency': quote.currency,
                             'unit_price_10000': quote.unit_price_10000, 'total_minor': quote.total_minor,

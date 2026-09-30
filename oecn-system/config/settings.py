@@ -100,3 +100,19 @@ LOGGING = {
     'loggers': {name: {'handlers': ['discard'], 'propagate': False}
                 for name in ['django.request', 'django.server', 'django.security']},
 }
+
+
+# Registration email: local trial outbox by default; SMTP configured only on the server.
+REGISTRATION_EMAIL_MODE = os.environ.get('OECN_REGISTRATION_EMAIL_MODE','local')
+if REGISTRATION_EMAIL_MODE not in ('local','smtp'):
+    raise RuntimeError('OECN_REGISTRATION_EMAIL_MODE must be local or smtp')
+EMAIL_HOST = os.environ.get('OECN_SMTP_HOST','')
+EMAIL_PORT = int(os.environ.get('OECN_SMTP_PORT','587'))
+EMAIL_HOST_USER = os.environ.get('OECN_SMTP_USER','')
+EMAIL_HOST_PASSWORD = os.environ.get('OECN_SMTP_PASSWORD','')
+EMAIL_USE_TLS = os.environ.get('OECN_SMTP_TLS','1') == '1'
+EMAIL_USE_SSL = os.environ.get('OECN_SMTP_SSL','0') == '1'
+DEFAULT_FROM_EMAIL = os.environ.get('OECN_SMTP_FROM','')
+
+if REGISTRATION_EMAIL_MODE == 'smtp' and EMAIL_USE_TLS and EMAIL_USE_SSL:
+    raise RuntimeError('Choose either OECN_SMTP_TLS or OECN_SMTP_SSL, not both')

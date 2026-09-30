@@ -83,7 +83,12 @@
       quote.className = 'grade-quote';
       quote.dataset.inquiryLink = '';
       setBusinessTarget(quote, inquiryURL(product.id));
-      quote.textContent = text('Get quote ↗', '询价 ↗');
+      const quoteLabel = document.createElement('span');
+      quoteLabel.textContent = text('Get quote', '询价');
+      const quoteArrow = document.createElement('i');
+      quoteArrow.textContent = '↗';
+      quoteArrow.setAttribute('aria-hidden', 'true');
+      quote.append(quoteLabel, quoteArrow);
       quote.setAttribute('aria-label', text('Request a quote for ', '询价 ') + product.model);
       row.append(select, quote);
       list.append(row);
@@ -123,6 +128,24 @@
       return session;
     });
   const loginURL = target => '/app/login/?next=' + encodeURIComponent(target);
+  const inquiryDialog = $('#inquiry-entry-dialog');
+  function openInquiryDialog(target) {
+    const productId = new URL(target, location.origin).searchParams.get('product');
+    const product = products.find(item => String(item.id) === productId);
+    $('#inquiry-dialog-model').textContent = product?.model || text('New inquiry', '采购询价');
+    $('#inquiry-dialog-family').textContent = product
+      ? familyName(product.family) + text(' · selected grade', ' · 已选型号')
+      : text('Tell us what you need', '填写采购需求');
+    $('#inquiry-dialog-intro').textContent = product
+      ? text('To connect the quotation with your company requirements, sign in with an invited business account. You will go straight to the inquiry form to add quantity and delivery details.', '为了将报价与企业需求对应，提交询价需要使用受邀企业账户。登录后会直接进入询价表，填写数量、交付地点等需求。')
+      : text('To connect the quotation with your company requirements, sign in with an invited business account. You will then choose a grade and complete the inquiry form.', '为了将报价与企业需求对应，提交询价需要使用受邀企业账户。登录后进入询价表，选择型号并填写采购需求。');
+    $('#inquiry-dialog-saved').hidden = !product;
+    $('#inquiry-dialog-login').href = loginURL(target);
+    inquiryDialog.showModal();
+  }
+  $('#inquiry-dialog-close').addEventListener('click', () => inquiryDialog.close());
+  $('#inquiry-dialog-browse').addEventListener('click', () => inquiryDialog.close());
+  inquiryDialog.addEventListener('click', event => { if (event.target === inquiryDialog) inquiryDialog.close(); });
   function setBusinessTarget(link, target) {
     link.dataset.businessTarget = target;
     link.href = businessSessionKnown && !businessSession?.user ? loginURL(target) : target;
@@ -136,7 +159,9 @@
     event.preventDefault();
     const session = await sessionPromise;
     const target = link.dataset.businessTarget;
-    location.assign(session?.user ? target : loginURL(target));
+    if (session?.user) location.assign(target);
+    else if (link.matches('[data-inquiry-link]')) openInquiryDialog(target);
+    else location.assign(loginURL(target));
   });
   function refreshStatus() {
     $('#catalog-status').textContent = loadState === 'loading'
@@ -177,6 +202,7 @@
     document.title = text('OECN · Polypropylene & Carbon Fiber', 'OECN · 聚丙烯与碳纤维');
     $('meta[name="description"]').content = text('Explore OECN polypropylene and carbon fiber grades. Select a material and prepare your request for quotation.', '浏览 OECN 聚丙烯和碳纤维型号，选择材料并准备采购询价。');
     translatedNodes.forEach((element) => { element.textContent = element.dataset[language]; });
+    $('#inquiry-dialog-close').setAttribute('aria-label', text('Close', '关闭弹窗'));
     $('#language-toggle').setAttribute('aria-label', text('切换为中文', 'Switch to English'));
     $('#grade-search').placeholder = text('Search a grade, e.g. Y40', '搜索型号，例如 Y40');
     $('#grade-search').setAttribute('aria-label', text('Search material grades', '搜索材料型号'));
@@ -196,6 +222,7 @@
     try { localStorage.setItem('oecn-language', language); } catch (_) { /* Works without local storage. */ }
     translatePage();
   });
+  $('#sales-contact-open').addEventListener('click', () => window.dispatchEvent(new Event('oecn-support:open')));
   function refreshMenuLabel() {
     const open = $('#sales-menu').getAttribute('aria-expanded') === 'true';
     $('#sales-menu').setAttribute('aria-label', open ? text('Close menu', '关闭菜单') : text('Open menu', '打开菜单'));

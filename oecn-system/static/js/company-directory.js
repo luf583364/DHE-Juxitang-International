@@ -1,9 +1,10 @@
 import {t,esc,field,badge} from './ui.js';
 import {icon} from './icons.js';
 
-export function renderCompanyDirectory(root,companies) {
+export function renderCompanyDirectory(root,companies,initialFilter='all') {
   const needsInfo=c=>['draft','returned'].includes(c.verification_status);
   const filters=[['all','All companies','全部企业'],['pending','Under review','待审核'],['approved','Approved','已通过'],['incomplete','To complete','待完善']];
+  initialFilter=filters.some(([key])=>key===initialFilter)?initialFilter:'all';
   const matches=(c,filter)=>filter==='all'||(filter==='incomplete'?needsInfo(c):c.verification_status===filter);
   const count=filter=>companies.filter(c=>matches(c,filter)).length;
   const notes={
@@ -19,7 +20,7 @@ export function renderCompanyDirectory(root,companies) {
     <div class="directory-layout">
       <section class="directory-list" aria-labelledby="directory-title">
         <header class="directory-list-heading"><div><div class="eyebrow">COMPANY DIRECTORY</div><h2 id="directory-title">${t('Company directory','企业名录')}</h2><p>${t('Find a company to view its profile and verification progress.','查找企业，查看资料与审核进度。')}</p></div><span class="directory-total">${t(`${companies.length} companies`,`${companies.length} 家企业`)}</span></header>
-        <div class="directory-tools"><div class="directory-filters" role="group" aria-label="${t('Filter by verification status','按审核状态筛选')}">${filters.map(([key,en,zh])=>`<button type="button" data-company-filter="${key}" aria-pressed="${key==='all'}">${t(en,zh)}</button>`).join('')}</div><label class="directory-search">${icon('search')}<input type="search" aria-label="${t('Search company names','搜索企业名称')}" placeholder="${t('Search company names','搜索企业名称')}"></label></div>
+        <div class="directory-tools"><div class="directory-filters" role="group" aria-label="${t('Filter by verification status','按审核状态筛选')}">${filters.map(([key,en,zh])=>`<button type="button" data-company-filter="${key}" aria-pressed="${key===initialFilter}">${t(en,zh)}</button>`).join('')}</div><label class="directory-search">${icon('search')}<input type="search" aria-label="${t('Search company names','搜索企业名称')}" placeholder="${t('Search company names','搜索企业名称')}"></label></div>
         <div class="directory-results"></div>
         <footer class="directory-list-footer"><span class="directory-result-count" role="status" aria-live="polite"></span><div class="directory-pagination" role="group" aria-label="${t('Company pages','企业列表分页')}"><span>${t('10 per page','每页 10 家')}</span><button type="button" data-page-step="-1">${t('Previous','上一页')}</button><span class="directory-page-number"></span><button type="button" data-page-step="1">${t('Next','下一页')}</button></div></footer>
       </section>
@@ -34,7 +35,7 @@ export function renderCompanyDirectory(root,companies) {
   </div>`);
   const directory=root.querySelector('.company-directory');
   const pageSize=10;
-  let filter='all',page=1;
+  let filter=initialFilter,page=1;
   const search=directory.querySelector('input[type=search]');
   function updateResults(){
     const term=search.value.trim().toLocaleLowerCase();

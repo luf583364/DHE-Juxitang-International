@@ -28,7 +28,7 @@ export function renderWorkspaceGuide({root}){
   const steps=[
     ['company','Company verification','企业认证','Complete your company profile, save the documents and submit for review. Returned profiles include the reason for changes.','完善企业资料并保存证明文件，再提交审核。资料被退回时可查看原因并修改。'],
     ['inquiries','Inquiries and quotations','询价与报价','Create an inquiry, save the draft, then submit it to sales. Review published prices and terms in inquiry details.','新建询价，保存草稿后提交给销售。在询价详情中查看已发布的价格和贸易条款。'],
-    ['orders','Orders and contracts','订单与合同','After company approval, accept a valid quotation to create an order. Confirm the uploaded contract; execution begins after sales checks it.','企业审核通过后，接受有效报价生成订单。销售上传合同后进行确认，销售核对后进入执行。'],
+    ['orders','Orders and contracts','订单与合同','After company approval, accept a valid quotation to create an order. Confirm the uploaded contract; sales or an administrator checks it before execution.','企业审核通过后，接受有效报价生成订单。客户确认上传的合同后，由销售或管理员核对并进入执行。'],
     ['tasks','To-do centre','待办中心','Find quotations, contracts, company details and drafts that need your attention.','集中查看需要处理的报价、合同、企业资料与询价草稿。'],
     ['files','File centre','文件中心','Download permitted company records and technical documents.','下载权限范围内的企业资料与技术文件。'],
     ['notifications','Notifications','站内通知','Open the bell in the top bar to view business updates.','点击顶部铃铛查看业务进度与站内通知。'],

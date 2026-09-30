@@ -23,6 +23,7 @@
     network: ['Unable to complete the request. Check the local server and try again.', '请求未完成，请检查本地服务后重试。'],
     forbidden: ['This operation is not permitted. Refresh the page and try again.', '当前操作不被允许，请刷新页面后重试。'],
     authentication_required: ['Please sign in again.', '请重新登录。'],
+    service_unavailable: ['The sign-in service is temporarily unavailable. Please try again shortly or contact your administrator.', '登录服务暂时不可用，请稍后重试或联系管理员。'],
     generic: ['Please check your entries and try again.', '请检查填写内容后重试。'],
   };
   let lastCode = '', busy = false, completed = false;

@@ -31,7 +31,7 @@
 .dashboard-panel { min-width:0; border:1px solid var(--dash-line); border-radius:8px; background:#fff; overflow:hidden; }
 .dashboard-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 24px 18px; }
 .dashboard-panel-heading h2 { margin:0; font-size:18px; font-weight:600; line-height:1.5; }
-.dashboard-panel-heading h2>span,.dashboard-nav-count { display:inline-block; padding:2px 6px; margin-left:8px; background:#f3e0c9; color:#935226; border-radius:4px; font:600 10px/1.5 Bahnschrift,sans-serif; vertical-align:middle; }
+.dashboard-panel-heading h2>span,.dashboard-nav-count { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 7px; margin-left:8px; border:1px solid var(--todo-border); border-radius:6px; background:var(--todo-bg); color:var(--todo-ink); font:700 12px/1 Bahnschrift,sans-serif; font-variant-numeric:tabular-nums; vertical-align:middle; }
 .dashboard-nav-count { margin-left:auto; }
 .dashboard-panel-heading>a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:12px; text-decoration:none; white-space:nowrap; color:#4c6475; }
 .dashboard-panel-heading>a .ui-icon { width:13px; height:13px; }

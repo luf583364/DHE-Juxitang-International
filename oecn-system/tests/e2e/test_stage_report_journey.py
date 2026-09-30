@@ -220,7 +220,9 @@ class StageReportJourneyTests(LiveServerTestCase):
         self.record('管理员审核企业', '管理员', 'PASS', company_id=self.case.company.pk, status='approved')
 
         self.route(sales, f'inquiry-{inquiry_id}', '#quote-form')
-        quote_values = {'unit_price': '8.2000', 'expires_at': '2026-09-30T18:00',
+        sales.locator('#quote-form [name=delivery_time_preset]').select_option('custom')
+        sales.locator('#quote-form [name=expires_in_days]').select_option('7')
+        quote_values = {'unit_price': '8.2000',
                         'delivery_time': '2026-10-15 前送达', 'fees_note': '税费及国内运输费均已计入单价，无额外费用。'}
         sales.locator('#quote-form [name=currency]').select_option('CNY')
         for name, value in quote_values.items():
@@ -260,12 +262,17 @@ class StageReportJourneyTests(LiveServerTestCase):
         buyer.locator('#confirm-contract [name=acknowledge]').check()
         self.screenshot(buyer, '14-buyer-contract-confirmation.png', '客户', '受权限保护的合同文件可下载，客户仅确认指定合同 v1', '#confirm-contract')
         buyer.locator('#confirm-contract button').click()
-        self.saved(buyer, '已确认此合同版本，待销售核对后执行。')
+        self.saved(buyer, '已确认此合同版本，待销售或管理员核对后执行。')
         self.record('演示合同上传、客户下载与指定版本确认', '管理员/客户', 'PASS', contract_version=1,
                     contract_id=contract['id'], system_generates_pdf=False, electronic_signature=False)
+        self.route(admin, 'orders')
+        pending_row = admin.locator(f'tr:has(a[href="#order-{order_id}"])')
+        expect(pending_row.locator('.badge')).to_have_text('待执行核对')
+        expect(pending_row).to_contain_text('销售或管理员核对')
         self.route(admin, f'order-{order_id}', '#execute-order')
+        expect(admin.locator('#execute-order').locator('..').locator('h2')).to_have_text('执行前核对')
         admin.locator('#execute-order [name=acknowledge]').check()
-        self.screenshot(admin, '15-admin-execution-review.png', '管理员', '管理端执行合同与商业条款核对；当前界面称“销售核对”', '#execute-order')
+        self.screenshot(admin, '15-admin-execution-review.png', '管理员', '管理员在执行前核对合同版本与商业条款', '#execute-order')
         admin.locator('#execute-order button').click()
         self.saved(admin, '订单已标记为执行中。')
         self.route(admin, 'orders')
@@ -301,7 +308,7 @@ class StageReportJourneyTests(LiveServerTestCase):
         lines.extend(f'- {step["step"]}（{step["role"]}）：{step["result"]}' for step in self.manifest['steps'])
         lines.extend(['', '## 实际能力边界', '',
                       '- 网站询价先登录，系统保存询价并向负责销售生成本地事件通知；没有以 SMTP 邮件回复驱动报价的流程。',
-                      '- 管理员可使用当前界面命名为“销售核对”的操作完成订单执行确认；未增加独立订单审批模块。',
+                      '- 管理员可完成订单执行前核对；当前没有独立的订单审批模块。',
                       '- 演示合同 PDF 由验收脚本独立生成后上传。系统负责合同版本、下载权限、客户指定版本确认及管理端执行核对。',
                       '- 客户确认属于系统操作记录，不是电子签署；没有真实支付或物流。',
                       '- 客户与管理端共享保存后的数据，另一端刷新后可见；没有跨端自动推送未保存输入。',

@@ -190,3 +190,24 @@ class VerificationTests(TestCase):
         response = self.client.get(f'/app/api/companies/{self.company.pk}/')
         self.assertEqual(response.status_code, 403)
         self.assertNotIn('registered_address', response.json())
+
+    def test_multiple_documents_preserve_snapshot_and_enforce_ownership_kind_and_limit(self):
+        self.ready()
+        second = store_document(actor=self.customer, company_id=self.company.pk,
+            kind='license', uploaded_file=image_upload()).pk
+        ids = [self.company.documents['license'], second]
+        self.company = save_company(actor=self.customer, company_id=self.company.pk,
+            expected_revision=self.company.revision, data={'documents':{**self.company.documents, 'license':ids}})
+        submission = self.submit()
+        self.assertEqual(submission.snapshot['documents']['license'],ids)
+        self.company.refresh_from_db()
+        other = Company.objects.create(name='Other tenant')
+        foreign = store_document(actor=self.admin, company_id=other.pk,
+            kind='license', uploaded_file=image_upload()).pk
+        for invalid_ids in [[], ids*3, [ids[0],ids[0]], [foreign], [self.company.documents['registration']], [True]]:
+            with self.subTest(ids=invalid_ids), self.assertRaises(ValidationError):
+                save_company(actor=self.customer, company_id=self.company.pk,
+                    expected_revision=self.company.revision,
+                    data={'documents':{**self.company.documents, 'license':invalid_ids}})
+        submission.refresh_from_db()
+        self.assertEqual(submission.snapshot['documents']['license'],ids)

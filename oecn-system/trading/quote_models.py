@@ -58,7 +58,7 @@ class QuoteRevision(models.Model):
 class OrderQuerySet(models.QuerySet):
     def update(self, **kwargs):
         if set(kwargs) & {'snapshot', 'company', 'company_id', 'inquiry', 'inquiry_id',
-                          'accepted_quote', 'accepted_quote_id', 'created_by', 'created_by_id', 'created_at'}:
+                          'accepted_quote', 'accepted_quote_id', 'source', 'request_id', 'created_by', 'created_by_id', 'created_at'}:
             raise ValidationError('order_snapshot_read_only', code='order_snapshot_read_only')
         return super().update(**kwargs)
 
@@ -67,13 +67,15 @@ class OrderQuerySet(models.QuerySet):
 
 
 class Order(models.Model):
+    source = models.CharField(max_length=12, default='inquiry', choices=[('inquiry','Inquiry'),('direct','Direct')])
+    request_id = models.UUIDField(null=True, blank=True, unique=True)
     company = models.ForeignKey('accounts.Company', on_delete=models.PROTECT, related_name='orders')
-    inquiry = models.OneToOneField('trading.Inquiry', on_delete=models.PROTECT, related_name='order')
-    accepted_quote = models.OneToOneField(QuoteRevision, on_delete=models.PROTECT, related_name='order')
+    inquiry = models.OneToOneField('trading.Inquiry', null=True, blank=True, on_delete=models.PROTECT, related_name='order')
+    accepted_quote = models.OneToOneField(QuoteRevision, null=True, blank=True, on_delete=models.PROTECT, related_name='order')
     snapshot = models.JSONField()
     status = models.CharField(max_length=24, default='pending_contract', choices=[
         ('pending_contract', 'Pending contract'), ('pending_sales_review', 'Pending sales review'),
-        ('executing', 'Executing'), ('cancel_pending', 'Cancellation requested'), ('cancelled', 'Cancelled')])
+        ('executing', 'Executing'), ('direct_draft','Direct draft'), ('completed','Completed'), ('cancel_pending', 'Cancellation requested'), ('cancelled', 'Cancelled')])
     revision = models.PositiveIntegerField(default=1)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -81,12 +83,16 @@ class Order(models.Model):
 
     class Meta:
         ordering = ['-id']
+        constraints = [models.CheckConstraint(condition=(
+            models.Q(source='direct',inquiry__isnull=True,accepted_quote__isnull=True) |
+            models.Q(source='inquiry',inquiry__isnull=False,accepted_quote__isnull=False)),
+            name='order_source_links')]
 
     def save(self, *args, **kwargs):
         if not self._state.adding or (self.pk and type(self).objects.filter(pk=self.pk).exists()):
             before = type(self).objects.get(pk=self.pk)
             if any(getattr(before, field) != getattr(self, field) for field in
-                   ('snapshot', 'company_id', 'inquiry_id', 'accepted_quote_id', 'created_by_id', 'created_at')):
+                   ('snapshot', 'company_id', 'inquiry_id', 'accepted_quote_id', 'source', 'request_id', 'created_by_id', 'created_at')):
                 raise ValidationError('order_snapshot_read_only', code='order_snapshot_read_only')
         super().save(*args, **kwargs)
 

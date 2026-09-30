@@ -1,0 +1,20 @@
+{% load static %}
+<section class="auth-story" aria-label="OECN materials">
+  <div class="story-copy">
+    <p class="eyebrow"><span class="story-rule"></span> OECN / BUSINESS WORKSPACE</p>
+    <h1><span data-en="{% if entry == 'register' %}Good materials.{% else %}Every connection.{% endif %}" data-zh="{% if entry == 'register' %}好材料，{% else %}让合作，{% endif %}">{% if entry == 'register' %}Good materials.{% else %}Every connection.{% endif %}</span><em data-en="{% if entry == 'register' %}Better together.{% else %}A new possibility.{% endif %}" data-zh="{% if entry == 'register' %}连接新可能。{% else %}从这里开始。{% endif %}">{% if entry == 'register' %}Better together.{% else %}A new possibility.{% endif %}</em></h1>
+    <p class="intro-text" data-en="From material selection to your next order. A shared space for your business." data-zh="从材料选型，到订单落定。在这里，开启下一次合作。">From material selection to your next order. A shared space for your business.</p>
+  </div>
+  <div class="story-material"><img src="{% static 'catalog/assets/polypropylene-natural-pellets-v1.png' %}" alt="" width="1254" height="1254"><span class="material-caption" data-en="PP / POLYPROPYLENE / AI MATERIAL ILLUSTRATION" data-zh="PP 聚丙烯 / AI 材料示意图">PP / POLYPROPYLENE / AI MATERIAL ILLUSTRATION</span></div>
+  <div class="story-bottom">
+    {% if entry == 'register' %}
+    <ol class="onboarding-track">
+      <li aria-current="step"><span>01</span><div><strong data-en="Create your account" data-zh="创建企业账号">Create your account</strong><small data-en="Your first step to OECN" data-zh="现在开始，建立联系">Your first step to OECN</small></div></li>
+      <li><span>02</span><div><strong data-en="Sign in and verify your company" data-zh="登录并完善企业认证">Sign in and verify your company</strong><small data-en="Your details, ready for every contract" data-zh="企业资料，自动关联后续合同">Your details, ready for every contract</small></div></li>
+      <li><span>03</span><div><strong data-en="Start doing business" data-zh="开启业务合作">Start doing business</strong><small data-en="Inquiries, orders and contracts" data-zh="询价、订单与合同，清晰衔接">Inquiries, orders and contracts</small></div></li>
+    </ol>
+    {% else %}
+    <div class="story-index"><span>01 / POLYPROPYLENE</span><span>02 / CARBON FIBER</span><b aria-hidden="true">↗</b></div>
+    {% endif %}
+  </div>
+</section>

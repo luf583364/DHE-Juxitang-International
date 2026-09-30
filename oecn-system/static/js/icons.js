@@ -16,7 +16,7 @@ const paths = {
   mail:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 6 9 7 9-7M3 18l5.5-5M21 18l-5.5-5"/>',
   document:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 13h8M8 17h5"/>',
   execution:'<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3ZM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.3l9 4.5v4"/>',
-  tasks:'<path d="m3 5 1.5 1.5L7 4M11 5h10M3 12l1.5 1.5L7 11M11 12h10M11 19h10"/><rect x="3" y="18" width="3" height="3" rx=".8"/>',
+  tasks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 9 1.5 1.5L11 8M13.5 9H17M7 15h4M13.5 15H17"/>',
   quoteWaiting:'<path d="M10 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l5 5v3M14 3v6h6M8 8h2M8 12h3"/><circle cx="17" cy="17" r="5"/><path d="M17 14v3l2 1"/>',
   quoteReview:'<path d="M11 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l5 5v3M14 3v6h6M8 8h2M8 12h3M8 16h2"/><path d="m13 17 3 3 6-7"/>',
   contract:'<path d="M11 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l5 5v3M14 3v6h6M8 8h2M8 12h4M8 16h2"/><path d="m13 21 1-4 5.5-5.5a1.4 1.4 0 0 1 2 2L16 19l-3 2ZM18 13l2 2"/>',

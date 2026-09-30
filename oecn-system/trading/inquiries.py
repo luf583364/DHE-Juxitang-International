@@ -2,6 +2,7 @@ from copy import deepcopy
 from datetime import date
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from accounts.models import User
 from accounts.policies import companies_for, current_user
@@ -40,12 +41,18 @@ def responsible_recipients(company):
     return User.objects.filter(role=User.Role.ADMIN, is_active=True)
 
 
+def submission_recipients(company):
+    return User.objects.filter(Q(role=User.Role.ADMIN) | Q(pk=company.assigned_sales_id), is_active=True)
+
+
 def inquiry_snapshot(inquiry):
     product = inquiry.product
     return {
         'product': ({'id': product.pk, 'model': product.model, 'family': product.family,
                      'name_en': product.name_en, 'name_zh': product.name_zh, 'unit': product.unit,
                      'description_en': product.description_en, 'description_zh': product.description_zh,
+                     'contract_origin': product.contract_origin, 'contract_hs_code': product.contract_hs_code,
+                     'contract_packing': product.contract_packing,
                      'revision': product.revision, 'technical_document_id': product.technical_document_id}
                     if product else None),
         'quantity_milli': inquiry.quantity_milli, 'unit': inquiry.unit, 'currency': inquiry.currency,
@@ -133,7 +140,7 @@ def submit_inquiry(*, actor, inquiry_id, expected_revision):
     InquiryRevision.objects.create(inquiry=inquiry, revision=inquiry.revision, actor=actor,
                                    kind='submitted', snapshot=inquiry_snapshot(inquiry))
     record_event(actor=actor, action='inquiry.submitted', target=f'inquiry:{inquiry.pk}', company=inquiry.company,
-                 version=inquiry.revision, recipients=responsible_recipients(inquiry.company))
+                 version=inquiry.revision, recipients=submission_recipients(inquiry.company))
     return inquiry
 
 

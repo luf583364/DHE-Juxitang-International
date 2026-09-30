@@ -128,7 +128,7 @@ class CompanyLayoutTests(LiveServerTestCase):
         expect(page.locator('#organization-name')).to_have_text(self.case.company.name)
         expect(page.locator('.company-profile-card')).to_have_count(1)
         expect(page.locator('#company-form .profile-section')).to_have_count(3)
-        expect(page.locator('#company-form .profile-section').nth(0).locator('input')).to_have_count(8)
+        expect(page.locator('#company-form .profile-section').nth(0).locator('input')).to_have_count(9)
         expect(page.locator('#company-form .profile-section').nth(1).locator('input')).to_have_count(4)
         expect(page.locator('.profile-upload-grid .document-picker')).to_have_count(6)
         expect(page.locator('.profile-upload-grid button')).to_have_count(0)

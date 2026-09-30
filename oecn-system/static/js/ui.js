@@ -26,7 +26,8 @@ export const states = {
   draft: ['Draft', '草稿'], submitted: ['Submitted', '已提交'], ordered: ['Order created', '已生成订单'],
   pending: ['Under review', '待审核'], approved: ['Approved', '已通过'], returned: ['Returned', '已退回'],
   published: ['Published', '已发布'], superseded: ['Superseded', '已被新版本替代'], withdrawn: ['Withdrawn', '已撤回'], accepted: ['Accepted', '已接受'],
-  pending_contract: ['Pending contract confirmation', '待合同确认'], pending_sales_review: ['Pending sales check', '待销售核对'],
+  direct_draft:['Order draft','订单草稿'], completed:['Completed','已完成'],
+  pending_contract: ['Pending contract confirmation', '待合同确认'], pending_sales_review: ['Pending execution check', '待执行核对'],
   executing: ['In execution', '执行中'], cancel_pending: ['Cancellation requested', '待处理取消申请'], cancelled: ['Cancelled', '已取消'],
   rejected: ['Rejected', '已驳回'], customer: ['Customer', '客户'], sales: ['Sales', '销售'], admin: ['Administrator', '管理员'],
 };
@@ -39,6 +40,8 @@ export const money = (n, places) => {
   return `${str.slice(0, -places)}.${str.slice(-places)}`;
 };
 export const errors = {
+  csrf_failed: ['Your session token expired. Refresh the page and try again; your entries are still here.', '会话校验已过期，请刷新后重试；本页填写内容仍在。'],
+  session_changed: ['The signed-in account changed. Review the account before retrying; your entries are still here.', '登录账号已变化，请核对账号后重试；本页填写内容仍在。'],
   forbidden: ['You no longer have permission. Refresh or contact your administrator.', '你没有此操作权限，请刷新或联系管理员。'],
   authentication_required: ['Your session expired. Sign in again; unsaved entries remain on this page.', '登录已过期，请重新登录；本页未保存的内容仍保留。'],
   version_conflict: ['This version has changed. Refresh and review the latest record before trying again.', '记录版本已变更，请刷新核对最新内容后重试。'],
@@ -62,7 +65,8 @@ export const errors = {
   invalid_fields: ['Please check the fields and try again.', '请检查填写字段后重试。'],
   quantity_invalid: ['Enter a positive quantity with at most 3 decimal places.', '请输入正数数量，最多三位小数。'],
   number_invalid: ['Check the quantity or price, including its decimal precision.', '请检查数量或价格及小数位数。'],
-  unit_mismatch: ['The quantity and price must use the same unit; no automatic conversion is performed.', '数量与价格必须使用同一单位，不进行自动换算。'],
+  unit_mismatch: ['The quotation unit must match the inquiry unit; no automatic conversion is performed.', '报价单位必须与询价单位一致，不进行自动换算。'],
+  product_unit_changed: ['The product catalog unit changed after this draft was saved. Save a new quotation version before publishing.', '产品目录的计价单位在此草稿保存后发生变化，请保存新的报价版本再发布。'],
   currency_invalid: ['Choose USD, EUR or CNY.', '请选择 USD、EUR 或 CNY。'],
   quote_terms_incomplete: ['Complete every quotation term, including settled taxes and fees.', '请补全报价条款，并确认税费没有待决项目。'],
   confirmation_required: ['The customer must confirm the latest contract first.', '请先由客户确认最新合同。'],

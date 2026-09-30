@@ -129,3 +129,49 @@ class OverviewLayoutTests(LiveServerTestCase):
         page.unroute('**/app/api/orders/')
         page.locator('#retry-page').click()
         expect(page.locator('[data-metric=tasks] > strong')).to_have_text('00')
+
+
+    def test_admin_pending_queue_refreshes_without_manual_reload(self):
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            executor.submit(self.seed).result()
+        page=self.login(self.case.admin.email)
+        expect(page.locator('#attention-panel')).to_be_visible()
+        expect(page.locator('.attention-total')).to_have_text('2')
+        expect(page.locator('#attention-count')).to_have_text('2')
+        expect(page.locator('[data-nav=inquiries] [data-inquiry-count]')).to_have_text('1')
+        expect(page.locator('[data-nav=orders] [data-order-count]')).to_have_text('1')
+        self.assertEqual(page.locator('.attention-links a').nth(1).get_attribute('href'),
+                         f'#order-{self.orders[2]}')
+        expect(page.locator('.attention-links a')).to_have_count(2)
+        expect(page.locator('#pending-alert')).to_be_visible()
+        expect(page.locator('#pending-alert-title')).to_have_text('有 2 项业务等待处理')
+        expect(page.locator('#pending-alert-action')).to_have_attribute('href', '#inquiries?status=awaiting_quote')
+        expect(page.locator('[data-nav=overview] [data-overview-count]')).to_have_text('2')
+        self.assertIn('待处理',page.locator('#attention-panel').inner_text())
+        for width in [360,390,1440]:
+            page.set_viewport_size({'width':width,'height':1000})
+            self.assertFalse(page.evaluate('document.documentElement.scrollWidth > innerWidth'),width)
+
+        def submit_review():
+            try:
+                self.case.company.verification_status='pending'
+                self.case.company.save(update_fields=['verification_status'])
+            finally:
+                connections.close_all()
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            executor.submit(submit_review).result()
+        expect(page.locator('.attention-total')).to_have_text('3',timeout=12000)
+        expect(page.locator('[data-nav=company] [data-review-count]')).to_have_text('1')
+        expect(page.locator('[data-admin-review-heading]')).to_contain_text('3 项业务等待处理')
+        expect(page.locator('#pending-alert-title')).to_have_text('有 3 项业务等待处理')
+        expect(page.locator('#pending-alert-action')).to_have_attribute('href', '#company?status=pending')
+        expect(page.locator('[data-nav=overview] [data-overview-count]')).to_have_text('3')
+        page.locator('.attention-links a').first.click()
+        expect(page.locator('#content h1')).to_have_text('企业管理')
+        sales=self.login(self.case.sales.email)
+        expect(sales.locator('#attention-panel')).to_be_visible()
+        expect(sales.locator('.attention-total')).to_have_text('2')
+        expect(sales.locator('#attention-count')).to_have_text('2')
+        expect(sales.locator('.attention-links a')).to_have_count(2)
+        expect(sales.locator('#pending-alert')).to_be_visible()
+        expect(sales.locator('#pending-alert-title')).to_have_text('有 2 项业务等待处理')

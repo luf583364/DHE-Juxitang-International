@@ -1,0 +1,133 @@
+/* Shared visual language for sign-in and public registration only. */
+.auth-designed{--ink:#253d32;--muted:#737b73;--paper:#f3f1e9;--line:#dcded3;background:var(--paper)}
+.auth-designed>header{height:92px;padding:0 max(32px,calc((100vw - 1440px)/2));border:0}
+.auth-designed .brand{font-size:24px;gap:15px}.auth-designed .brand-mark{width:43px;height:43px}
+.auth-designed>header nav{gap:8px}.auth-designed .home-link{text-decoration:none;margin-right:28px;font-size:12px;color:#59665c}
+.auth-designed>main{width:calc(100% - 64px);max-width:1440px;margin:16px auto 24px;grid-template-columns:1fr 1fr;min-height:680px;overflow:hidden;border:1px solid #dedfd4;border-radius:20px;background:#fffef9;box-shadow:0 18px 60px -40px #34483b55}
+.auth-login>main{min-height:clamp(680px,76vh,800px)}
+.auth-login .account-panel{max-width:650px}
+.auth-story{position:relative;isolation:isolate;overflow:hidden;background:#10251c;color:#ecebdf;display:flex;flex-direction:column;min-width:0}
+.story-copy{position:relative;z-index:2;padding:52px 48px 0}
+.auth-story .eyebrow{color:#c9b886;font-size:9px;display:flex;align-items:center;gap:12px;margin:0}
+.story-rule{display:inline-block;width:26px;height:1px;background:currentColor}
+.auth-story h1{font-size:clamp(40px,3.8vw,60px);line-height:1.15;letter-spacing:-.04em;margin:28px 0 18px}
+.auth-story h1 em{font-style:normal;color:#cfbc8c}
+.auth-story .intro-text{display:block;font-size:13px;line-height:1.9;max-width:335px;margin:0;white-space:pre-line;color:#bac7b8}
+html[lang=zh-CN] .auth-story h1{font-family:"Songti SC","SimSun",serif;font-size:clamp(40px,3.5vw,54px);line-height:1.35;letter-spacing:.04em}
+.story-material{position:relative;flex:1;min-height:270px;margin-top:14px;overflow:hidden}
+.story-material img{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:76%;height:82%;max-width:520px;max-height:310px;object-fit:cover;opacity:.78;filter:saturate(.65);mask-image:radial-gradient(ellipse at center,#000 42%,transparent 74%)}
+.story-material::after{content:"";position:absolute;inset:0;background:linear-gradient(#10251c 0%,transparent 35%,transparent 66%,#10251c 100%)}
+.material-caption{position:absolute;bottom:20px;left:48px;z-index:1;font-size:8px;letter-spacing:.11em;color:#c1c9ba}
+.story-bottom{position:relative;z-index:2;padding:8px 48px 34px}
+.story-index{display:flex;align-items:center;gap:22px;border-top:1px solid #ffffff25;padding-top:22px;font-size:8px;letter-spacing:.08em;color:#c6d0c2}.story-index b{font-size:20px;margin-left:auto;color:#cfbc8c;font-weight:400}
+.auth-designed .account-panel{width:100%;max-width:none;padding:54px clamp(32px,5vw,78px);margin:auto;min-width:0}
+.auth-designed .account-panel>.eyebrow{font-size:9px;color:#997841;letter-spacing:.16em}
+.auth-designed h2{font:400 40px/1.15 Georgia,"Songti SC","SimSun",serif;margin:16px 0}
+html[lang=zh-CN] .auth-designed h2{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:29px;font-weight:500;letter-spacing:.02em}
+.auth-designed .form-intro{font-size:13px;line-height:1.9;margin-bottom:28px;max-width:390px}
+.auth-designed label{font-size:12px;margin:0 0 20px;color:#354b3e}
+.auth-designed label>span{margin-bottom:9px}
+.auth-designed input{border:1px solid #d8dcd2;border-radius:8px;background:#fbfcf8;min-height:49px;padding:13px 14px;font-size:14px;transition:border-color .2s,box-shadow .2s}
+.auth-designed input:hover{border-color:#acb7a8}
+.auth-designed input:focus{outline:none;border-color:#ad9662;box-shadow:0 0 0 3px #c9b38120;background:#fffef9}
+.auth-designed input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #f2f5ed inset;-webkit-text-fill-color:var(--ink)}
+.auth-designed .primary{border-radius:8px;min-height:50px;background:#254635;border-color:#254635;margin-top:22px;font-weight:600;font-size:13px;transition:background .2s,transform .2s}
+.auth-designed .primary:hover{background:#335a43;transform:translateY(-1px)}
+.auth-designed #account-status:empty{display:none}
+.auth-designed .registration-entry{padding:24px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 12px}
+.auth-designed .registration-entry strong{font-size:13px;font-weight:400;color:#687568}
+.auth-designed .registration-entry a{font-size:13px;text-decoration:none;color:#895a32}
+.auth-designed .registration-entry a:hover{text-decoration:underline;text-underline-offset:4px}
+.auth-designed .registration-entry p{width:100%;font-size:11px;margin:0;color:#7a8379}
+.auth-designed .help{border:0;padding:0;margin:24px 0 0;font-size:11px;line-height:1.8}
+.auth-designed>footer{max-width:1440px;margin:auto;height:54px;padding:0 2px;font-size:10px;color:#7b8479;gap:20px}
+.auth-designed .account-panel{animation:account-arrive .45s ease both}
+@keyframes account-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Registration: a compact, grouped form with a material-led side panel. */
+.auth-register>main{grid-template-columns:.8fr 1.2fr}
+.auth-register .account-panel{padding:38px 44px}
+.auth-register h2{font-size:34px;margin:12px 0}
+.auth-register .form-intro{margin:0 0 18px;font-size:12px}
+.auth-register .story-copy{padding:48px 38px 0}
+.auth-register .story-copy h1{font-size:46px}
+.auth-register .story-bottom{padding:14px 38px 38px}
+.auth-register .material-caption{left:38px}
+.auth-register .story-material{min-height:240px;max-height:340px;margin:auto 0}
+.onboarding-track{padding:0;margin:0;list-style:none}
+.onboarding-track li{display:flex;align-items:center;gap:15px;padding:15px 0;border-top:1px solid #ffffff18}
+.onboarding-track li>span{display:grid;place-items:center;border:1px solid #ffffff30;border-radius:50%;width:32px;height:32px;font-size:10px;color:#bdc6b9;flex:none}
+.onboarding-track li[aria-current] >span{background:#cfbc8c;border-color:#cfbc8c;color:#1b3325}
+.onboarding-track strong{display:block;font-size:12px;font-weight:500;color:#dce3d5}.onboarding-track small{display:block;margin-top:6px;font-size:10px;color:#a1b29e}
+#registration-form{margin:0}
+.registration-group{border:0;padding:0;margin:20px 0 0;min-width:0}
+.registration-group legend{display:flex;gap:10px;align-items:center;width:100%;font-size:12px;font-weight:600;margin-bottom:15px;padding:0}
+.registration-group legend b{font-size:9px;font-weight:400;color:#9b8250;letter-spacing:.07em}
+.registration-group legend::after{content:"";height:1px;background:#e4e6dc;flex:1;margin-left:6px}
+.registration-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px}
+.registration-grid .wide{grid-column:1/-1}
+.auth-register #registration-form label{margin:0;font-size:11px}
+.auth-register #registration-form input{min-height:43px;height:43px;font-size:13px;padding:10px 12px}
+.auth-register .registration-verify{display:flex;gap:10px;align-items:flex-end;min-width:0}
+.auth-register .registration-verify>label{flex:1;min-width:0}
+.auth-register .registration-verify button{height:43px;margin:0;padding:0 13px;border-radius:7px;font-size:11px;border:1px solid #d7dccc;background:#f2f5ed;color:#36543c;white-space:nowrap;max-width:46%}
+.auth-register .registration-verify #refresh-captcha{width:112px;padding:0;overflow:hidden;background:#f4efe6}
+.auth-register .registration-verify img{width:100%;height:100%;object-fit:contain}
+.auth-register #registration-status:empty{display:none}
+.auth-register #registration-status{font-size:12px;background:#f7f0e5;border-left:2px solid #bca16c;padding:10px 12px;margin:16px 0}
+.registration-submit{display:grid;grid-template-columns:minmax(180px,1fr) auto;align-items:center;gap:24px;border-top:1px solid #e4e6dc;margin-top:22px;padding-top:16px}
+.auth-register .registration-submit .help{border:0;margin:0;padding:0;font-size:11px}
+.registration-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px}
+.auth-register .registration-submit .primary{width:230px;margin:0;padding:12px 15px;min-height:44px}
+.registration-signin{font-size:11px;color:#8d6339;text-decoration:none;font-weight:600;white-space:nowrap}
+.registration-signin:hover{text-decoration:underline;text-underline-offset:4px}
+.registration-success{min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:38px;background:radial-gradient(circle at 50% 36%,#edf3e9 0,#fffef9 58%);animation:registration-complete .45s ease both}
+.registration-success-mark{display:grid;place-items:center;width:64px;height:64px;margin-bottom:24px;border:1px solid #7f9b82;border-radius:50%;background:#e7f0e5;color:#31583e;font:400 30px/1 Georgia,serif;box-shadow:0 12px 30px #26433214}
+.registration-success .eyebrow{margin:0;color:#947744}
+.registration-success h3{margin:12px 0 10px;font:400 34px/1.2 Georgia,"Songti SC","SimSun",serif;color:#253d32}
+.registration-success>p:not(.eyebrow){margin:0;color:#6d786e;font-size:13px;line-height:1.8}
+.registration-success>p strong{color:#31583e;font-size:15px}
+.auth-register .registration-success .primary{width:220px;margin-top:26px;text-decoration:none}
+@keyframes registration-complete{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(min-width:1500px){.auth-designed>main{margin-top:calc(16px + (100vh - 900px)*.12)}}
+@media(max-width:1000px){.auth-designed>main{width:calc(100% - 40px)}.story-copy{padding:40px 30px 0}.story-bottom{padding:8px 30px 28px}.material-caption{left:30px}.auth-designed .account-panel{padding:42px 30px}.auth-register>main{grid-template-columns:.7fr 1.3fr}.auth-register .story-copy{padding:38px 26px 0}.auth-register .story-copy h1{font-size:36px}.auth-register .story-bottom{padding:12px 26px 30px}.auth-register .account-panel{padding:32px 26px}.registration-grid{gap:12px}.auth-register .registration-verify button{padding:0 8px;font-size:10px}.auth-register .registration-verify #refresh-captcha{width:85px}}
+@media(max-width:740px){.auth-designed>header{height:78px;padding:0 22px}.auth-designed .brand{font-size:20px;gap:12px}.auth-designed .brand-mark{width:35px;height:35px}.auth-designed .home-link{display:none}.auth-designed>main{display:block;min-height:0;width:calc(100% - 28px);margin:4px auto 8px;border-radius:14px}.auth-story{min-height:210px}.story-copy,.auth-register .story-copy{padding:27px 25px 30px;width:75%}.auth-story h1,.auth-register .story-copy h1,html[lang=zh-CN] .auth-story h1{font-size:32px;line-height:1.22;margin:16px 0 12px}.auth-story .eyebrow{font-size:7px;letter-spacing:.1em;gap:8px}.story-rule{width:15px}.auth-story .intro-text{font-size:11px;max-width:220px}.story-material,.auth-register .story-material{position:absolute;inset:0 0 0 36%;margin:0;min-height:0;max-height:none;opacity:.5}.story-material::after{background:linear-gradient(90deg,#10251c 0%,#10251c35 100%)}.material-caption,.story-bottom{display:none}.auth-designed .account-panel{padding:30px 25px}.auth-designed h2{font-size:32px}.auth-designed .form-intro{margin-bottom:22px}.auth-designed>footer{padding:16px 26px;height:auto;flex-wrap:wrap;font-size:9px}.auth-register .account-panel{padding:28px 23px}.auth-register .registration-grid{grid-template-columns:1fr}.auth-register .registration-verify #refresh-captcha{width:132px}.auth-register .registration-verify button{font-size:12px;padding:0 14px}.auth-register .registration-group{margin-top:23px}.auth-register .registration-grid{gap:15px}.registration-submit{display:block}.auth-register .registration-submit .help{margin-bottom:12px}.registration-actions{display:flex;flex-direction:column-reverse;align-items:stretch;gap:12px}.auth-register .registration-submit .primary{width:100%}.registration-signin{text-align:center}}
+@media(prefers-reduced-motion:reduce){.auth-designed .account-panel,.registration-success{animation:none}.auth-designed *{transition:none!important}}
+
+/* Country flag, calling code and local number share one control. */
+.registration-phone{min-width:0}
+.registration-phone>span{display:block;margin-bottom:9px;font-size:11px;color:#354b3e}
+.phone-controls{display:flex;align-items:center;gap:0;min-width:0;border:1px solid #d8dcd2;border-radius:8px;background:#fbfcf8;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.phone-controls:hover{border-color:#acb7a8}
+.phone-controls:focus-within{border-color:#ad9662;box-shadow:0 0 0 3px #c9b38120}
+.phone-region-wrap{position:relative;flex:0 0 148px;min-width:0}
+.phone-region-wrap[data-selected=true]{flex-basis:118px}
+.phone-region-wrap::after{content:"";position:absolute;right:0;top:10px;bottom:10px;width:1px;background:#d8dcd2;pointer-events:none}
+.auth-register #registration-form .phone-controls input{flex:1;width:0;min-width:0;height:41px;min-height:41px;border:0;border-radius:0 8px 8px 0;background:transparent;box-shadow:none}
+.auth-register #registration-form .phone-controls input:disabled{color:#899183;cursor:not-allowed}
+.registration-phone>small{display:block;font-size:10px;line-height:1.6;color:#7a8576;margin-top:9px}
+
+@media(min-width:741px) and (max-width:1000px){.registration-phone{grid-column:1/-1}}
+
+/* Rendered options allow a real flag in every row on Windows too. */
+.auth-register #registration-form #phone-region-trigger{display:flex;align-items:center;gap:8px;width:100%;height:41px;padding:0 9px 0 11px;border:0;border-radius:8px 0 0 8px;background:transparent;color:#354b3e;font:inherit;font-size:12px;text-align:left}
+#phone-region-trigger img,.phone-region-popup img{width:22px;height:16px;object-fit:cover;flex:none;border-radius:2px;box-shadow:0 0 0 1px #263e3118}
+.phone-selected-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.phone-chevron{margin-left:auto;flex:none;color:#657461}.phone-empty-icon{font-size:20px;line-height:1;color:#7c8a76}
+#phone-region-trigger[aria-invalid=true]{box-shadow:inset 0 0 0 1px #b35d44}
+.phone-region-popup{position:fixed;inset:auto;margin:0;padding:9px;border:1px solid #d4dacd;border-radius:10px;background:#fffef9;box-shadow:0 12px 35px #14261d30;color:#354b3e;overflow:hidden}
+.phone-region-popup:popover-open{display:flex;flex-direction:column}
+.phone-region-popup::backdrop{background:transparent}
+.auth-register #registration-form #phone-region-search{flex:none;width:100%;height:39px;min-height:39px;margin:0 0 7px;font-size:12px;padding:8px 10px;border:1px solid #d8dcd2;border-radius:6px;background:#f7f8f2}
+#phone-region-options{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#phone-region-options [role=option]{display:flex;align-items:center;gap:10px;min-height:38px;width:100%;padding:8px;border:0;border-radius:5px;background:none;color:#354b3e;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+#phone-region-options [role=option]>span{flex:1}
+#phone-region-options [role=option]>small{color:#75836f;font-size:11px;white-space:nowrap}
+#phone-region-options [role=option]:is(:hover,:focus-visible){outline:none;background:#eef2e7}
+#phone-region-options [aria-selected=true]{background:#e7eee0;font-weight:600}
+.phone-no-results{font-size:12px;padding:12px;color:#7a8277}
+
+.auth-register #registration-form #phone-region-trigger:focus-visible{outline:none}
+.auth-register #registration-form #phone-region-trigger:hover{background:#f1f4eb}
+.auth-register #registration-form #mobile-number{padding:10px 14px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.auth-register #registration-form #mobile-number:-webkit-autofill,
+.auth-register #registration-form #mobile-number:autofill{box-shadow:0 0 0 1000px #fbfcf8 inset;-webkit-box-shadow:0 0 0 1000px #fbfcf8 inset;-webkit-text-fill-color:#354b3e;caret-color:#354b3e}

@@ -93,8 +93,9 @@ class SessionTests(TestCase):
         self.assertEqual(results[-1].status_code, 429)
         self.assertNotIn('absent', str(list(LoginThrottle.objects.values())))
 
-    def test_anonymous_registration_and_private_paths_rejected(self):
-        for path in ['/app/register/', '/var/app.sqlite3', '/var/secret.key', '/never-public-media/', '/config/settings.py']:
+    def test_public_registration_available_but_private_paths_rejected(self):
+        self.assertEqual(self.browser.get('/app/register/').status_code, 200)
+        for path in ['/var/app.sqlite3', '/var/secret.key', '/never-public-media/', '/config/settings.py']:
             with self.subTest(path=path):
                 self.assertEqual(self.browser.get(path).status_code, 404)
         self.assertEqual(self.post('/app/api/invitations/', {'email': 'x@example.test', 'role': 'admin'}).status_code, 401)
