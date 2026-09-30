@@ -126,8 +126,8 @@ async function productsPage(app, currentPage = 1) {
         <td>${esc(product.name_zh)}</td><td>${esc(product.name_en)}</td><td>${esc(product.unit)}</td>
         <td><span class="badge ${product.is_active ? 'approved' : 'cancelled'}">${product.is_active ? '已上架' : '已下架'}</span></td>
         <td>v${product.revision}</td><td><div class="product-order-controls" role="group" aria-label="${esc(product.model)} 排序">
-          ${b('↑', `type="button" data-move-product="${product.id}" data-direction="up" data-neighbor-id="${products[start + localIndex - 1]?.id || ''}" aria-label="上移 ${esc(product.model)}" title="上移 ${esc(product.model)}" ${start + localIndex === 0 ? 'disabled' : ''}`)}
-          ${b('↓', `type="button" data-move-product="${product.id}" data-direction="down" data-neighbor-id="${products[start + localIndex + 1]?.id || ''}" aria-label="下移 ${esc(product.model)}" title="下移 ${esc(product.model)}" ${start + localIndex === products.length - 1 ? 'disabled' : ''}`)}
+          ${b('↑', `type="button" data-move-product="${product.id}" data-direction="up" aria-label="上移 ${esc(product.model)}" title="上移 ${esc(product.model)}" ${start + localIndex === 0 ? 'disabled' : ''}`)}
+          ${b('↓', `type="button" data-move-product="${product.id}" data-direction="down" aria-label="下移 ${esc(product.model)}" title="下移 ${esc(product.model)}" ${start + localIndex === products.length - 1 ? 'disabled' : ''}`)}
         </div></td><td><div class="actions tight"><a href="#admin-product-${product.id}">编辑</a>
         ${b(product.is_active ? '下架' : '上架', `type="button" data-toggle-product="${product.id}"`)}</div></td></tr>`)) : empty('暂无产品。', '暂无产品。')}
       <div class="products-list-footer"><span role="status" aria-live="polite">显示 ${shown.length ? `${start + 1}–${start + shown.length}` : '0'}，共 ${products.length} 个产品</span><div class="products-pagination" role="group" aria-label="产品列表分页"><span>每页 10 个</span>${b('上一页', `type="button" data-product-page="-1" ${page === 1 ? 'disabled' : ''}`)}<span class="products-page-number">第 ${page} / ${pageCount} 页</span>${b('下一页', `type="button" data-product-page="1" ${page === pageCount ? 'disabled' : ''}`)}</div></div><span class="products-move-announcement" role="status" aria-live="polite"></span>
@@ -145,8 +145,6 @@ async function productsPage(app, currentPage = 1) {
       app.root.querySelectorAll('.products-panel tbody tr').forEach((row, localIndex) => {
         const index=(page-1)*pageSize+localIndex;
         const up=row.querySelector('[data-direction=up]'),down=row.querySelector('[data-direction=down]');
-        up.dataset.neighborId=products[index-1]?.id||'';
-        down.dataset.neighborId=products[index+1]?.id||'';
         up.disabled=index===0;
         down.disabled=index===products.length-1;
       });

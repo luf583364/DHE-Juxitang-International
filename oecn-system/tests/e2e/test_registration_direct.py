@@ -38,9 +38,7 @@ class RegistrationDirectJourneyTests(LiveServerTestCase):
             expect(form.locator('button[type=submit]')).to_contain_text('Create account & continue')
         code=db_call(lambda:re.search(r'\d{6}',RegistrationMail.objects.get(recipient='registered-browser@example.test').body).group())
         expect(form.locator('[name=mobile]')).to_be_disabled()
-        form.locator('#phone-region-trigger').click()
-        form.locator('#phone-region-search').fill('SG')
-        form.locator('[data-region=SG]').click()
+        form.locator('[name=phone_region]').select_option('SG')
         expect(form.locator('[name=mobile]')).to_be_enabled()
         fields={'code':code,'full_name':'Browser Registered Buyer','country':'Singapore','mobile':'5550100',
                 'company_name':'Browser Registered Company','company_address':'Verified Road 12',

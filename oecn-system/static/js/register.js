@@ -14,10 +14,8 @@ const fields=[
  ['password','Password (at least 12 characters)','密码（至少 12 位）',{type:'password',maxlength:128}],
  ['confirmation','Confirm password','确认密码',{type:'password',maxlength:128}],
 ];
-let disposePhonePicker=()=>{};
 function render(){
  const old=Object.fromEntries(new FormData(form));
- disposePhonePicker();
  const renderField=(key,wide=false)=>{
   const [,en,zh,options]=fields.find(row=>row[0]===key);
   return field(key,en,zh,old[key]||'',{...options,required:true,wide});
@@ -41,7 +39,7 @@ function render(){
  form.elements.password.minLength=form.elements.confirmation.minLength=12;
  form.elements.code.inputMode='numeric';
  form.elements.full_name.autocomplete='name';
- disposePhonePicker=bindPhonePicker(form);
+ bindPhonePicker(form);
  form.elements.company_name.autocomplete='organization';
  form.elements.email.placeholder='name@company.com';
  document.documentElement.lang=t('en','zh-CN');
@@ -86,7 +84,7 @@ async function request(path,body){
 function failure(error){show(messages[error.message]?t(...messages[error.message]):t('Check your details and try again.','请检查填写信息后重试。'));}
 function lock(value){busy=value;form.querySelectorAll('button').forEach(b=>b.disabled=value);}
 function registrationComplete(next){
- completed=true;status.hidden=true;form.hidden=true;disposePhonePicker();
+ completed=true;status.hidden=true;form.hidden=true;
  document.querySelector('#form-title').textContent=t('Account created.','账号注册成功。');
  document.querySelector('.form-intro').textContent=t('Your account is ready. Sign in to continue to the workspace.','账号已经创建，请登录后进入企业工作台。');
  const panel=document.createElement('section');panel.id='registration-success';panel.className='registration-success';panel.tabIndex=-1;panel.setAttribute('role','status');
@@ -112,7 +110,7 @@ form.addEventListener('submit',async event=>{
  event.preventDefault();if(busy||completed)return;
  if(!hasCode()){await send();return;}
  if(!form.elements.phone_region.value){
-  const trigger=form.querySelector('#phone-region-trigger');trigger.setAttribute('aria-invalid','true');trigger.focus();trigger.click();return;
+  form.elements.phone_region.reportValidity();return;
  }
  if(!form.reportValidity())return;
  const d=Object.fromEntries(new FormData(form));delete d.captcha;

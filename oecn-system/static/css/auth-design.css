@@ -74,6 +74,7 @@ html[lang=zh-CN] .auth-designed h2{font-family:"Microsoft YaHei","PingFang SC",s
 .auth-register .registration-verify img{width:100%;height:100%;object-fit:contain}
 .auth-register #registration-status:empty{display:none}
 .auth-register #registration-status{font-size:12px;background:#f7f0e5;border-left:2px solid #bca16c;padding:10px 12px;margin:16px 0}
+.registration-code-note{grid-column:1/-1;margin:-4px 0 0;color:#697a6d;font-size:11px;line-height:1.6}
 .registration-submit{display:grid;grid-template-columns:minmax(180px,1fr) auto;align-items:center;gap:24px;border-top:1px solid #e4e6dc;margin-top:22px;padding-top:16px}
 .auth-register .registration-submit .help{border:0;margin:0;padding:0;font-size:11px}
 .registration-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px}
@@ -93,41 +94,18 @@ html[lang=zh-CN] .auth-designed h2{font-family:"Microsoft YaHei","PingFang SC",s
 @media(max-width:740px){.auth-designed>header{height:78px;padding:0 22px}.auth-designed .brand{font-size:20px;gap:12px}.auth-designed .brand-mark{width:35px;height:35px}.auth-designed .home-link{display:none}.auth-designed>main{display:block;min-height:0;width:calc(100% - 28px);margin:4px auto 8px;border-radius:14px}.auth-story{min-height:210px}.story-copy,.auth-register .story-copy{padding:27px 25px 30px;width:75%}.auth-story h1,.auth-register .story-copy h1,html[lang=zh-CN] .auth-story h1{font-size:32px;line-height:1.22;margin:16px 0 12px}.auth-story .eyebrow{font-size:7px;letter-spacing:.1em;gap:8px}.story-rule{width:15px}.auth-story .intro-text{font-size:11px;max-width:220px}.story-material,.auth-register .story-material{position:absolute;inset:0 0 0 36%;margin:0;min-height:0;max-height:none;opacity:.5}.story-material::after{background:linear-gradient(90deg,#10251c 0%,#10251c35 100%)}.material-caption,.story-bottom{display:none}.auth-designed .account-panel{padding:30px 25px}.auth-designed h2{font-size:32px}.auth-designed .form-intro{margin-bottom:22px}.auth-designed>footer{padding:16px 26px;height:auto;flex-wrap:wrap;font-size:9px}.auth-register .account-panel{padding:28px 23px}.auth-register .registration-grid{grid-template-columns:1fr}.auth-register .registration-verify #refresh-captcha{width:132px}.auth-register .registration-verify button{font-size:12px;padding:0 14px}.auth-register .registration-group{margin-top:23px}.auth-register .registration-grid{gap:15px}.registration-submit{display:block}.auth-register .registration-submit .help{margin-bottom:12px}.registration-actions{display:flex;flex-direction:column-reverse;align-items:stretch;gap:12px}.auth-register .registration-submit .primary{width:100%}.registration-signin{text-align:center}}
 @media(prefers-reduced-motion:reduce){.auth-designed .account-panel,.registration-success{animation:none}.auth-designed *{transition:none!important}}
 
-/* Country flag, calling code and local number share one control. */
+/* Country calling code and local number share one control. */
 .registration-phone{min-width:0}
 .registration-phone>span{display:block;margin-bottom:9px;font-size:11px;color:#354b3e}
 .phone-controls{display:flex;align-items:center;gap:0;min-width:0;border:1px solid #d8dcd2;border-radius:8px;background:#fbfcf8;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .phone-controls:hover{border-color:#acb7a8}
 .phone-controls:focus-within{border-color:#ad9662;box-shadow:0 0 0 3px #c9b38120}
-.phone-region-wrap{position:relative;flex:0 0 148px;min-width:0}
-.phone-region-wrap[data-selected=true]{flex-basis:118px}
-.phone-region-wrap::after{content:"";position:absolute;right:0;top:10px;bottom:10px;width:1px;background:#d8dcd2;pointer-events:none}
+.auth-register #registration-form .phone-controls select{flex:0 0 43%;min-width:0;height:41px;padding:0 8px;border:0;border-right:1px solid #d8dcd2;border-radius:8px 0 0 8px;background:#fbfcf8;color:#354b3e;font:inherit;font-size:12px}
 .auth-register #registration-form .phone-controls input{flex:1;width:0;min-width:0;height:41px;min-height:41px;border:0;border-radius:0 8px 8px 0;background:transparent;box-shadow:none}
 .auth-register #registration-form .phone-controls input:disabled{color:#899183;cursor:not-allowed}
 .registration-phone>small{display:block;font-size:10px;line-height:1.6;color:#7a8576;margin-top:9px}
 
 @media(min-width:741px) and (max-width:1000px){.registration-phone{grid-column:1/-1}}
-
-/* Rendered options allow a real flag in every row on Windows too. */
-.auth-register #registration-form #phone-region-trigger{display:flex;align-items:center;gap:8px;width:100%;height:41px;padding:0 9px 0 11px;border:0;border-radius:8px 0 0 8px;background:transparent;color:#354b3e;font:inherit;font-size:12px;text-align:left}
-#phone-region-trigger img,.phone-region-popup img{width:22px;height:16px;object-fit:cover;flex:none;border-radius:2px;box-shadow:0 0 0 1px #263e3118}
-.phone-selected-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-.phone-chevron{margin-left:auto;flex:none;color:#657461}.phone-empty-icon{font-size:20px;line-height:1;color:#7c8a76}
-#phone-region-trigger[aria-invalid=true]{box-shadow:inset 0 0 0 1px #b35d44}
-.phone-region-popup{position:fixed;inset:auto;margin:0;padding:9px;border:1px solid #d4dacd;border-radius:10px;background:#fffef9;box-shadow:0 12px 35px #14261d30;color:#354b3e;overflow:hidden}
-.phone-region-popup:popover-open{display:flex;flex-direction:column}
-.phone-region-popup::backdrop{background:transparent}
-.auth-register #registration-form #phone-region-search{flex:none;width:100%;height:39px;min-height:39px;margin:0 0 7px;font-size:12px;padding:8px 10px;border:1px solid #d8dcd2;border-radius:6px;background:#f7f8f2}
-#phone-region-options{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
-#phone-region-options [role=option]{display:flex;align-items:center;gap:10px;min-height:38px;width:100%;padding:8px;border:0;border-radius:5px;background:none;color:#354b3e;text-align:left;font:inherit;font-size:12px;cursor:pointer}
-#phone-region-options [role=option]>span{flex:1}
-#phone-region-options [role=option]>small{color:#75836f;font-size:11px;white-space:nowrap}
-#phone-region-options [role=option]:is(:hover,:focus-visible){outline:none;background:#eef2e7}
-#phone-region-options [aria-selected=true]{background:#e7eee0;font-weight:600}
-.phone-no-results{font-size:12px;padding:12px;color:#7a8277}
-
-.auth-register #registration-form #phone-region-trigger:focus-visible{outline:none}
-.auth-register #registration-form #phone-region-trigger:hover{background:#f1f4eb}
 .auth-register #registration-form #mobile-number{padding:10px 14px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .auth-register #registration-form #mobile-number:-webkit-autofill,
 .auth-register #registration-form #mobile-number:autofill{box-shadow:0 0 0 1000px #fbfcf8 inset;-webkit-box-shadow:0 0 0 1000px #fbfcf8 inset;-webkit-text-fill-color:#354b3e;caret-color:#354b3e}
