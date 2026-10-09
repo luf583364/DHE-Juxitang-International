@@ -9,6 +9,8 @@ import {icon} from './icons.js';
 import {renderBuyerOverview} from './overview.js';
 import {renderAccountSettings,renderWorkspaceGuide} from './sidebar-pages.js';
 
+import {navigationGroups,configureNavigation,setupShell,enhanceWorkspace,revealInvalid,rememberDraft,forgetDraft,restoreDraft,renderSalesSchemes} from './workflow-ui.js';
+
 const root = document.querySelector('#content');
 const message = document.querySelector('#global-message');
 // A running local worker can keep an older cached workspace template after static JS changes.
@@ -16,12 +18,7 @@ if (!document.querySelector('#attention-link')) {
   document.querySelector('#notification-link')?.insertAdjacentHTML('beforebegin',
     '<a href="#overview" id="attention-link" hidden><span>To do</span><strong id="attention-count">0</strong></a>');
 }
-if (!document.querySelector('#pending-alert')) {
-  message.insertAdjacentHTML('beforebegin',
-    '<section id="pending-alert" class="pending-alert" role="status" aria-live="polite" hidden><span class="pending-alert-mark" aria-hidden="true">!</span><div class="pending-alert-copy"><strong id="pending-alert-title"></strong><span id="pending-alert-detail"></span></div><a id="pending-alert-action" href="#overview"></a></section>');
-}
 document.querySelector('#attention-link')?.insertAdjacentHTML('afterbegin',icon('tasks'));
-document.querySelector('.pending-alert-mark').innerHTML=icon('tasks');
 let refreshing = false;
 function updateToolbar() {
   const languageButton = document.querySelector('#language-toggle');
@@ -54,7 +51,7 @@ function bindForm(selector, callback) {
     form.noValidate = true;
     form.addEventListener('submit', async event => {
     event.preventDefault(); if (form.dataset.busy || root.dataset.writeBusy) return;
-    if (!form.checkValidity()) {notify('Please complete the required fields in the indicated format.','请按提示格式补全必填项。',true);form.querySelector(':invalid')?.focus();return;}
+    if (!form.checkValidity()) {notify('Please complete the required fields in the indicated format.','请按提示格式补全必填项。',true);revealInvalid(form);return;}
     root.dataset.writeBusy='1';form.dataset.busy = '1'; form.setAttribute('aria-busy', 'true');
     const controls = [...root.querySelectorAll('button')].map(el=>[el,el.disabled]); controls.forEach(([el]) => el.disabled = true);
     message.hidden = true;
@@ -97,25 +94,16 @@ function navigation() {
     const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/static/css/sidebar.css';document.head.append(stylesheet);
   }
   const customer = user.role === 'customer', admin = user.role === 'admin';
-  const business = [['overview','Overview','工作概览','overview'],['inquiries','Inquiry management','询价管理','inquiries'],['orders','Orders & contracts','订单与合同','orders']];
-  if(!customer)business.push(['order-new','Directed order','定向订单','contract']);
-  if(customer)business.splice(1,0,['tasks','To-do centre','待办中心','tasks']);
-  const company = [['company',customer ? 'Company profile' : 'Companies',customer ? '企业认证' : '企业管理','company'],['files','Files','文件中心','files'],['notifications','Notifications','站内通知','notifications']];
-  if(customer){
-    business.find(([key])=>key==='orders').splice(1,2,'Order centre','订单中心');
-    company.splice(2,1,['settings','Account settings','账户设置','settings']);
-  }
   document.body.dataset.workspaceRole=user.role;
   document.querySelector('.brand small').textContent=customer?t('Buyer workspace','采购工作台'):'ORIENTAL MATERIALS';
   const bottom=document.querySelector('.sidebar-bottom');
   if(customer&&!document.querySelector('#workspace-help'))bottom.insertAdjacentHTML('beforeend','<a id="workspace-help" href="#help"></a>');
   const help=document.querySelector('#workspace-help');
   if(help){help.hidden=!customer;help.innerHTML=`${t('Workspace guide','使用说明')}${icon('arrowUpRight')}`;}
-  const governance = [['admin-users','Accounts & invitations','账号与邀请','users'],['admin-products','Products','产品管理','products'],['admin-contract-preset','Contract defaults','合同资料预填','contract'],['admin-audit','Audit records','操作记录','audit'],['admin-mail','Test outbox','测试发件箱','mail']];
-  const groups = [[admin ? ['Business visibility','业务全局'] : customer ? ['Procurement','采购业务'] : ['Sales operations','销售业务'], business],[admin ? ['Company governance','企业与治理'] : ['Company & records','企业与资料'],company]];
-  if (admin) groups.push([['System control','系统控制'],governance]);
+  const groups=navigationGroups(user);
   const itemHtml = ([key,en,zh,glyph]) => '<a href="#'+key+'" data-nav="'+key+'"><span class="nav-mark">'+icon(glyph)+'</span><span>'+esc(t(en,zh))+'</span>'+(!customer&&key==='overview'?'<span class="nav-review-count" data-overview-count hidden aria-hidden="true"></span>':'')+(!customer&&key==='inquiries'?'<span class="nav-review-count" data-inquiry-count hidden aria-hidden="true"></span>':'')+(!customer&&key==='orders'?'<span class="nav-review-count" data-order-count hidden aria-hidden="true"></span>':'')+(admin&&key==='company'?'<span class="nav-review-count" data-review-count hidden aria-hidden="true"></span>':'')+'</a>';
   document.querySelector('#navigation').innerHTML = groups.map(([label,items])=>`<section class="nav-group"><p>${esc(t(...label))}</p>${items.map(itemHtml).join('')}</section>`).join('');
+  configureNavigation(user);
   setIdentity();
   document.title = user.role === 'admin' ? t('OECN · Administration','OECN · 管理后台') : user.role === 'sales' ? t('OECN · Sales workspace','OECN · 销售工作台') : t('OECN · Buyer workspace','OECN · 采购工作台');
   document.querySelector('#navigation').setAttribute('aria-label',t('Workspace navigation','工作台导航'));
@@ -136,8 +124,8 @@ function attentionItems(queries, orders, companies=[]) {
   const items = [];
   if (user.role === 'admin') items.push({label:t('Company reviews','企业认证审核'),count:companies.filter(item=>item.verification_status==='pending').length,href:'#company?status=pending',icon:'company'});
   items.push({label:t('Quotations to prepare','待回复询价'),count:queries.filter(item=>item.management_status==='awaiting_quote').length,href:'#inquiries?status=awaiting_quote',icon:'inquiries'});
-  const uploadOrders=orders.filter(item=>item.status==='pending_contract'&&!item.needs_contract_confirmation);
-  items.push({label:t('Contracts to upload','待上传合同'),count:uploadOrders.length,href:uploadOrders.length===1?'#order-'+uploadOrders[0].id:'#orders',icon:'contract'});
+  const uploadOrders=orders.filter(item=>['direct_draft','pending_contract'].includes(item.status)&&!item.needs_contract_confirmation);
+  items.push({label:t('Contracts to prepare','待准备合同'),count:uploadOrders.length,href:uploadOrders.length===1?'#order-'+uploadOrders[0].id:'#orders',icon:'contract'});
   const reviewOrders=orders.filter(item=>item.status==='pending_sales_review');
   items.push({label:t('Execution checks','待执行核对'),count:reviewOrders.length,href:reviewOrders.length===1?'#order-'+reviewOrders[0].id:'#orders',icon:'orders'});
   const cancellationOrders=orders.filter(item=>item.status==='cancel_pending');
@@ -181,19 +169,6 @@ async function unread() {
     actionLink.querySelector('#attention-count').textContent=total>99?'99+':String(total);
     actionLink.setAttribute('aria-label',t(`${total} pending actions`,`${total} 项待处理`));
     setNavCount('overview','data-overview-count',total,'Overview','工作概览','#overview');
-    const alert=document.querySelector('#pending-alert'),first=items.find(item=>item.count>0);
-    alert.hidden=!total || currentRoute==='overview';
-    if(first){
-      const signature=items.map(item=>item.count+':'+item.href).join('|');
-      if(alert.dataset.signature!==signature){
-        alert.querySelector('#pending-alert-title').textContent=t(`${total} business actions need attention`,`有 ${total} 项业务等待处理`);
-        alert.querySelector('#pending-alert-detail').textContent=t(`First: ${first.label} (${first.count})`,`优先处理：${first.label}（${first.count}）`);
-        const button=alert.querySelector('#pending-alert-action');
-        button.href=first.href;
-        button.textContent=t('Handle now','立即处理')+' ↗';
-        alert.dataset.signature=signature;
-      }
-    }
     if(user.role==='admin')setNavCount('company','data-review-count',items[0].count,'Companies','企业管理','#company?status=pending');
     setNavCount('inquiries','data-inquiry-count',queries.inquiries.filter(item=>item.management_status==='awaiting_quote').length,'Inquiry management','询价管理','#inquiries?status=awaiting_quote');
     setNavCount('orders','data-order-count',items.slice(user.role==='admin'?2:1).reduce((sum,item)=>sum+item.count,0),'Orders & contracts','订单与合同','#orders');
@@ -245,7 +220,9 @@ function quoteQueue(queries) {
   return `<section class="panel quote-queue" aria-label="${esc(t('Quotations waiting','待报价询价'))}"><div class="panel-head"><div><div class="eyebrow">QUOTE ACTIONS</div><h2>${t('New requests need a quotation','新询价等待报价')} <span class="quote-queue-count">${pending.length}</span></h2><p class="lead">${t('Open a request to review its requirements and prepare a quotation.','点击询价查看需求，填写并发布报价。')}</p></div><a href="#inquiries?status=awaiting_quote">${t('View all pending','查看全部待报价')} →</a></div><div class="quote-queue-list">${pending.slice(0,3).map(q=>`<a href="#inquiry-${q.id}"><strong>RFQ-${q.id} · ${esc(q.product?.model||t('Material selection','待选型'))}</strong><span>${esc(q.company_name)} · ${esc(q.quantity||'—')} ${esc(q.unit)}</span><b>→</b></a>`).join('')}</div></section>`;
 }
 function metricCards(metrics) {
-  return `<div class="stats">${metrics.map(([label,n,glyph])=>`<article class="stat"><div class="stat-heading"><small>${esc(label)}</small>${icon(glyph)}</div><strong>${esc(String(n))}</strong><span class="stat-rule"></span></article>`).join('')}</div>`;
+  const linked=metrics.every(item=>item[3]);
+  if(!linked)return `<div class="stats">${metrics.map(([label,n,glyph])=>`<article class="stat"><div class="stat-heading"><small>${esc(label)}</small>${icon(glyph)}</div><strong>${esc(String(n))}</strong><span class="stat-rule"></span></article>`).join('')}</div>`;
+  return `<section class="stats business-status" aria-label="${esc(t('Business status and next actions','业务状态与处理入口'))}">${metrics.map(([label,n,glyph,href,detail])=>`<a class="stat business-status-item ${n?'has-work':'is-clear'}" href="${esc(href)}"><span class="business-status-icon">${icon(glyph)}</span><span class="business-status-copy"><span class="business-status-label">${esc(label)}</span><small>${esc(detail)}</small></span><strong>${esc(String(n))}</strong></a>`).join('')}</section>`;
 }
 function inquiryTable(queries) {
   return queries.length ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>${t('Grade','型号')}</th><th>${t('Company','企业')}</th><th>${t('Status','状态')}</th></tr></thead><tbody>${queries.slice(0,5).map(q=>`<tr><td><a href="#inquiry-${q.id}">RFQ-${q.id}</a></td><td>${esc(q.product?.model || t('Material selection','待选型'))}</td><td>${esc(q.company_name)}</td><td>${badge(q.status)}</td></tr>`).join('')}</tbody></table></div>` : empty('No inquiries yet. Create one from a product grade when you are ready.','暂无询价，可从产品型号开始创建。');
@@ -256,17 +233,16 @@ function companySummary(company,customer,count) {
   return `<aside class="panel company-summary"><div class="eyebrow">02 / ${customer?t('COMPANY READINESS','企业准备'):t('PORTFOLIO','客户组合')}</div><div class="summary-title"><span class="summary-seal">${esc(initials(company?.name))}</span><div><h2>${esc(customer?(company?.name||t('Company profile','企业资料')):t('Assigned companies','已分配企业'))}</h2><p>${customer?badge(company?.verification_status||'draft'):`<strong class="portfolio-count">${count}</strong> ${t('companies','家企业')}`}</p></div></div><div class="summary-rule"></div><h3>${customer?(approved?t('Verified and ready','审核已通过'):t('Verification is the next gate','企业审核是下一道关口')):t('Access follows sales assignment','权限遵循销售分配')}</h3><p class="lead">${customer?(approved?t('You can accept a valid latest quotation and generate an order.','可接受最新且有效的报价并生成订单。'):t(`Current status: ${status}. You may submit inquiries now; approval is required before accepting a quotation.`,`当前状态：${status}。可先提交询价，接受报价前须通过审核。`)):t('Only inquiries, orders and files from assigned customers are available.','仅可查看已分配客户的询价、订单和文件。')}</p><a class="summary-link" href="#company">${customer?t('Open company profile','打开企业资料'):t('View assigned companies','查看已分配企业')} <span>→</span></a></aside>`;
 }
 async function adminOverview({queries,orders,companies}) {
-  const [accounts,invites,products] = await Promise.all([api('accounts/'),api('invitations/'),api('products/')]);
+  const [invites,products] = await Promise.all([api('invitations/'),api('products/')]);
   const pending = companies.filter(item=>item.verification_status==='pending').length;
   const openInvites = invites.invitations.filter(item=>!item.consumed_at&&!item.revoked_at&&new Date(item.expires_at)>new Date()).length;
-  const activeProducts = products.products.filter(item=>item.is_active).length;
   const initialActions=attentionItems(queries,orders,companies);
   const initialTotal=initialActions.reduce((sum,item)=>sum+item.count,0);
   const reviewHref=pending?'#company?status=pending':'#company';
-  root.innerHTML = head('Work overview','工作概览','Review companies, accounts, products and records from one accountable workspace.','企业审核、账号、产品与操作记录，在同一套可追溯工作台中管理。')+
+  root.innerHTML = head('Work overview','工作概览','Process company reviews, inquiries and contracts with a clear next step.','从待办开始处理企业审核、询价和合同，明确每笔业务的下一步。')+
     `<section class="attention-panel ${initialTotal?'has-pending':''}" id="attention-panel" aria-live="polite">${attentionMarkup(initialActions)}</section>`+
     `<div id="quote-queue-live">${quoteQueue(queries)}</div>`+
-    metricCards([[t('Pending reviews','待企业审核'),pending,'company'],[t('Active accounts','启用账号'),accounts.users.filter(item=>item.is_active).length,'users'],[t('Active products','上架产品'),activeProducts,'products'],[t('Open invitations','有效邀请'),openInvites,'mail']])+
+    metricCards([[t('Pending reviews','待企业审核'),pending,'company',reviewHref,t('Review profiles and assign sales','审核资料，分配销售')],[t('Awaiting quotation','待回复询价'),initialActions[1].count,'inquiries','#inquiries?status=awaiting_quote',t('Check requirements and prepare quotes','核对需求，准备报价')],[t('Contract preparation','待准备合同'),initialActions[2].count,'contract','#orders',t('Complete details and preview contracts','补全资料，预览合同')],[t('Execution review','待执行核对'),initialActions[3].count,'orders','#orders?status=pending_sales_review',t('Review customer-confirmed contracts','核对客户已确认的合同')]])+
     `<div class="overview-grid admin-overview-grid"><section class="panel command-panel"><div class="panel-head"><div><div class="eyebrow">01 / ${t('GOVERNANCE','治理事项')}</div><h2>${t('Administrative work','管理工作')}</h2></div></div><div class="command-list"><a href="${reviewHref}"><span class="command-index">${icon('company')}</span><span><strong>${t('Company review & assignment','企业审核与销售分配')}</strong><small>${t('Review submitted profiles and assign responsible sales.','审核企业资料并分配负责销售。')}</small></span><b>${pending}</b>${icon('arrowUpRight')}</a><a href="#admin-users"><span class="command-index">${icon('users')}</span><span><strong>${t('Accounts & invitations','账号与邀请')}</strong><small>${t('Invite trial users and link customer accounts to companies.','邀请试用账号并关联客户企业。')}</small></span><b>${openInvites}</b>${icon('arrowUpRight')}</a><a href="#admin-products"><span class="command-index">${icon('products')}</span><span><strong>${t('Product catalogue','产品目录')}</strong><small>${t('Maintain bilingual content, units, documents and availability.','维护双语介绍、单位、附件与上下架。')}</small></span><b>${products.products.length}</b>${icon('arrowUpRight')}</a></div></section><aside class="panel control-summary"><div class="eyebrow">02 / ${t('CONTROL & TRACE','控制与追溯')}</div><h2>${t('System records','系统记录')}</h2><p class="lead">${t('Audit events are read-only. Test messages stay in the local outbox and are not sent externally.','操作记录只读；测试邮件只进入本地发件箱，不对外发送。')}</p><div class="control-links"><a href="#admin-audit">${icon('audit')}<span>${t('Audit records','操作记录')}</span><b>→</b></a><a href="#admin-mail">${icon('mail')}<span>${t('Test outbox','测试发件箱')}</span><b>→</b></a><a href="#notifications">${icon('notifications')}<span>${t('System notifications','系统通知')}</span><b>→</b></a></div></aside></div>`+
     `<section class="panel recent-panel"><div class="panel-head"><div><div class="eyebrow">03 / ${t('BUSINESS VISIBILITY','业务全局')}</div><h2>${t('Recent inquiries','最近询价')}</h2></div><a href="#inquiries">${t('View all','查看全部')} →</a></div>${inquiryTable(queries)}</section>`;
 }
@@ -326,10 +302,10 @@ async function render() {
   const fullRoute = location.hash.slice(1) || (new URLSearchParams(location.search).has('product') ? 'inquiry-new' : 'overview');
   const [route,queryString='']=fullRoute.split('?'),routeParams=new URLSearchParams(queryString);
   const routeChanged = currentRoute !== fullRoute;
-  currentRoute = fullRoute; navigation();
-  document.querySelector('#pending-alert').hidden = route === 'overview' || !Number(document.querySelector('#attention-count').textContent);
+  if(!routeChanged&&!root.querySelector('form[data-dirty="1"]'))forgetDraft(currentRoute);
+  currentRoute = fullRoute; app.record=null; navigation();
   document.querySelectorAll('#navigation [aria-current]').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current');});
-  const activeKey = route==='order-new' ? 'order-new' : route.startsWith('inquiry') ? 'inquiries' : route.startsWith('order') ? 'orders' : route.startsWith('company') ? 'company' : route.startsWith('admin-product') ? 'admin-products' : route;
+  const activeKey = route==='order-new' ? 'order-new' : route.startsWith('inquiry') ? 'inquiries' : route.startsWith('order') ? 'orders' : route.startsWith('company') ? 'company' : route.startsWith('admin-product') ? 'admin-products' : route==='tasks'?'overview':route;
   const selected=document.querySelector(`[data-nav="${CSS.escape(activeKey)}"]`);
   selected?.classList.add('active');selected?.setAttribute('aria-current','page');
   const activeLabel = selected?.querySelector(':scope > span:nth-child(2)')?.textContent || (route==='help'?t('Workspace guide','使用说明'):route==='notifications'?t('Notifications','站内通知'):t('Workspace','工作台'));
@@ -348,12 +324,14 @@ async function render() {
     else if(route==='order-new'&&user.role!=='customer') await renderDirectOrder(app);
     else if(/^order-\d+$/.test(route)) await renderOrder(app,Number(route.split('-')[1]));
     else if(/^company(-\d+)?$/.test(route)) await renderCompany(app,Number(route.split('-')[1]) || null,routeParams.get('status'));
+    else if(route==='contract-schemes'&&user.role==='sales') await renderSalesSchemes(app);
     else if(route==='notifications') await notifications();
     else if(route==='files') await files();
     else if(route==='settings'&&user.role==='customer') renderAccountSettings(app);
     else if(route==='help'&&user.role==='customer') renderWorkspaceGuide(app);
     else if(route.startsWith('admin-') && user.role==='admin') await renderAdmin(app,route);
     else root.innerHTML=empty('Page not found. Use the navigation to continue.','页面不存在，请使用导航继续。');
+    await enhanceWorkspace(app,route); restoreDraft(app,fullRoute);
   } catch(error) {root.innerHTML=empty('Unable to load this page.','页面加载失败。')+`<button id="retry-page">${t('Try again','重试')}</button>`; bindAction('#retry-page',render); failure(error);}
   finally {
     root.removeAttribute('aria-busy'); root.inert=false; navigating=false;
@@ -363,12 +341,13 @@ async function render() {
   if(renderQueued || (location.hash.slice(1) && location.hash.slice(1)!==currentRoute)) {renderQueued=false;await render();}
 }
 window.addEventListener('hashchange',()=>{
-  if(root.dataset.writeBusy && root.querySelector('form[data-dirty="1"]')){history.replaceState(null,'',location.pathname+location.search+'#'+currentRoute);notify('Please wait for the current operation to finish.','请等待当前操作完成。');return;}
-  if(root.querySelector('form[data-dirty="1"]')&&!window.confirm(t('Leave this page and discard unsaved changes?','离开此页并放弃未保存的修改？'))){history.replaceState(null,'',location.pathname+location.search+'#'+currentRoute);return;}
+  if(root.dataset.writeBusy){history.replaceState(null,'',location.pathname+location.search+'#'+currentRoute);notify('Please wait for the current operation to finish.','请等待当前操作完成。');return;}
+  if(navigating){renderQueued=true;return;}
+  if(root.querySelector('form[data-dirty="1"]')&&!rememberDraft(root,currentRoute,app.record)&&!window.confirm(t('Leave this page and discard selected files and unsaved changes?','离开此页并放弃已选文件及未保存修改？'))){history.replaceState(null,'',location.pathname+location.search+'#'+currentRoute);return;}
   message.hidden=true;render();
 });
 window.addEventListener('beforeunload',event=> {if(root.querySelector('form[data-dirty="1"]')){event.preventDefault();event.returnValue='';}});
-root.addEventListener('input',event=> { const form=event.target.closest('form'); if(form)form.dataset.dirty='1'; });
+root.addEventListener('input',event=> { const form=event.target.form||event.target.closest('form'); if(form)form.dataset.dirty='1'; });
 document.querySelector('#language-toggle').addEventListener('click',()=>{
   if(root.querySelector('form[data-dirty="1"]')){notify('Save your changes before switching language. Your entries have been kept.','请先保存修改再切换语言，当前输入已保留。',true);return;}
   setLanguage(lang()==='zh'?'en':'zh');message.hidden=true;render();
@@ -389,5 +368,6 @@ document.querySelector('#attention-link').addEventListener('click',event=>{
     root.querySelector('#attention-panel').scrollIntoView({block:'start',behavior:'smooth'});
   }
 });
+setupShell(app);
 document.querySelector('#logout').addEventListener('click',async()=>{try{await api('logout/',{method:'POST'});root.querySelectorAll('form').forEach(f=>delete f.dataset.dirty);location.assign('/app/login/');}catch(error){failure(error);}});
 (async()=> {try {const session=await api('session/');user=session.user;if(!user){location.assign('/app/login/?next='+encodeURIComponent(location.pathname+location.search));return;}if(user.role!=='customer')setLanguage('zh');else setLanguage(lang());await render();}catch(error){failure(error);}})();

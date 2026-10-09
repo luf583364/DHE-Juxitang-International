@@ -1,4 +1,5 @@
 import {t,esc,field,button} from './ui.js';
+import {enhanceDatePicker} from './date-picker.js';
 
 const groups = [
   ['buyer','Buyer details','买方合同资料'],
@@ -78,6 +79,7 @@ function clauseEditor(data) {
 export async function renderContractGeneration(app,order,latest) {
   const {root,api,user,bindForm,bindAction,refresh,notify}=app;
   const data=await api(`orders/${order.id}/contract-details/`);
+  app.record.contract=data;
   const customer=user.role==='customer';
   const editable=data.fields.some(f=>f.editable);
   root.insertAdjacentHTML('beforeend',`<section class="panel contract-generation" aria-labelledby="contract-generation-title">
@@ -85,7 +87,6 @@ export async function renderContractGeneration(app,order,latest) {
     ${customer?'':`<ol class="contract-draft-steps"><li>${t('Collect existing information','自动汇总已有资料')}</li><li>${t('Preview and revise','预览核对、返回修改')}</li><li>${t('Generate and submit','生成并提交客户确认')}</li></ol>`}
     <p class="lead">${t('Company verification and confirmed order information is brought into the contract automatically. Preview it directly; open the editor only if a correction is needed.','合同默认带入企业认证和已确认订单资料，可直接预览；需要调整时再展开修改，无需重复填写已有信息。')}</p>
     <p class="muted">${customer?t('Sales will prepare the contract for your confirmation.','销售核对并生成合同后，你可以在合同记录中下载和确认。'):t('Saving or previewing does not send the draft to the customer. Submit the final version when ready; the customer can download it in their account and receives a system notification. Existing contract files remain unchanged.','保存或预览不会把草稿发给客户。核对无误后再生成并提交，客户将在账号内收到通知并可下载、确认合同。已有合同文件保留不变。')}</p>
-    ${data.can_generate&&data.missing.length?`<div class="contract-missing-callout" role="status"><div><strong>${t(`${data.missing.length} contract details need confirmation`,`还有 ${data.missing.length} 项合同资料待补全`)}</strong><p>${t('Seller and bank defaults are maintained by the administrator; product details come from the catalogue. Confirm ports and dates for this order.','卖方及银行资料可由管理员统一预填，产品资料来自产品管理；港口与日期请在本订单确认。')}</p></div><button type="button" id="contract-fill-missing">${t('Complete contract details','补全合同资料')} →</button></div>`:''}
     ${data.draft_stale?`<p class="hint" role="alert">${t('The order changed after this draft was saved. Current order terms are shown below; review and save again before previewing.','草稿保存后，订单已有新版本。下方已显示最新订单条款，请重新核对并保存后再预览。')}</p>`:''}
     <div class="hint" id="contract-completeness">${data.missing.length ? esc(t('Missing sources: ','尚缺对应资料：')+data.missing.map(key=>{const f=data.fields.find(f=>f.key===key);return t(f.en,f.zh);}).join('、')) : t('Required fields are complete. Preview and review before submitting.','必填资料已完整，请预览核对后提交。')}</div>
     ${snapshotPicker(data)}
@@ -105,13 +106,7 @@ export async function renderContractGeneration(app,order,latest) {
       </form></div>`:''}
   </section>`);
   const detailsForm=root.querySelector('#contract-details-form');
-  root.querySelector('#contract-fill-missing')?.addEventListener('click',()=>{
-    const editor=root.querySelector('#contract-details-editor');
-    editor.open=true;
-    editor.scrollIntoView({block:'start',behavior:'smooth'});
-    const first=data.missing.find(key=>detailsForm.elements[key]);
-    if(first)detailsForm.elements[first].focus({preventScroll:true});
-  });
+  detailsForm.querySelectorAll('input[type=date]').forEach(enhanceDatePicker);
   function checkSaved(forGeneration=false){
     if(detailsForm.dataset.dirty==='1'){notify('Save the contract draft first.','请先保存本次修改的合同草稿。',true);return false;}
     if(data.draft_stale){notify('Review the updated order terms and save the draft again.','请核对最新订单条款并重新保存草稿。',true);return false;}

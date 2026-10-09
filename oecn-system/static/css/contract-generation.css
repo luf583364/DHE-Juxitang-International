@@ -51,10 +51,6 @@
 .contract-clause-section summary:focus-visible,.contract-clause-reset:focus-visible {outline:2px solid #a65438;outline-offset:3px}
 @media(max-width:640px){.contract-clause-section>summary {align-items:flex-start;flex-direction:column;gap:3px}.contract-clause-body {padding-left:0}}
 
-.contract-missing-callout{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:18px 0;border:1px solid #ddcbb1;border-left:3px solid #a65438;border-radius:6px;background:#faf7f1}
-.contract-missing-callout strong{color:#6f412c}.contract-missing-callout p{margin:5px 0 0;color:#596466;line-height:1.6}
-.contract-missing-callout button{flex:none;border-color:#a65438;color:#88462e}
-@media(max-width:640px){.contract-missing-callout{align-items:stretch;flex-direction:column}.contract-missing-callout button{width:100%}}
 
 #contract-preset-form fieldset{border:0;border-top:1px solid #e2e8eb;margin:20px 0 0;padding:20px 0 4px;min-width:0}
 #contract-preset-form legend{padding-right:12px;font-weight:600;color:#304c42}

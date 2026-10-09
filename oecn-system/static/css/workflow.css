@@ -1,0 +1,355 @@
+/* V3 business workspace: hierarchy and presentation, scoped to the signed-in app. */
+.workspace-screen{--canvas:#f3f4f1;--surface:#fff;--ink:#263b34;--muted:#727d78;--rule:#dde3dc;--accent:#a45436;background:var(--canvas);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+.workspace-screen *{box-sizing:border-box}
+.workspace-screen .sidebar{width:240px;background:#fafbf8;border-right:1px solid var(--rule);padding:26px 18px 20px;gap:22px;position:fixed;inset:0 auto 0 0;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.workspace-screen .brand{gap:12px;padding:0 7px;min-height:45px;flex-shrink:0}
+.workspace-screen .brand-wordmark{font-size:25px;letter-spacing:4px}
+.workspace-screen .brand small{font-size:8px;letter-spacing:1.4px}
+.workspace-screen .organization-card{padding:14px 7px;border-radius:0;border:0;border-bottom:1px solid var(--rule);background:transparent;gap:10px;flex-shrink:0}
+.workspace-screen .organization-avatar{width:32px;height:32px;border-radius:7px;font-size:11px;background:#e8eee7;color:#526951}
+.workspace-screen .organization-copy strong{font-size:12px;line-height:1.5}
+.workspace-screen .organization-copy small{font-size:10px;color:var(--muted)}
+.workspace-screen #navigation{flex:1;overflow:auto;min-height:0;scrollbar-width:thin;padding:0 0 8px}
+.workspace-screen .nav-group{margin:0 0 22px}
+.workspace-screen .nav-group>p,.workspace-screen .nav-settings>summary{padding:0 12px;margin:0 0 9px;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.5px}
+.workspace-screen .nav-settings>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.workspace-screen .nav-settings>summary::after{content:"⌄"}
+.workspace-screen .nav-settings[open]>summary::after{transform:rotate(180deg)}
+.workspace-screen #navigation a{min-height:44px;padding:10px 12px;gap:12px;margin:3px 0;border-radius:7px;color:#53665e;font-size:13px;line-height:1.4;border:0;position:relative}
+.workspace-screen #navigation a.active{background:#f3e8df;color:#94492d;font-weight:600}
+.workspace-screen #navigation a.active::before{display:none}
+.workspace-screen .nav-mark{width:19px;height:19px;background:transparent;border:0;padding:0;border-radius:0;flex:0 0 19px;color:inherit}
+.workspace-screen .nav-mark svg{width:19px;height:19px}
+.workspace-screen .nav-review-count{font-size:10px;min-width:19px;height:19px;background:#ead7c8;color:#94492d;border:0}
+.workspace-screen .sidebar-bottom{border-top:1px solid var(--rule);padding:15px 7px 0;flex-shrink:0;gap:8px}
+.workspace-screen .sidebar-kicker,.workspace-screen #sidebar-promise{display:none}
+.workspace-screen .trial-note{font-size:10px;line-height:1.5;color:var(--muted)}
+.current-business{display:grid;gap:5px;padding:0 0 14px;margin-bottom:10px;border-bottom:1px solid var(--rule);font-size:11px;overflow-wrap:anywhere}
+.current-business small{font-size:9px;letter-spacing:1px;color:var(--muted)}
+.current-business strong{font-size:13px;color:var(--ink)}
+.current-business span{color:var(--muted)}
+.workspace-screen .workspace-body{margin-left:240px;min-width:0}
+.workspace-screen .topbar{min-height:70px;position:sticky;top:0;z-index:20;padding:12px 30px;background:#fafbf8;border-bottom:1px solid var(--rule);gap:14px}
+.workspace-screen #breadcrumb{font-size:10px;letter-spacing:.5px;color:var(--muted)}
+.workspace-screen #topbar-title{font-size:13px;color:var(--ink)}
+.workspace-screen .topbar-actions{gap:12px;min-width:0}
+.workspace-screen .topbar-actions>button,.workspace-screen .topbar-actions>a{font-size:11px;border:0;background:transparent;color:#68786f;padding:6px;min-height:34px}
+.workspace-screen #workspace-search{display:flex;gap:7px;align-items:center;margin-right:12px}
+.workspace-screen #workspace-search svg{width:16px;height:16px}
+.workspace-screen #workspace-search kbd{font-size:9px;border:1px solid var(--rule);border-radius:4px;padding:2px 4px;color:#8c968f}
+.workspace-screen #account-label{font-size:11px;color:var(--ink);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-screen .account-menu>div{z-index:35;background:white}
+.workspace-screen #content{padding:30px;max-width:1800px;margin:0 auto}
+.workspace-screen .page-head{margin:0 0 24px;align-items:flex-start;gap:16px}
+.workspace-screen .page-head h1{font-size:29px;line-height:1.3;font-weight:650;letter-spacing:-.8px;margin:7px 0 8px;color:var(--ink)}
+.workspace-screen .eyebrow{font-size:10px;font-weight:600;color:#8a958d;letter-spacing:1.5px}
+.workspace-screen .lead,.workspace-screen .muted{color:var(--muted);font-size:13px;line-height:1.65}
+.workspace-screen .page-head .lead{margin:0;max-width:760px}
+.workspace-screen .panel,.workspace-screen .inquiry-list-card{border:1px solid var(--rule);border-radius:10px;background:white;box-shadow:none;padding:24px;margin-bottom:20px}
+.workspace-screen .panel h2{font-size:17px;font-weight:650;line-height:1.5;color:var(--ink)}
+.workspace-screen .panel-head{margin-bottom:16px}
+.workspace-screen .panel-head h2{margin:0}
+.workspace-screen .hint{border:1px solid var(--rule);border-left:3px solid #ad9479;border-radius:6px;padding:12px 16px;background:#f8f7f2;color:#687469;font-size:12px;line-height:1.65;margin:14px 0}
+.workspace-screen .field{font-size:12px;gap:7px;color:#445b50;min-width:0}
+.workspace-screen .field>span{font-weight:500}
+.workspace-screen input:not([type=checkbox]):not([type=radio]):not([type=file]),.workspace-screen select,.workspace-screen textarea{background:#fcfdfb;color:var(--ink);border:1px solid #d5ded3;border-radius:6px;font:400 13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;min-height:43px;max-width:100%;padding:10px 12px}
+.workspace-screen textarea{resize:vertical}
+.workspace-screen .field small{font-size:11px;color:#8a958d;line-height:1.5}
+.workspace-screen input:focus-visible,.workspace-screen textarea:focus-visible,.workspace-screen select:focus-visible{outline:2px solid #aa795c;outline-offset:2px}
+.workspace-screen .form-grid{gap:20px 22px}
+.workspace-screen .checkbox{font-size:12px;line-height:1.7;color:#5a6e63}
+.workspace-screen button,.workspace-screen .button{border-radius:6px;font-size:12px;font-weight:500;line-height:1.5;min-height:38px;padding:9px 16px;color:#52685a;border-color:#d5ded3}
+.workspace-screen .primary,.workspace-screen button.primary,.workspace-screen a.primary{color:#fff;background:#a45436;border-color:#a45436;font-weight:600}
+.workspace-screen .primary:hover{background:#8d432b;border-color:#8d432b}
+.workspace-screen button:disabled{opacity:.5;cursor:not-allowed}
+.workspace-screen a:focus-visible,.workspace-screen button:focus-visible,.workspace-screen summary:focus-visible{outline:2px solid #a45436;outline-offset:3px}
+.workspace-screen .danger{color:#ad503f;background:#fff;border-color:#e4c9c0}
+.workspace-screen .badge,.workspace-screen .inquiry-status{border:0;border-radius:5px;font-size:11px;font-weight:500;padding:5px 9px;background:#edf1ec;color:#536c56;white-space:normal}
+.workspace-screen .badge.pending,.workspace-screen .badge.pending_contract,.workspace-screen .badge.pending_sales_review,.workspace-screen .inquiry-status.awaiting_quote{background:#f4e9da;color:#8e6633}
+.workspace-screen .badge.returned,.workspace-screen .badge.cancelled{background:#f6e6e2;color:#a65849}
+.workspace-screen .badge.approved,.workspace-screen .badge.executing,.workspace-screen .badge.completed{background:#e6eee2;color:#537246}
+.workspace-screen table{font-size:13px;width:100%}
+.workspace-screen th{font-size:10px;font-weight:600;letter-spacing:.6px;color:#809083;background:#f6f8f3;padding:14px 16px;text-transform:none}
+.workspace-screen td{padding:17px 16px;color:#4c6256;border-color:#edf0e9;vertical-align:middle}
+.workspace-screen td a{color:#3c5748;font-weight:600}
+.workspace-screen .detail-grid{gap:18px 24px}
+.workspace-screen .detail-grid dt{font-size:11px;color:#8b958d}
+.workspace-screen .detail-grid dd{font-size:13px;color:#3e5549;line-height:1.65;overflow-wrap:anywhere}
+.workspace-screen .amount{font-size:27px;letter-spacing:-.6px;color:#344d3c}
+.workspace-screen .empty{padding:35px 20px;font-size:13px;line-height:1.7;color:#7c897e;background:#fafbf8;border-radius:7px}
+.workflow-stage{margin-bottom:24px;padding:0}
+.workflow-back{display:inline-block;font-size:11px;margin-bottom:17px;color:#8b795f}
+.workflow-stage ol{display:flex;list-style:none;margin:0;padding:0;border-bottom:1px solid var(--rule)}
+.workflow-stage li{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;gap:10px;font-size:16px;line-height:1.5;color:#929d95;padding:16px 8px 18px}
+.workflow-stage li>span{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;font-size:14px;font-weight:600;background:#e9ede6;padding:4px 6px;border-radius:5px}
+.workflow-stage li.current{color:#985334;font-weight:600;border-bottom:2px solid #a45436}
+.workflow-stage li.current>span{background:#edddce;color:#985334}
+.workflow-stage li.done{color:#54754d}
+.workflow-stage p{margin:12px 0 0;color:#687a6c;font-size:12px;line-height:1.7;display:flex;gap:12px}
+.workflow-stage p>strong{color:#405d49;white-space:nowrap;font-weight:600}
+.workflow-disclosure{background:white;border:1px solid var(--rule);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.workflow-disclosure>summary{padding:16px 20px;cursor:pointer;font-size:12px;color:#5d705f;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.workflow-disclosure>summary::after{content:"+";font-size:16px;color:#8e9d8c}
+.workflow-disclosure[open]>summary::after{content:"−"}
+.workflow-disclosure[open]>summary{border-bottom:1px solid #e8ede4}
+.workspace-screen .workflow-disclosure>.panel{border:0;margin:0;border-radius:0}
+.workspace-screen .workflow-disclosure>form,.workspace-screen .workflow-disclosure>.contract-auto-summary,.workspace-screen .workflow-disclosure>.contract-snapshot-picker{padding:20px}
+.workspace-screen .contract-workspace{background:transparent;border:0;padding:0}
+.contract-workspace-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,.92fr);gap:24px;align-items:start}
+.contract-workspace-main{min-width:0}
+.contract-workspace-main>.panel-head{margin-bottom:15px}
+.contract-workspace-main .badge{font-size:9px}
+.contract-workspace-main #contract-details-form{background:white;border:1px solid var(--rule);border-radius:9px;padding:20px;margin-bottom:16px}
+.contract-completeness{font-size:11px;padding:0 0 12px;color:#8e6739;line-height:1.7}
+.contract-quick-fields{border:0;margin:0;padding:4px 0 20px}
+.contract-quick-fields legend{font-size:16px;font-weight:650;color:#354e3e}
+.contract-quick-fields>p{font-size:12px;color:#8a958b;margin:10px 0 20px;line-height:1.65}
+.contract-workspace-main .contract-details-group{padding:18px;border:0;margin:0}
+.contract-workspace-main .contract-details-group>legend{display:none}
+.contract-workspace-main .contract-details-group>.muted{font-size:11px}
+.contract-detail-fold{margin-bottom:10px;background:#fcfdfb}
+.contract-detail-fold summary{font-weight:500;padding:14px 15px}
+.workspace-screen .contract-auto-summary{display:grid;gap:15px;background:white;border:0}
+.workspace-screen .contract-auto-summary section{background:none;border:0;padding:0}
+.workspace-screen .contract-auto-summary dl{grid-template-columns:1fr 1fr;gap:12px}
+.workspace-screen .contract-auto-summary h3{font-size:13px}
+.contract-workspace-preview{background:#fff;border:1px solid var(--rule);border-radius:9px;padding:20px;position:sticky;top:94px;min-width:0}
+.contract-preview-heading{display:flex;align-items:center;justify-content:space-between}
+.contract-preview-heading h3{font-size:17px;margin:5px 0;color:#344e3c}
+.contract-preview-heading>span{font-size:11px;color:#8c958b;background:#f1f3ed;padding:5px 9px;border-radius:5px}
+.contract-preview-note{font-size:11px;color:#8a958d;line-height:1.6}
+.contract-workspace-preview #contract-preview-link{display:inline-block;font-size:11px;background:#fafbf6;margin:3px 0 15px}
+.contract-pages{border:0;border-radius:0;margin:0}
+.contract-pages>summary{padding:10px 0;font-size:11px}
+.contract-preview-frame{display:block;width:100%;height:min(59vh,680px);border:1px solid #e2e6db;background:#fff}
+.contract-workspace-preview #contract-submit-review{margin:16px 0 0}
+.contract-workspace-preview #generate-contract-form{padding:16px}
+.contract-workspace-preview #generate-contract-form .field{margin-bottom:16px}
+.contract-workspace-preview #generate-contract-form .actions{margin-top:15px}
+.workflow-actionbar{position:fixed;bottom:0;left:240px;right:0;z-index:25;border-top:1px solid #d9dfd4;background:rgba(253,254,250,.97);box-shadow:0 -4px 18px rgba(25,44,30,.03);padding:16px 30px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.workflow-action-note{font-size:11px;color:#8c958a;max-width:45%;line-height:1.7}
+.workflow-action-buttons{display:flex;gap:10px;align-items:center}
+.workflow-action-buttons button{min-height:41px}
+.workspace-screen #content.has-workflow-actions{padding-bottom:106px}
+.workspace-screen:has(.has-workflow-actions) #workspace-footer{display:none}
+.workspace-screen #global-message{position:sticky;top:70px;z-index:30;margin:0;padding:12px 30px;background:#ecf1e5;border:0;border-bottom:1px solid #dce7d2;color:#48683b;font-size:12px;line-height:1.6}
+.workspace-screen #global-message.error{background:#fbefde;color:#956626}
+.workspace-screen .attention-panel{border:1px solid var(--rule);background:white;border-radius:10px;padding:24px}
+.workspace-screen .attention-heading h2{font-size:19px;margin:8px 0}
+.workspace-screen .attention-heading p{font-size:12px;color:#8a958c}
+.workspace-screen .attention-total{font-size:36px;color:#a45436;background:transparent}
+.workspace-screen .attention-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.workspace-screen .attention-links a{border:1px solid #e8ede4;border-radius:6px;background:#fafbf7;padding:15px;font-size:12px}
+.workspace-screen .attention-links a>strong{background:#ecdbc9;color:#946443}
+.workspace-screen .stats{gap:16px;margin:20px 0}
+.workspace-screen .stat{background:transparent;box-shadow:none;border:0;border-right:1px solid var(--rule);border-radius:0;padding:12px 20px}
+.workspace-screen .stat:last-child{border:0}
+.workspace-screen .stat strong{font-size:28px;color:#45604a}
+.workspace-screen .stat-heading small{font-size:11px;color:#8c988d}
+.workspace-screen .stat-rule{display:none}
+.workspace-screen .command-list>a{padding:14px;border-radius:5px;font-size:13px;background:#fafbf7;border-color:var(--rule)}
+.workspace-screen .quote-queue{border:1px solid var(--rule);background:white}
+.workspace-screen .quick-actions{display:none}
+.workspace-screen .inquiry-management .page-head h1{font-size:29px}
+.workspace-screen .inquiry-toolbar,.order-toolbar{display:flex;justify-content:space-between;gap:18px;padding:0 0 20px;flex-wrap:wrap}
+.workspace-screen .inquiry-filters,.order-filters{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-screen .inquiry-filters button,.order-filters button{border:0;background:transparent;font-size:11px;min-height:32px;padding:7px 11px;color:#7c897d}
+.workspace-screen .inquiry-filters button[aria-pressed=true],.order-filters button[aria-pressed=true]{background:#f1e4d7;color:#995735}
+.workspace-screen .inquiry-search{min-width:220px;max-width:320px;flex:1}
+.workspace-screen .inquiry-search input{font-size:12px;min-height:35px;padding:8px}
+.order-search{width:260px;max-width:100%;font-size:12px}
+.order-result-count{font-size:11px;color:#8a958c;margin:12px 0 0}
+.workspace-screen .company-decision{border-top:3px solid #a36a43}
+.company-decision .review-company{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px}
+.company-decision #company-sales-assignment{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;padding-top:18px;margin-top:16px;border-top:1px solid var(--rule)}
+.scheme-order-link{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.workspace-command{width:540px;max-width:calc(100vw - 32px);padding:20px;border:1px solid #dde3d6;border-radius:12px;color:#304b37;box-shadow:0 20px 80px #14281730}
+.workspace-command::backdrop{background:#10281855}
+.workspace-command form{display:flex;align-items:center;gap:15px}
+.workspace-command label{flex:1;font-size:11px}
+.workspace-command input{display:block;width:100%;margin-top:9px}
+.command-results{max-height:55vh;overflow:auto;margin-top:16px}
+.command-results a{display:flex;justify-content:space-between;padding:13px;border-radius:6px;font-size:13px;color:#526c51}
+.command-results a:hover{background:#f4e8d9}
+.workspace-menu,.workspace-nav-backdrop{display:none}
+[hidden]{display:none!important}
+@media(min-width:1650px){
+ .workspace-screen .sidebar{width:252px}.workspace-screen .workspace-body{margin-left:252px}.workflow-actionbar{left:252px}
+ .contract-workspace-grid{grid-template-columns:minmax(0,.95fr) minmax(420px,1fr)}
+}
+@media(max-width:1200px) and (min-width:901px){
+ .workspace-screen .sidebar{width:222px;padding-inline:13px}.workspace-screen .workspace-body{margin-left:222px}.workflow-actionbar{left:222px}
+ .workspace-screen .topbar{padding-inline:24px}.workspace-screen #workspace-search kbd{display:none}
+ .contract-workspace-grid{grid-template-columns:1fr}.contract-workspace-preview{position:static}
+}
+@media(max-width:900px){
+ .workspace-screen .sidebar{width:265px;z-index:60;transform:translateX(-100%);transition:transform 220ms ease;box-shadow:12px 0 50px #22392220}
+ .workspace-screen.nav-open .sidebar{transform:translateX(0)}
+ .workspace-screen .workspace-body{margin-left:0;width:100%}
+ .workspace-screen .topbar{padding:12px 18px;gap:10px;min-height:64px}
+ .workspace-menu{display:grid;place-items:center;width:34px;min-width:34px;padding:5px!important;z-index:65}
+ .workspace-menu svg{width:20px;height:20px}
+ .workspace-nav-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:55;background:#11261655;border:0;border-radius:0}
+ .workspace-screen .topbar-heading{flex:1}
+ .workspace-screen #workspace-search{margin:0}
+ .workspace-screen #workspace-search span,.workspace-screen #workspace-search kbd,.workspace-screen #attention-link,.workspace-screen .account-menu{display:none}
+ .workspace-screen .topbar-actions{gap:3px}
+ .workspace-screen #notification-label span,.workspace-screen #refresh-workspace span{display:none}
+ .workspace-screen #notification-label svg{width:16px;height:16px}
+ .workspace-screen #content{padding:23px 18px}
+ .workspace-screen .page-head h1{font-size:25px}
+ .workspace-screen .page-head .lead{font-size:12px}
+ .workspace-screen .panel,.workspace-screen .inquiry-list-card{padding:20px 18px}
+ .workflow-actionbar{left:0;gap:10px;padding:12px 18px;min-height:88px;flex-wrap:wrap}
+ .workflow-action-note{max-width:100%;font-size:10px;flex-basis:100%}
+ .workflow-action-buttons{width:100%;justify-content:flex-end}
+ .workflow-action-buttons button{padding:9px 12px;font-size:11px}
+ .workspace-screen #content.has-workflow-actions{padding-bottom:128px}
+ .contract-workspace-grid{grid-template-columns:1fr;gap:16px}
+ .contract-workspace-preview{position:static;padding:18px}
+ .workflow-stage ol{overflow:auto;scrollbar-width:thin;gap:5px}
+ .workflow-stage li{flex:1 0 auto;font-size:14px;padding:12px 8px 14px;gap:7px}
+ .workflow-stage li>span{padding:4px 5px}
+ .workflow-stage p{font-size:11px;gap:8px}
+ .workspace-screen #global-message{top:64px;padding:12px 18px}
+ .company-decision .review-company,.company-decision #company-sales-assignment{grid-template-columns:1fr;gap:10px}
+}
+@media(max-width:600px){
+ .workspace-screen .form-grid,.workspace-screen .detail-grid,.workspace-screen .overview-grid{grid-template-columns:1fr}
+ .workspace-screen .attention-links{grid-template-columns:1fr}
+ .workspace-screen .stats{grid-template-columns:1fr 1fr;gap:10px}
+ .workspace-screen .stat{padding:10px}
+ .workspace-screen .table-wrap{overflow:visible;width:100%;border:0}
+ .workspace-screen table,.workspace-screen tbody,.workspace-screen tr,.workspace-screen td{display:block;width:100%;min-width:0}
+ .workspace-screen thead{display:none}
+ .workspace-screen tbody tr{border:1px solid var(--rule);border-radius:7px;padding:12px 14px;margin-bottom:12px}
+ .workspace-screen td{padding:6px 0;border:0;display:flex;justify-content:space-between;gap:14px;overflow-wrap:anywhere;text-align:right;font-size:12px}
+ .workspace-screen td::before{content:attr(data-label);color:#869282;font-size:10px;text-align:left;flex:0 0 28%;line-height:1.7}
+ .workspace-screen td small{font-size:10px}
+ .workspace-screen .inquiry-product{font-size:13px}
+ .workspace-screen .inquiry-toolbar,.order-toolbar{display:grid}
+ .workspace-screen .inquiry-search{min-width:0;max-width:none;width:100%}
+ .workspace-screen .order-search{width:100%}
+ .workspace-screen .contract-workspace-main #contract-details-form{padding:16px}
+ .contract-workspace-main .contract-details-group{padding:14px}
+ .workspace-screen .contract-auto-summary dl{grid-template-columns:1fr}
+ .workspace-screen .order-review-grid{grid-template-columns:1fr}
+ .scheme-order-link{flex-wrap:wrap;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.workspace-screen .sidebar{transition:none}}
+
+/* Resolve legacy module selectors so V3 has one visual vocabulary on every role. */
+.workspace-screen .sidebar .organization-card{margin:0;padding:14px 7px;min-height:0}
+.workspace-screen .sidebar #navigation a{gap:12px;min-height:44px}
+.workspace-screen .sidebar #navigation .nav-mark,.workspace-screen .sidebar #navigation a.active .nav-mark,.workspace-screen .sidebar #navigation a:hover .nav-mark{width:19px;height:19px;flex:0 0 19px;border:0;background:transparent;color:inherit;border-radius:0}
+.workspace-screen .sidebar #navigation .nav-mark .ui-icon{width:19px;height:19px;stroke-width:1.7}
+.workspace-screen .topbar{height:70px;flex-wrap:nowrap}
+.workspace-screen .topbar .topbar-heading{flex:1;width:auto;min-width:80px}
+.workspace-screen .topbar .topbar-actions{width:auto;flex-wrap:nowrap;gap:9px}
+.workspace-screen .topbar #refresh-workspace{width:auto;min-width:0;min-height:34px;padding:6px 8px;background:transparent;border:0;font-size:11px}
+.workspace-screen .topbar #language-toggle{min-width:77px;min-height:34px;padding:3px;background:transparent;border:1px solid #e2e7db;border-radius:5px;font-size:10px}
+.workspace-screen .topbar #language-toggle>span{min-width:32px;padding:4px}
+.workspace-screen .topbar #language-toggle .is-current{background:#e9ded0;color:#865b35;box-shadow:none}
+.workspace-screen .topbar #attention-link{background:transparent;border:0;box-shadow:none;font-size:11px;padding:6px;min-height:34px;color:#927153}
+.workspace-screen .topbar #attention-count{background:#eadac9;border:0;min-width:19px;height:19px;font-size:10px}
+.workspace-screen #content :is(.page-head,.dashboard-heading){min-height:0;gap:20px;margin-bottom:24px}
+.workspace-screen #content :is(.page-head,.dashboard-heading) h1{font-size:29px;font-weight:650;color:var(--ink);line-height:1.3;margin:7px 0 8px}
+.workspace-screen #content :is(.page-head,.dashboard-heading) :is(p,.lead){color:var(--muted);font-size:13px}
+.workspace-screen #content .attention-panel.has-pending{background:#fff;box-shadow:none;border:1px solid var(--rule);border-left:3px solid #a47a53}
+.workspace-screen #content .attention-panel.has-pending .attention-heading h2{font-size:19px;color:var(--ink)}
+.workspace-screen #content .attention-panel.has-pending .attention-heading p{font-size:12px;color:#8a958c}
+.workspace-screen #content .attention-panel.has-pending .attention-total{background:none;border:0;font-size:32px;color:#9c613d}
+.workspace-screen #content .attention-panel.has-pending .attention-links a{min-height:58px;background:#fafbf7;font-size:12px;font-weight:500;color:#5d6c58;border-color:#e5eadf}
+.workspace-screen #content .stats .stat strong{font-family:inherit;font-size:28px;font-weight:600}
+.workspace-screen #content .quote-editor h2,.workspace-screen #content .quote-history-heading h2{color:var(--ink)}
+.workspace-screen .topbar #workspace-search{color:#7b897a}
+.workspace-screen .order-list td small{display:block;color:#8d998a;margin-top:5px;font-size:10px}
+.workspace-screen .issued-contract-preview{margin:16px 0 0}
+.workspace-screen .issued-contract-preview iframe{width:100%;height:620px;border:1px solid var(--rule);background:#fff}
+.workspace-screen .workflow-disclosure>iframe{display:block}
+@media(max-width:900px){
+ .workspace-screen .sidebar{position:fixed;inset:0 auto 0 0}
+ .workspace-screen .sidebar .sidebar-bottom{display:grid}
+ .workspace-screen .sidebar #navigation{flex:1;flex-shrink:1;grid-column:auto}
+ .workspace-screen .topbar{height:64px;align-items:center}
+ .workspace-screen .topbar .topbar-actions{gap:3px}
+ .workspace-screen .topbar #refresh-workspace{display:inline-flex;width:30px;min-width:30px;padding:4px}
+ .workspace-screen .topbar #language-toggle{min-width:67px;font-size:9px}
+ .workspace-screen .topbar #language-toggle>span{min-width:26px;padding:4px 3px}
+ .workspace-screen .topbar #attention-link{display:none}
+ .workspace-screen #content :is(.page-head,.dashboard-heading) h1{font-size:25px}
+ .workspace-screen .sidebar .organization-card{grid-template-columns:32px minmax(0,1fr) 6px}
+ .workspace-screen .sidebar .organization-avatar{display:grid}
+ .workspace-screen .issued-contract-preview iframe{height:470px}
+}
+
+.workspace-screen .topbar #refresh-workspace{width:84px;flex-shrink:0}
+@media(max-width:900px){.workspace-screen .topbar #refresh-workspace{width:30px}}
+
+.workspace-screen{--muted:#667369}
+.workspace-screen #content :is(.eyebrow,.field small,.detail-grid dt,.contract-preview-note,.contract-quick-fields>p,.order-result-count,.contract-preview-heading>span,.workflow-action-note){color:#687568}
+.workspace-screen #content .workflow-stage li{color:#687568}
+.workspace-screen #content .workflow-stage li.current{color:#985334}
+.workspace-screen #content .workflow-stage li.done{color:#54754d}
+.workspace-screen #content .order-list td small{color:#687568}
+.workspace-screen #content th{color:#687568}
+.workspace-screen .workflow-action-note,.workspace-screen .trial-note{color:#6d796a}
+.workspace-screen .draft-conflict dl{padding:12px 20px;margin:0;display:grid;gap:14px}
+.workspace-screen .draft-conflict dt{font-size:11px;color:#6d796a}
+.workspace-screen .draft-conflict dd{margin:6px 0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Keep the mobile drawer vertical instead of inheriting the old horizontal menu. */
+.workspace-screen .sidebar #navigation{display:block;margin:0}
+.workspace-screen .sidebar #navigation .nav-group{display:block}
+.workspace-screen .sidebar #navigation .nav-group>p{display:block}
+@media(max-width:900px){.workspace-screen #workspace-sidebar{display:flex;flex-direction:column;max-height:none;gap:22px}}
+
+@media(max-width:900px){
+ .workspace-screen .sidebar .account-menu{display:block;order:-1;border-bottom:1px solid var(--rule);padding-bottom:10px}
+ .workspace-screen .sidebar .account-menu summary{max-width:100%;font-size:11px;padding:8px 0}
+ .workspace-screen .sidebar .account-menu>div{position:static;width:100%;margin-top:8px;box-shadow:none;padding:10px;font-size:11px}
+ .workspace-screen .sidebar .account-menu button{min-height:44px;text-align:left}
+}
+
+@media(max-width:900px){
+ .workspace-nav-backdrop:not([hidden]){inset:0 0 0 265px}
+ .workspace-screen.nav-open .sidebar #workspace-menu{position:absolute;inset:16px 16px auto auto;z-index:65;font-size:25px;line-height:1;background:transparent;border:0}
+}
+
+/* Overview status reads as one compact business section between the task panels. */
+.workspace-screen #content .stats.business-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:6px 0;margin:20px 0;background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+.workspace-screen #content .business-status .stat{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;min-height:94px;padding:18px 22px;margin:0;border:0;border-radius:0;background:transparent;overflow:visible;text-decoration:none}
+.workspace-screen #content .business-status .stat+.stat{border-left:1px solid #e7ebe5}
+.business-status-copy{display:grid;gap:7px;min-width:0}
+.business-status-label{font-size:12px;font-weight:600;line-height:1.5;color:var(--ink)}
+.workspace-screen #content .business-status-copy small{font-size:11px;line-height:1.6;color:var(--muted)}
+.workspace-screen #content .business-status .stat strong{grid-column:3;grid-row:1;margin:0;font:600 27px/1.1 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:-.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.workspace-screen #content .business-status .has-work strong{color:var(--accent)}
+.workspace-screen #content .business-status .is-clear strong{color:#79857c}
+.business-status-icon{align-self:start;display:flex;padding-top:3px;color:#6f8276}
+.business-status-icon .ui-icon{width:19px;height:19px}
+.workspace-screen #content .business-status .stat:hover{background:#f8f9f5}
+.workspace-screen #content .business-status .stat:hover .business-status-label{color:var(--accent)}
+.workspace-screen #content .business-status .stat:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:6px}
+@media(max-width:1300px){
+ .workspace-screen #content .business-status .stat{padding:16px;column-gap:10px;grid-template-columns:18px minmax(0,1fr) auto}
+ .workspace-screen #content .business-status-copy small{font-size:10px}
+ .workspace-screen #content .business-status .stat strong{font-size:24px}
+}
+@media(max-width:1100px){
+ .workspace-screen #content .stats.business-status{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+ .workspace-screen #content .business-status .stat{min-height:91px;padding:18px}
+ .workspace-screen #content .business-status .stat:nth-child(3){border-left:0}
+ .workspace-screen #content .business-status .stat:nth-child(n+3){border-top:1px solid #e7ebe5}
+}
+@media(max-width:480px){
+ .workspace-screen #content .business-status .stat{grid-template-columns:minmax(0,1fr) auto;padding:16px 13px;column-gap:8px;min-height:98px}
+ .business-status-icon{display:none}
+ .workspace-screen #content .business-status .stat strong{grid-column:2;font-size:23px}
+ .workspace-screen #content .business-status-copy small{font-size:10px;line-height:1.5}
+ .business-status-label{font-size:11px}
+}
+
+/* Make order-status filters easier to read and tap. */
+.workspace-screen .order-filters{gap:8px}
+.workspace-screen .order-filters button{font-size:14px;font-weight:500;min-height:44px;padding:10px 14px;color:#56685c}

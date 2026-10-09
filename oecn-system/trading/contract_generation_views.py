@@ -1,4 +1,5 @@
 from django.http import HttpResponse, JsonResponse
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from config.api import endpoint, payload
 from trading.contracts import scoped_order
 from trading.contract_views import order_data
@@ -37,6 +38,7 @@ def details(request, order_id):
     return JsonResponse(details_data(request.user, order))
 
 
+@xframe_options_sameorigin
 @endpoint('GET')
 def preview(request, order_id):
     try:
@@ -44,7 +46,11 @@ def preview(request, order_id):
     except (ValueError, TypeError):
         invalid('invalid_fields')
     _, context = prepare(actor=request.user, order_id=order_id, expected_revision=revision, preview=True)
-    return HttpResponse(render_contract(context), content_type='text/html; charset=utf-8')
+    context['embedded'] = request.GET.get('embedded') == '1'
+    response = HttpResponse(render_contract(context), content_type='text/html; charset=utf-8')
+    response['Cache-Control'] = 'private, no-store'
+    response['Content-Security-Policy'] = "frame-ancestors 'self'"
+    return response
 
 
 @endpoint('POST')

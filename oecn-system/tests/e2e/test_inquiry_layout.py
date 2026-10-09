@@ -115,6 +115,10 @@ class InquiryLayoutTests(LiveServerTestCase):
         expect(page.locator('.inquiry-management h1')).to_have_text('从采购需求，到明确报价。')
         expect(page.locator('#inquiry-form')).to_have_count(0)
         expect(page.locator('#inquiry-table tbody tr')).to_have_count(5)
+        expect(page.locator('#inquiry-table th')).to_have_count(6)
+        first=page.locator('#inquiry-table tbody tr').first
+        expect(first.locator('.inquiry-product')).to_have_text(f'RFQ-{self.rows[-1].pk}')
+        expect(first.locator('td').first.locator('small')).to_have_text(self.rows[-1].product.model)
         expect(page.locator('#inquiry-table')).not_to_contain_text('PRIVATE OTHER COMPANY')
         expect(page.locator('#inquiry-count')).to_have_text('共 5 条记录')
         output=Path(__file__).resolve().parents[2]/'test-results'
@@ -125,7 +129,11 @@ class InquiryLayoutTests(LiveServerTestCase):
                 page.screenshot(path=str(output/'inquiries-overflow.png'),full_page=True)
                 self.fail(str((width,page.locator('body *').evaluate_all('(els)=>els.filter(el=>el.getBoundingClientRect().right>innerWidth).slice(0,12).map(el=>[el.tagName,el.className,el.getBoundingClientRect().width])'))))
             if width in [390,1920]:
+                if width==390:
+                    page.wait_for_function("document.querySelector('.sidebar').getBoundingClientRect().right<1")
                 page.screenshot(path=str(output/f'inquiries-aligned-{width}.png'),full_page=True)
+            if width<=600:
+                self.assertTrue(page.locator('#inquiry-table td').evaluate_all('(cells)=>cells.every(cell=>cell.dataset.label)'))
         for status,count in [('draft',1),('awaiting_quote',2),('awaiting_confirmation',1),('ordered',1)]:
             control=page.locator(f'[data-inquiry-filter={status}]')
             control.click()
@@ -156,6 +164,16 @@ class InquiryLayoutTests(LiveServerTestCase):
         expect(sales.locator('#inquiry-table tbody tr')).to_have_count(5)
         expect(sales.locator('#inquiry-table')).to_contain_text(self.case.company.name)
         expect(sales.locator('#inquiry-table')).not_to_contain_text('PRIVATE OTHER COMPANY')
+        expect(sales.locator('#inquiry-table th')).to_have_count(7)
+        expect(sales.locator('#inquiry-table tbody tr').first.locator('td').nth(1)).to_have_text(self.case.company.name)
+        self.assertEqual(sales.locator('#inquiry-table .table-wrap').evaluate('el=>getComputedStyle(el).borderTopWidth'),'1px')
+        self.assertEqual(sales.locator('.inquiry-product').first.evaluate('el=>getComputedStyle(el).textDecorationLine'),'underline')
+        for width in [390,1920]:
+            sales.set_viewport_size({'width':width,'height':1000})
+            self.assertFalse(sales.evaluate('document.documentElement.scrollWidth > innerWidth'))
+            if width==390:
+                sales.wait_for_function("document.querySelector('.sidebar').getBoundingClientRect().right<1")
+            sales.screenshot(path=str(output/f'inquiries-table-staff-{width}.png'),full_page=True)
 
     def test_submitted_customer_result_keeps_requirements_and_next_step_clear(self):
         inquiry=self.rows[1]

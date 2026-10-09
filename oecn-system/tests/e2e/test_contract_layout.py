@@ -52,6 +52,7 @@ class ContractLayoutTests(LiveServerTestCase):
         return page.request.get(self.live_server_url + f'/app/api/orders/{self.order.pk}/').json()
 
     def assert_no_overflow(self, page, *, screenshots=False):
+        page.locator('#upload-contract').evaluate("el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
         for width in [390, 768, 1920]:
             page.set_viewport_size({'width': width, 'height': 1080})
             self.assertFalse(page.evaluate('document.documentElement.scrollWidth > innerWidth'), width)

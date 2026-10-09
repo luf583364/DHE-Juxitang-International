@@ -1,5 +1,6 @@
 """Public website to authenticated inquiry, using an isolated random-port server."""
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
 from django.conf import settings
@@ -96,10 +97,66 @@ class WebsiteEntryBrowserTests(LiveServerTestCase):
 
     def test_contact_section_opens_customer_service(self):
         self.page.goto(self.live_server_url + '/#contact')
-        expect(self.page.locator('#contact')).to_contain_text('callinhao@chinadhe.com')
+        expect(self.page.locator('.sales-contact-email')).to_have_text('cailinhao@chinadhe.com')
+        expect(self.page.locator('.sales-contact-email')).to_have_attribute('href', 'mailto:cailinhao@chinadhe.com')
         self.page.locator('#sales-contact-open').click()
         expect(self.page.locator('#support-panel')).to_be_visible()
         expect(self.page.locator('#support-input')).to_be_focused()
+
+    def test_grade_preview_applications_follow_selection_and_language(self):
+        applications = {
+            'PPH Y16': ('appliance housings', '家电外壳'),
+            'PPH Y26': ('artificial grass yarn', '草坪丝'),
+            'PPH Y40': ('filter fabrics', '滤布'),
+            'OEGQ800': ('robotics', '机器人'),
+            'OEGQ1000': ('premium sports equipment', '高端运动器材'),
+        }
+        self.page.goto(self.live_server_url + '/')
+        description = self.page.locator('#grade-description')
+        caption = self.page.locator('.grade-preview .material-image-note')
+        for width in (1440, 390):
+            self.page.set_viewport_size({'width': width, 'height': 1000})
+            for language, index in (('en', 0), ('zh-CN', 1)):
+                if self.page.locator('html').get_attribute('lang') != language:
+                    self.page.locator('#language-toggle').click()
+                expect(caption).to_have_text('Material illustration · not a grade photograph' if index == 0 else '材料示意图·非具体牌号实拍')
+                for model, expected in applications.items():
+                    self.page.locator(f'.grade-row[data-code="{model}"] .grade-select').focus()
+                    expect(self.page.locator('#grade-preview-model')).to_have_text(model)
+                    expect(description).to_contain_text(expected[index])
+                    expect(description).to_be_visible()
+                self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+
+        # Existing editable product descriptions override the published defaults.
+        self.product.description_en = 'Custom application for this grade.'
+        self.product.description_zh = '此牌号的自定义应用介绍。'
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            executor.submit(self.product.save).result()
+            executor.submit(Product.objects.create, model='CUSTOM PP', family='pp').result()
+        self.page.reload()
+        self.page.locator('.grade-row[data-code="PPH Y40"] .grade-select').focus()
+        expect(description).to_have_text(self.product.description_zh)
+        self.page.locator('#language-toggle').click()
+        expect(description).to_have_text(self.product.description_en)
+        self.page.locator('.grade-row[data-code="CUSTOM PP"] .grade-select').focus()
+        expect(description).to_be_hidden()
+        expect(description).to_be_empty()
+
+    def test_selection_opens_customer_service_before_and_after_sign_in(self):
+        for signed_in in (False, True):
+            with self.subTest(signed_in=signed_in):
+                if signed_in:
+                    self.page.goto(self.live_server_url + '/app/login/')
+                    self.sign_in()
+                    self.page.wait_for_url(self.live_server_url + '/app/')
+                self.page.goto(self.live_server_url + '/#selection')
+                self.page.locator('#sales-selection-open').click()
+                expect(self.page.locator('#support-panel')).to_be_visible()
+                expect(self.page.locator('#support-input')).to_be_focused()
+                expect(self.page.locator('#inquiry-entry-dialog')).to_be_hidden()
+                expect(self.page).to_have_url(self.live_server_url + '/#selection')
+                self.page.keyboard.press('Escape')
+                expect(self.page.locator('#support-panel')).to_be_hidden()
 
     def test_malformed_next_still_completes_login(self):
         self.page.goto(self.live_server_url + '/app/login/?next=' + quote('http://[', safe=''))

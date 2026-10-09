@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="{% static 'css/company.css' %}">
   <link rel="stylesheet" href="{% static 'css/inquiries.css' %}">
   <link rel="stylesheet" href="{% static 'css/overview.css' %}">
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/contracts.css' %}">
+  <link rel="stylesheet" href="{% static 'css/contract-generation.css' %}">
+  <link rel="stylesheet" href="{% static 'css/workflow.css' %}?v=stage-center-v1">
   <script type="module" src="{% static 'js/workspace.js' %}"></script>
 </head>
 <body class="workspace-screen">
@@ -40,11 +44,6 @@
       <button id="refresh-workspace" type="button">Refresh</button><button id="language-toggle" type="button">中文</button><a href="#overview" id="attention-link" hidden><span>待处理</span><strong id="attention-count">0</strong></a><a href="#notifications" id="notification-link"><span id="notification-label">Notifications</span> <span id="unread">0</span></a>
       <details class="account-menu"><summary id="account-label">Account</summary><div><a href="/app/password/" id="password-link">Change password</a><button id="logout" type="button">Sign out</button></div></details>
     </div></header>
-    <section id="pending-alert" class="pending-alert" role="status" aria-live="polite" hidden>
-      <span class="pending-alert-mark" aria-hidden="true">!</span>
-      <div class="pending-alert-copy"><strong id="pending-alert-title"></strong><span id="pending-alert-detail"></span></div>
-      <a id="pending-alert-action" href="#overview"></a>
-    </section>
     <div id="global-message" role="status" tabindex="-1" hidden></div>
     <main id="content" tabindex="-1" aria-live="polite"><div class="empty">Loading… / 正在加载…</div></main>
     <footer id="workspace-footer">Independent internal trial. Contract confirmations are system records, not electronic signatures.</footer>

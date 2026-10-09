@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><link rel="icon" href="brand-mark.png">
+<title>OECN · 操作台 V2 设计预览</title>
+<link rel="stylesheet" href="styles.css"><script src="icons.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#page-content">跳到业务内容</a>
+<div class="preview-bar"><span><strong>设计预览 V2</strong><span class="preview-description">示例数据 · 操作仅用于演示</span></span><div><button data-action="journey">查看完整流程</button><button data-action="reset">重置演示</button></div></div>
+<div class="app">
+<aside class="sidebar"><a class="brand" href="#contract" aria-label="OECN 操作台预览"><img src="brand-mark.png" alt="" width="40" height="40"><span><strong>OECN</strong><small>ORIENTAL MATERIALS</small></span></a>
+<div class="workspace-label"><span class="workspace-avatar">OE</span><div><strong id="workspace-name">OECN 业务中心</strong><small id="workspace-role">销售工作台</small></div></div>
+<nav id="side-nav" aria-label="业务导航"></nav>
+<div class="sidebar-foot"><strong>资料随业务流转</strong><p>企业资料、询价、订单与合同<br>关联在同一笔业务中。</p><button class="text-link" data-action="journey">切换流程阶段</button></div>
+</aside>
+<div class="main-area">
+<header class="topbar"><div class="topbar-left"><button class="icon-button mobile-menu" data-action="journey" aria-label="打开流程导航"><span data-icon="overview"></span></button><span id="breadcrumb">订单与合同 / 合同准备</span></div><div class="topbar-right"><button class="notification-button" data-action="notifications"><span data-icon="notifications"></span><span>待办</span><span class="nav-count" id="top-task-count">3</span></button><label class="role-picker"><span class="sr-only">预览角色</span><select id="role-select"><option value="sales">销售视角</option><option value="admin">管理员视角</option><option value="customer">客户视角</option></select></label><span class="avatar" id="account-avatar" aria-hidden="true">陈</span></div></header>
+<div class="content-scroll" id="content-scroll"><main id="page-content" tabindex="-1"></main></div>
+<footer class="actionbar" id="actionbar" aria-label="当前业务操作"></footer>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="modal" aria-labelledby="modal-title"><div class="dialog-head"><h2 id="modal-title"></h2><button class="icon-button" data-action="close-dialog" aria-label="关闭弹窗">×</button></div><div id="modal-content"></div></dialog>
+</body></html>

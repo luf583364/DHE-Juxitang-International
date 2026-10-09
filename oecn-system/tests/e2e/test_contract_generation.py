@@ -4,7 +4,7 @@ import re
 from django.conf import settings
 from django.test import LiveServerTestCase, override_settings
 from playwright.sync_api import expect
-from tests.e2e.test_contract_layout import ContractLayoutTests
+from tests.e2e import test_contract_layout as layouts
 from trading.tests.test_contract_generation import complete_values
 
 
@@ -12,10 +12,10 @@ from trading.tests.test_contract_generation import complete_values
 class GeneratedContractBrowserTests(LiveServerTestCase):
     host = '127.0.0.1'
     port = 0
-    setUp = ContractLayoutTests.setUp
-    tearDown = ContractLayoutTests.tearDown
-    login = ContractLayoutTests.login
-    route = ContractLayoutTests.route
+    setUp = layouts.ContractLayoutTests.setUp
+    tearDown = layouts.ContractLayoutTests.tearDown
+    login = layouts.ContractLayoutTests.login
+    route = layouts.ContractLayoutTests.route
 
     def test_snapshot_card_reuses_saved_seller_details(self):
         admin=self.login(self.case.admin.email)
@@ -32,6 +32,8 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         admin.locator('.contract-snapshot-library').screenshot(path=str(self.output/'contract-snapshot-library.png'))
         self.route(admin,f'order-{self.order.pk}','.contract-snapshot-picker')
         admin.locator('[data-preset-snapshot]').click()
+        expect(admin.locator('#global-message')).to_contain_text('快照资料已带入')
+        admin.locator('.contract-snapshot-picker').evaluate("el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
         expect(admin.locator('.contract-snapshot-card.is-applied')).to_be_visible()
         expect(admin.locator('.contract-auto-summary')).to_contain_text('Test seller Ltd')
         admin.locator('.contract-snapshot-picker').screenshot(path=str(self.output/'contract-snapshot-order.png'))
@@ -61,10 +63,10 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         product.locator('button[type=submit]').click()
         expect(admin.locator('.products-panel')).to_be_visible()
         self.route(admin,f'order-{self.order.pk}','.contract-generation')
-        expect(admin.locator('.contract-missing-callout')).to_be_visible()
-        admin.locator('.contract-missing-callout').scroll_into_view_if_needed()
+        expect(admin.locator('.contract-quick-fields')).to_be_visible()
+        admin.locator('.contract-quick-fields').scroll_into_view_if_needed()
         admin.screenshot(path=str(self.output/'contract-prefill-order.png'))
-        admin.locator('#contract-fill-missing').click()
+        expect(admin.locator('.contract-quick-fields')).to_be_visible()
         form=admin.locator('#contract-details-form')
         expect(form.locator('[name=seller_name]')).to_have_value('Verified Seller Ltd')
         expect(form.locator('[name=origin]')).to_have_value('China')
@@ -78,7 +80,7 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         self.route(sales, f'order-{self.order.pk}', '.contract-generation')
         sales.locator('#language-toggle').click()
         expect(sales.locator('#contract-completeness')).to_contain_text('Missing sources')
-        expect(sales.locator('#contract-details-form')).not_to_be_visible()
+        expect(sales.locator('#contract-details-form')).to_be_visible()
         expect(sales.locator('.contract-auto-summary')).to_contain_text(self.case.company.full_registered_name)
         with sales.expect_popup() as automatic:
             sales.locator('#contract-preview-link').click()
@@ -87,7 +89,7 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         expect(automatic.value.locator('body')).to_contain_text('1123.96')
         automatic.value.close()
 
-        sales.locator('#contract-details-editor > summary').click()
+        sales.locator('#contract-details-form').evaluate("el=>el.querySelectorAll(':scope > details').forEach(d=>d.open=true)")
         form = sales.locator('#contract-details-form')
         for key,value in complete_values().items():
             if key.startswith('clause_'):
@@ -103,7 +105,7 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         form.locator('[name=clause_general_7]').scroll_into_view_if_needed()
         sales.screenshot(path=str(self.output/'contract-clause-editor-mobile.png'))
         sales.set_viewport_size({'width':1440,'height':1000})
-        form.locator('button[type=submit]').click()
+        sales.locator('button[form=contract-details-form]').click()
         expect(sales.locator('#global-message')).to_have_text('Contract draft saved.')
         with sales.expect_popup() as opened:
             sales.locator('#contract-preview-link').click()
@@ -126,14 +128,14 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         expect(preview.locator('body')).to_contain_text('DRAFT')
         expect(preview.locator('.toolbar-back')).to_have_attribute('href', f'/app/#order-{self.order.pk}')
         preview.close()
-        sales.locator('#contract-details-editor > summary').click()
+        sales.locator('#contract-details-form').evaluate("el=>el.querySelectorAll(':scope > details').forEach(d=>d.open=true)")
         form = sales.locator('#contract-details-form')
         form.locator('[name=draft_quantity]').fill('2000')
         form.locator('[name=draft_unit_price]').fill('2.5000')
         form.locator('[name=draft_payment_terms]').fill('Net 45')
         sales.locator('#contract-preview-link').click()
         expect(sales.locator('#global-message')).to_have_text('Save the contract draft first.')
-        form.locator('button[type=submit]').click()
+        sales.locator('button[form=contract-details-form]').click()
         expect(sales.locator('#global-message')).to_have_text('Contract draft saved.')
         expect(sales.locator('.contract-draft-total')).to_contain_text('5000.00')
         with sales.expect_popup() as revised:
@@ -142,6 +144,7 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         expect(revised.value.locator('body')).to_contain_text('5000.00')
         expect(revised.value.locator('body')).to_contain_text('Net 45')
         revised.value.close()
+        sales.locator('#contract-review-action').click()
         sales.locator('#generate-contract-form [name=reason]').fill('Revised quantity and payment terms')
         for width in [390,1440]:
             sales.set_viewport_size({'width':width,'height':1000})
@@ -164,9 +167,9 @@ class GeneratedContractBrowserTests(LiveServerTestCase):
         self.assertEqual(buyer.locator('#generate-contract-form').count(),0)
         self.assertEqual(buyer.locator('#contract-details-form [name=bank_account]').count(),0)
         buyer.locator('#confirm-contract [name=acknowledge]').check()
-        buyer.locator('#confirm-contract button[type=submit]').click()
+        buyer.locator('button[form=confirm-contract]').click()
         expect(buyer.locator('#global-message')).to_contain_text('This contract version is confirmed.')
         self.route(sales,f'order-{self.order.pk}','#execute-order')
         sales.locator('#execute-order [name=acknowledge]').check()
-        sales.locator('#execute-order button[type=submit]').click()
+        sales.locator('button[form=execute-order]').click()
         expect(sales.locator('#global-message')).to_have_text(re.compile('Order marked as in execution.|订单已标记为执行中。'))

@@ -1,0 +1,14 @@
+{
+  "OECN_HOST": "trade.example.com",
+  "OECN_VAR_DIR": "/var/lib/oecn",
+  "OECN_STATIC_ROOT": "/public/static",
+  "OECN_BROWSER_DIR": "/opt/browsers",
+  "OECN_REGISTRATION_EMAIL_MODE": "smtp",
+  "OECN_SMTP_HOST": "smtp.example.com",
+  "OECN_SMTP_PORT": "587",
+  "OECN_SMTP_USER": "REPLACE_ME",
+  "OECN_SMTP_PASSWORD": "REPLACE_ME",
+  "OECN_SMTP_FROM": "trade@example.com",
+  "OECN_SMTP_TLS": "1",
+  "OECN_SMTP_SSL": "0"
+}

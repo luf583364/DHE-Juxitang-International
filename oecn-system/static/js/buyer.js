@@ -1,3 +1,4 @@
+import {openAncestors} from './workflow-ui.js';
 import {t,esc,field,button,date,badge,empty,state,money} from './ui.js';
 import {icon} from './icons.js';
 import {renderCompanyDirectory} from './company-directory.js';
@@ -50,6 +51,7 @@ export function bindQuoteDeliveryField(form,{required=false}={}){
     if(preset){
       deliveryTerm.value=t(preset[1],preset[2]);
       deliveryDate.value='';
+      deliveryDate.dispatchEvent(new Event('input',{bubbles:true}));
       previousDeliveryDate='';
     }else if(deliveryPreset.value!=='custom'||deliveryPresets.some(([,en,zh])=>deliveryTerm.value===en||deliveryTerm.value===zh)){
       deliveryTerm.value='';
@@ -67,6 +69,7 @@ export function bindQuoteDeliveryField(form,{required=false}={}){
   deliveryTerm.addEventListener('input',()=>{
     if(deliveryDate.value&&deliveryTerm.value!==deliveryDate.value){
       deliveryDate.value='';
+      deliveryDate.dispatchEvent(new Event('input',{bubbles:true}));
       previousDeliveryDate='';
     }
   });
@@ -234,6 +237,7 @@ export async function renderCompany(app,id,statusFilter=null) {
     bindForm('#create-company',async(form,d)=>{const c=await api('companies/',{method:'POST',body:d});clearDirty(form);go(`company-${c.id}`);});return;
   }
   const c=await api(`companies/${id}/`), editable=user.role!=='sales';
+  app.record={kind:'company',data:c};
   root.innerHTML=pageHead(c.name,c.name,'Keep your registered company information up to date.','维护企业注册信息与证明文件。',badge(c.verification_status))+
     `<div class="hint">${t('You may submit inquiries before verification. Approval is required before accepting a quotation. Changing key registration details or the two required documents triggers re-verification.','审核前可提交询价。接受报价前必须审核通过；关键注册信息或两类必需证明文件变更后，需重新审核。')}</div>`+
     `<section class="panel"><div class="panel-head"><h2>${t('Company information','企业信息')}</h2><span class="muted">v${c.revision}</span></div>`+
@@ -285,9 +289,9 @@ export async function renderInquiries(app,initialStatus='all'){
   root.innerHTML=`<div class="inquiry-management"><div class="page-head"><div><div class="eyebrow">REQUESTS FOR QUOTATION</div><h1>${t('From requirements to a clear quotation.','从采购需求，到明确报价。')}</h1><p class="lead">${t('Manage product requirements, trade terms and sales quotations in one place.','集中管理产品需求、贸易条款与销售报价。')}</p></div>${user.role==='customer'?`<a href="#inquiry-new" class="primary inquiry-create">+ ${t('New inquiry','新建询价')}</a>`:''}</div><section class="inquiry-list-card" aria-label="${t('Inquiries','询价列表')}"><div class="inquiry-toolbar"><div class="inquiry-filters" role="group" aria-label="${t('Filter by status','按询价状态筛选')}">${filters.map(([key,en,zh])=>`<button type="button" data-inquiry-filter="${key}" aria-pressed="${key==='all'}">${t(en,zh)}</button>`).join('')}</div><label class="inquiry-search">${icon('search')}<input id="inquiry-search" type="search" aria-label="${t('Search inquiry number, product, destination or company','搜索询价编号、产品、目的港或企业')}" placeholder="${t('Search number / product / destination','搜索编号 / 产品 / 目的港')}"></label></div><div id="inquiry-table"></div><div class="inquiry-list-footer"><span id="inquiry-count" role="status"></span><span>${t('Sales will quote after submission','提交后由销售报价')}</span></div></section></div>`;
   function table(){
     const list=inquiries.filter(q=>(selected==='all'||q.management_status===selected)&&[`RFQ-${q.id}`,q.company_name,q.product?.model,q.destination].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
-    root.querySelector('#inquiry-table').innerHTML=list.length?`<div class="table-wrap" tabindex="0" role="region" aria-label="${t('Inquiry results','询价结果')}"><table><thead><tr><th scope="col">${t('Inquiry / product','询价编号 / 产品')}</th><th scope="col">${t('Quantity','数量')}</th><th scope="col">${t('Destination / delivery','目的港 / 交期')}</th><th scope="col">${t('Trade terms','贸易条款')}</th><th scope="col">${t('Status','状态')}</th><th scope="col"><span class="inquiry-sr-only">${t('Actions','操作')}</span></th></tr></thead><tbody>${list.map(q=>{
+    root.querySelector('#inquiry-table').innerHTML=list.length?`<div class="table-wrap" tabindex="0" role="region" aria-label="${t('Inquiry results','询价结果')}"><table><thead><tr><th scope="col">${t('Inquiry / grade','询价 / 牌号')}</th>${user.role!=='customer'?`<th scope="col">${t('Company','客户企业')}</th>`:''}<th scope="col">${t('Quantity','数量')}</th><th scope="col">${t('Destination / delivery','目的港 / 交期')}</th><th scope="col">${t('Trade terms','贸易条款')}</th><th scope="col">${t('Current status','当前状态')}</th><th scope="col">${t('Next step','下一步')}</th></tr></thead><tbody>${list.map(q=>{
       const status=q.management_status||q.status,label=filters.find(([key])=>key===status);
-      return `<tr data-inquiry-id="${q.id}"><td><a class="inquiry-product" href="#inquiry-${q.id}">${esc(q.product?.model||t('Selection required','待选型'))}</a><small>RFQ-${q.id}</small>${user.role!=='customer'?`<small>${esc(q.company_name)}</small>`:''}</td><td>${esc(q.quantity||'—')} ${esc(t(q.unit,q.unit==='t'?'吨':q.unit))}</td><td>${esc(q.destination||'—')}<small>${esc(q.delivery_date||'—')}</small></td><td>${esc(q.trade_terms||'—')}<small>${esc(q.currency)}</small></td><td><span class="inquiry-status ${esc(status)}">${esc(label?t(label[1],label[2]):state(status))}</span></td><td><a class="inquiry-view" href="#inquiry-${q.id}" aria-label="${esc(t('View','查看')+' RFQ-'+q.id)}">${t('View','查看')} <span aria-hidden="true">↗</span></a></td></tr>`;
+      return `<tr data-inquiry-id="${q.id}"><td data-label="${t('Inquiry / grade','询价 / 牌号')}"><div><a class="inquiry-product" href="#inquiry-${q.id}">RFQ-${q.id}</a><small>${esc(q.product?.model||t('Selection required','待选型'))}</small></div></td>${user.role!=='customer'?`<td data-label="${t('Company','客户企业')}">${esc(q.company_name)}</td>`:''}<td data-label="${t('Quantity','数量')}">${esc(q.quantity||'—')} ${esc(t(q.unit,q.unit==='t'?'吨':q.unit))}</td><td data-label="${t('Destination / delivery','目的港 / 交期')}"><div>${esc(q.destination||'—')}<small>${esc(q.delivery_date||'—')}</small></div></td><td data-label="${t('Trade terms','贸易条款')}"><div>${esc(q.trade_terms||'—')}<small>${esc(q.currency)}</small></div></td><td data-label="${t('Current status','当前状态')}"><span class="inquiry-status ${esc(status)}">${esc(label?t(label[1],label[2]):state(status))}</span></td><td data-label="${t('Next step','下一步')}"><a class="inquiry-view" href="#inquiry-${q.id}" aria-label="${esc(t('View','查看')+' RFQ-'+q.id)}">${t('View inquiry','查看询价')} <span aria-hidden="true">↗</span></a></td></tr>`;
     }).join('')}</tbody></table></div>`:empty(inquiries.length?'No inquiries match these filters.':'No inquiries yet. Create an inquiry to get started.',inquiries.length?'没有符合当前筛选条件的询价。':'暂无询价，点击右上角“新建询价”开始。');
     root.querySelector('#inquiry-count').textContent=t(`${list.length} records`,`共 ${list.length} 条记录`);
   }
@@ -355,6 +359,7 @@ export async function renderInquiry(app,id){
   const {products}=await api('products/');
   if(isNew && user.role!=='customer'){root.innerHTML=empty('Only customers create inquiries.','仅客户可以创建询价。');return;}
   if(isNew){const selected=new URLSearchParams(location.search).get('product');if(selected&&products.some(p=>String(p.id)===selected)){q.product_id=Number(selected);q.unit=products.find(p=>p.id===q.product_id).unit;}}
+  app.record={kind:'inquiry',data:q};
   const customerSubmitted=!isNew&&q.status==='submitted'&&user.role==='customer';
   root.innerHTML=pageHead(isNew?'New material inquiry':`RFQ-${q.id}`,isNew?'创建材料询价':`RFQ-${q.id}`,'Your original requirements are preserved, not automatically translated.','原始需求按填写语言保留，不自动翻译。',isNew||customerSubmitted?'':badge(q.status));
   if(q.status==='draft'&&user.role==='customer'){
@@ -367,6 +372,7 @@ export async function renderInquiry(app,id){
     return;
   }
   const {quotes}=await api(`inquiries/${id}/quotes/`);
+  app.record.quotes=quotes;
   const acceptableQuote=currentPublishedQuote(q,quotes);
   if(customerSubmitted){
     root.querySelector('.page-head').classList.add('submitted-inquiry-head');
@@ -393,7 +399,7 @@ export async function renderInquiry(app,id){
   organizeQuoteHistory(root,quotes,user);
   if(customerSubmitted)root.querySelectorAll('.accept-quote').forEach(button=>{if(Number(button.dataset.id)!==acceptableQuote?.id)button.remove();});
   bindAction('.accept-quote',async(event)=>{const quote=quotes.find(v=>v.id===Number(event.currentTarget.dataset.id));if(!window.confirm(t(`Accept quotation v${quote.version} for ${quote.currency} ${quote.total} and create an order pending contract confirmation? This is not an electronic signature.`,`接受报价 v${quote.version}，金额 ${quote.currency} ${quote.total}，生成待合同确认订单？此操作不是电子签署。`)))return;const result=await api(`quotes/${quote.id}/accept/`,{method:'POST'});go(`order-${result.order_id}`);notify('Quotation accepted. Your order is pending contract confirmation.','报价已接受，订单进入待合同确认。');});
-  bindAction('.complete-quote',event=>{const quote=quotes.find(v=>v.id===Number(event.currentTarget.dataset.id));const missing=quoteTerms.find(([key])=>!String(quote.terms?.[key]||'').trim()||(key==='tax_status'&&!['included','excluded'].includes(quote.terms[key])))?.[0]||'fees_final';root.querySelector(`#quote-form [name=${missing==='delivery_time'?'delivery_time_preset':missing}]`)?.focus();});
+  bindAction('.complete-quote',event=>{const quote=quotes.find(v=>v.id===Number(event.currentTarget.dataset.id));const missing=quoteTerms.find(([key])=>!String(quote.terms?.[key]||'').trim()||(key==='tax_status'&&!['included','excluded'].includes(quote.terms[key])))?.[0]||'fees_final';const input=root.querySelector(`#quote-form [name=${missing==='delivery_time'?'delivery_time_preset':missing}]`);openAncestors(input);input?.focus();});
   bindAction('.publish-quote',async(event)=>{await api(`quotes/${event.currentTarget.dataset.id}/publish/`,{method:'POST'});await refresh();notify('Quotation published to the customer.','报价已发布给客户。');});
   bindForm('.withdraw-quote',async(form,d)=>{await api(`quotes/${form.dataset.id}/withdraw/`,{method:'POST',body:d});clearDirty(form);await refresh();notify('Quotation withdrawn.','报价已撤回。');});
   if(q.status==='submitted'&&user.role!=='customer'){

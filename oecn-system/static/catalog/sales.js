@@ -14,8 +14,32 @@
     cf: '/static/catalog/assets/carbon-fiber-tow-v1.png'
   };
   const materialAlt = (family) => family === 'pp'
-    ? text('AI illustration of natural translucent polypropylene pellets; not a specific grade photograph', 'AI 生成的本色半透明聚丙烯颗粒示意图，非具体牌号实拍')
-    : text('AI illustration of continuous black carbon fiber tow on a cardboard core; not a specific grade photograph', 'AI 生成的纸芯黑色碳纤维丝束卷筒示意图，非具体牌号实拍');
+    ? text('Illustration of natural translucent polypropylene pellets; not a specific grade photograph', '本色半透明聚丙烯颗粒示意图，非具体牌号实拍')
+    : text('Illustration of continuous black carbon fiber tow on a cardboard core; not a specific grade photograph', '纸芯黑色碳纤维丝束卷筒示意图，非具体牌号实拍');
+  // Published applications: http://www.chinadhe.com/ywfz/jbx.html (PP)
+  // and http://oe.e-juxitang.com/Home/CFList (CF). Administrator descriptions take priority.
+  const gradeApplications = {
+    'PPH Y16': {
+      en: 'Common applications: appliance housings and components, automotive interior parts, household goods and office supplies.',
+      zh: '应用场景：家电外壳及零部件、汽车内饰件、日用品与办公用品。'
+    },
+    'PPH Y26': {
+      en: 'Common applications: carpets, artificial grass yarn and spunbond nonwovens.',
+      zh: '应用场景：地毯、草坪丝与纺粘无纺布等纤维制品。'
+    },
+    'PPH Y40': {
+      en: 'Common applications: spunbond nonwovens and filter fabrics.',
+      zh: '应用场景：纺粘无纺布、滤布等非织造材料。'
+    },
+    'OEGQ800': {
+      en: 'Application areas: aerospace, high-end sports equipment, industrial and new energy applications, and robotics.',
+      zh: '应用方向：航空航天、高端运动器材、工业与新能源领域、机器人等。'
+    },
+    'OEGQ1000': {
+      en: 'Application areas: aerospace, high-end industrial applications and premium sports equipment.',
+      zh: '应用方向：航空航天、高端工业应用与高端运动器材。'
+    }
+  };
   let selectedProduct = null;
   let filter = 'all';
   let specimen = 'pp';
@@ -30,7 +54,9 @@
     $('#grade-preview-model').textContent = product.model;
     $('#grade-preview-family').textContent = familyName(product.family);
     setBusinessTarget($('#grade-preview-quote'), inquiryURL(product.id));
-    $('#grade-description').textContent = product['description_' + language] || '';
+    const description = $('#grade-description');
+    description.textContent = (product['description_' + language] || '').trim() || gradeApplications[product.model]?.[language] || '';
+    description.hidden = !description.textContent;
     $('#grade-unit').textContent = text('Unit: ', '单位：') + (product.unit === 't' ? text('tonne', '吨') : text('kg', '千克'));
     const documentLink = $('#grade-document');
     documentLink.hidden = !product.technical_document;
@@ -137,8 +163,8 @@
       ? familyName(product.family) + text(' · selected grade', ' · 已选型号')
       : text('Tell us what you need', '填写采购需求');
     $('#inquiry-dialog-intro').textContent = product
-      ? text('Sign in to submit this grade to your sales contact. New here? Create a company account first; your selected grade will be kept.', '登录后即可为此型号填写采购需求并提交给销售。首次使用请先注册企业账号，已选型号会保留。')
-      : text('Sign in to choose a grade and submit your requirements. New here? Create a company account first.', '登录后选择型号并提交采购需求。首次使用请先注册企业账号。');
+      ? text('Sign in to send your requirements for this grade to our sales team.', '登录后即可为此型号填写采购需求，并提交给销售。')
+      : text('Sign in to choose a grade and send your requirements to our sales team.', '登录后选择产品型号，填写采购需求并提交给销售。');
     $('#inquiry-dialog-saved').hidden = !product;
     $('#inquiry-dialog-login').href = loginURL(target);
     $('#inquiry-dialog-register').href = '/app/register/?next=' + encodeURIComponent(target);
@@ -223,7 +249,7 @@
     try { localStorage.setItem('oecn-language', language); } catch (_) { /* Works without local storage. */ }
     translatePage();
   });
-  $('#sales-contact-open').addEventListener('click', () => window.dispatchEvent(new Event('oecn-support:open')));
+  $$('#sales-contact-open,#sales-selection-open').forEach(button => button.addEventListener('click', () => window.dispatchEvent(new Event('oecn-support:open'))));
   function refreshMenuLabel() {
     const open = $('#sales-menu').getAttribute('aria-expanded') === 'true';
     $('#sales-menu').setAttribute('aria-label', open ? text('Close menu', '关闭菜单') : text('Open menu', '打开菜单'));

@@ -11,15 +11,30 @@ export function enhanceDatePicker(input) {
     const css=document.createElement('link');css.rel='stylesheet';css.href='/static/css/date-picker.css';document.head.append(css);
   }
   const oldLabel=input.closest('label.field');
+  const fieldLabel=oldLabel.firstElementChild.textContent.trim();
   const field=document.createElement('div');field.className=oldLabel.className;
   const label=document.createElement('label');label.htmlFor=input.id;label.textContent=oldLabel.firstElementChild.textContent;
   oldLabel.firstElementChild.replaceWith(label);
   field.append(...oldLabel.childNodes);oldLabel.replaceWith(field);
   const wrapper=document.createElement('div');wrapper.className='date-picker-control';input.before(wrapper);wrapper.append(input);
-  const panel=document.createElement('div');panel.className='workspace-calendar';panel.id=`${input.id}-calendar`;panel.setAttribute('popover','auto');panel.setAttribute('role','dialog');panel.setAttribute('aria-label',t('Choose delivery date','选择交付日期'));
-  const toggle=document.createElement('button');toggle.type='button';toggle.className='date-picker-toggle';toggle.setAttribute('aria-label',t('Open calendar','打开日历'));toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
+  const panel=document.createElement('div');panel.className='workspace-calendar';panel.id=`${input.id}-calendar`;panel.setAttribute('popover','auto');panel.setAttribute('role','dialog');panel.setAttribute('aria-label',t('Choose date','选择日期')+': '+fieldLabel);panel.tabIndex=-1;
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='date-picker-toggle';toggle.setAttribute('aria-label',t('Open calendar','打开日历')+': '+fieldLabel);toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
   toggle.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>';
-  wrapper.append(toggle,panel);
+  const display=document.createElement('span');
+  display.className='date-picker-display';
+  display.setAttribute('aria-hidden','true');
+  wrapper.append(display,toggle,panel);
+  function syncDisplay() {
+    const value=input.value;
+    display.classList.toggle('is-placeholder',!value);
+    display.textContent=value
+      ? new Intl.DateTimeFormat(lang()==='zh'?'zh-CN':'en-GB',
+          {year:'numeric',month:lang()==='zh'?'long':'short',day:lang()==='zh'?'numeric':'2-digit'}).format(parse(value))
+      : t('YYYY-MM-DD','\u5e74 / \u6708 / \u65e5');
+  }
+  syncDisplay();
+  input.addEventListener('input',syncDisplay);
+  input.addEventListener('change',syncDisplay);
   let cursor=parse(input.value);
   const valid=date=>(!input.min||iso(date)>=input.min)&&(!input.max||iso(date)<=input.max);
   function position() {
@@ -33,6 +48,7 @@ export function enhanceDatePicker(input) {
     const first=new Date(year,month,1,12),offset=(first.getDay()+6)%7;
     const weekdays=t(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],['一','二','三','四','五','六','日']);
     const title=cursor.toLocaleDateString(lang()==='zh'?'zh-CN':'en-GB',{year:'numeric',month:'long'});
+    if(panel.matches(':popover-open'))panel.focus({preventScroll:true});
     panel.innerHTML=`<div class="calendar-heading"><button type="button" data-month="-1" aria-label="${t('Previous month','上个月')}">‹</button><strong aria-live="polite">${esc(title)}</strong><button type="button" data-month="1" aria-label="${t('Next month','下个月')}">›</button></div><div class="calendar-weekdays" aria-hidden="true">${weekdays.map(day=>`<span>${day}</span>`).join('')}</div><div class="calendar-days" role="group" aria-label="${esc(title)}">${Array.from({length:42},(_,index)=>{
       const date=new Date(year,month,1-offset+index,12),value=iso(date),selected=value===input.value;
       return `<button type="button" data-date="${value}" tabindex="${value===iso(cursor)?'0':'-1'}" class="${date.getMonth()!==month?'outside-month ':''}${value===iso(new Date())?'is-today':''}" aria-label="${esc(date.toLocaleDateString(lang()==='zh'?'zh-CN':'en-GB',{year:'numeric',month:'long',day:'numeric',weekday:'long'}))}" aria-pressed="${selected}" ${value===iso(new Date())?'aria-current="date"':''} ${valid(date)?'':'disabled'}>${date.getDate()}</button>`;

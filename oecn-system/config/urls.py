@@ -20,5 +20,8 @@ urlpatterns = [
     path('app/api/', include('trading.quote_urls')),
     path('app/api/', include('trading.contract_urls')),
     path('app/api/documents/', include('documents.urls')),
-    re_path(r'^static/(?P<path>.*)$', serve, {'document_root': settings.BASE_DIR / 'static', 'show_indexes': False}),
 ]
+
+if settings.SERVE_LOCAL_STATIC:
+    urlpatterns.append(re_path(r'^static/(?P<path>.*)$', serve,
+                              {'document_root': settings.BASE_DIR / 'static', 'show_indexes': False}))

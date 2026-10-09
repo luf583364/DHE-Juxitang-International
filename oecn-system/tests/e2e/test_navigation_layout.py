@@ -16,6 +16,7 @@ class NavigationLayoutTests(LiveServerTestCase):
 
     def test_account_settings_language_persistence_links_and_responsive_layout(self):
         page = self.login(self.case.customer.email)
+        if page.viewport_size['width'] <= 900: page.locator('#workspace-menu').click()
         page.locator('[data-nav=settings]').click()
         expect(page.locator('.account-identity')).to_contain_text(self.case.customer.email)
         expect(page.locator('[data-account-language=en]')).to_have_attribute('aria-pressed', 'true')
@@ -43,20 +44,23 @@ class NavigationLayoutTests(LiveServerTestCase):
         expect(page.locator('#content h1')).to_have_text('Account settings')
         page.locator('.account-support a[href="#help"]').click()
         expect(page.locator('#content h1')).to_have_text('Workspace guide')
+        if page.viewport_size['width'] <= 900: page.locator('#workspace-menu').click()
         page.locator('[data-nav=settings]').click()
         page.locator('.account-support a[href="#company"]').click()
         expect(page.locator('#company-form')).to_be_visible()
+        if page.viewport_size['width'] <= 900: page.locator('#workspace-menu').click()
         page.locator('[data-nav=settings]').click()
         page.locator('#content a[href="/app/password/"]').click()
         page.wait_for_url(self.live_server_url + '/app/password/')
 
-    def test_seven_menus_share_shell_and_keep_content_during_loading(self):
+    def test_six_menus_share_shell_and_keep_content_during_loading(self):
         page = self.login(self.case.customer.email)
         expect(page.locator('#content')).not_to_have_attribute('aria-busy', 'true')
         page.locator('#language-toggle').click()
         expect(page.locator('#content')).not_to_have_attribute('aria-busy', 'true')
+        page.emulate_media(reduced_motion='reduce')
         page.evaluate('window.originalNav = document.querySelector("#navigation a")')
-        routes = ['overview', 'tasks', 'inquiries', 'orders', 'company', 'files', 'settings']
+        routes = ['overview', 'inquiries', 'orders', 'company', 'files', 'settings']
         output = Path(__file__).resolve().parents[2] / 'test-results'
         output.mkdir(exist_ok=True)
         loading_checks = []
@@ -74,11 +78,12 @@ class NavigationLayoutTests(LiveServerTestCase):
             page.set_viewport_size({'width': width, 'height': 1000})
             geometry = []
             for route in routes:
+                if width <= 900: page.locator('#workspace-menu').click()
                 page.locator(f'#navigation [data-nav="{route}"]').click()
                 expect(page.locator('#content')).not_to_have_attribute('aria-busy', 'true')
                 expect(page.locator(f'[data-nav="{route}"]')).to_have_attribute('aria-current', 'page')
                 expect(page.locator('#topbar-title')).to_have_text(page.locator(f'[data-nav="{route}"] > span').nth(1).inner_text())
-                expect(page.locator('[data-nav="tasks"] .dashboard-nav-count')).to_have_count(1)
+                expect(page.locator('[data-nav="overview"] .dashboard-nav-count')).to_have_count(1)
                 geometry.append(page.evaluate('''() => {
                     const box = selector => {
                         const b = document.querySelector(selector).getBoundingClientRect();
@@ -112,6 +117,7 @@ class NavigationLayoutTests(LiveServerTestCase):
         expect(page.locator('#content h1')).to_have_text('使用说明')
         expect(page.locator('#topbar-title')).to_have_text('使用说明')
         expect(page.locator('#content a[href="#notifications"]')).to_be_visible()
+        if page.viewport_size['width'] <= 900: page.locator('#workspace-menu').click()
         page.locator('[data-nav=settings]').click()
         expect(page.locator('#content')).to_contain_text(self.case.customer.email)
         expect(page.locator('#content a[href="/app/password/"]')).to_be_visible()

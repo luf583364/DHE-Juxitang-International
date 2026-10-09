@@ -4,6 +4,7 @@
 /.browser-act-tools/
 /.local-history/
 /.release-work/
+/.planning/
 /config/
 **/.venv/
 **/node_modules/
@@ -32,6 +33,16 @@
 /redesign-prototype/snapshots/
 /redesign-prototype/preview-*.png
 /chatwoot-support/config.json
+/oecn-system/docs/reviews/2026-10-09-workflow-audit/
+/oecn-system/docs/manuals/*.zip
+/oecn-system/docs/manuals/build/*.json
+/oecn-system/docs/manuals/build/*.png
+/oecn-system/docs/manuals/build/*.jpg
+/redesign-prototype/*.png
+/redesign-prototype/operation-workspace-v*/*.png
+!/redesign-prototype/operation-workspace-v*/brand-mark.png
+/redesign-prototype/operation-workspace-v*/validation.json
+**/preview-server.json
 
 # OS/editor files
 Thumbs.db

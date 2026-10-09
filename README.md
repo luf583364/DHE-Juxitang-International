@@ -1,6 +1,6 @@
 # DHE-Juxitang-International
 
-东华能源聚烯堂国际业务网站与业务工作台。当前版本 **0.2.0**，保存日期 **2026-09-30**，后续通过 Git 分支和版本标签持续迭代。
+东华能源聚烯堂国际业务网站与业务工作台。当前版本 **1.0.0**，保存日期 **2026-10-09**，发布标签 **v1.0.0**。
 
 本地目录名称：`e-juxitang-international`。网站现有页面品牌仍使用 OECN；这次目录与仓库重命名不改变业务页面文案。
 
@@ -37,7 +37,19 @@ python -m venv .venv
 - 工作台：<http://127.0.0.1:8877/app/>
 - 停止服务：`oecn-system/停止试运行.cmd`
 
-当前为本机试运行系统，监听回环地址。共享部署需另行配置生产服务、HTTPS、数据库及备份。详细步骤见 [操作手册](oecn-system/docs/runbook.md)。
+上述启动方式为本机试运行，监听回环地址。Ubuntu 服务器使用独立生产配置和 Docker，详见 [Ubuntu Docker 部署步骤](oecn-system/docs/deployment-ubuntu-docker.md)；本地操作见 [操作手册](oecn-system/docs/runbook.md)。
+
+## 从 GitHub 标签部署
+
+在已安装 Docker 的 Ubuntu 服务器上安装并登录 GitHub CLI，然后获取固定版本：
+
+```bash
+gh repo clone luf583364/DHE-Juxitang-International /opt/oecn/repo -- --branch v1.0.0 --single-branch --depth 1
+cd /opt/oecn/repo/oecn-system
+git describe --tags --exact-match
+```
+
+首次目录权限、生产配置、迁移、静态资源、管理员、HTTPS 和备份步骤见 [完整部署手册](oecn-system/docs/deployment-ubuntu-docker.md)。首次部署还需完成目标服务器的镜像构建、SMTP 和业务验收；版本标签用于固定源码，不代表这些服务器验收已完成。
 
 ## Chatwoot 客服
 
@@ -59,4 +71,4 @@ python -m venv .venv
 
 ## 后续版本
 
-`main` 为主分支，`0.1.0` 和 `0.2.0` 为保存标签。后续改动验证后发布；发布时更新 `VERSION`、`CHANGELOG.md` 并创建新的标签，保留历史标签不变。
+`main` 为主分支，历史标签为 `0.1.0`、`0.2.0`，本次为 `v1.0.0`。后续改动验证后发布；发布时更新 `VERSION`、`CHANGELOG.md` 并创建新的标签，保留历史标签不变。

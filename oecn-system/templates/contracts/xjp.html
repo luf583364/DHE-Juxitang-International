@@ -26,7 +26,8 @@ footer{margin:20px 0;text-align:center;font-size:9px;line-height:1.5;border-top:
 @media screen{body{background:#e9ebe9;padding:24px}.page{background:white;margin:0 auto 24px;padding:35px;max-width:210mm;box-shadow:0 2px 15px #0001}.toolbar{max-width:210mm;margin:0 auto 24px}}
 @media screen and (max-width:680px){body{padding:12px}.toolbar{top:8px;grid-template-columns:minmax(0,1fr) auto;gap:11px;padding:13px}.toolbar-heading{grid-column:1/-1;grid-row:1;justify-items:start;text-align:left}.toolbar-back{grid-column:1;grid-row:2}.toolbar-print{grid-column:2;grid-row:2}.toolbar-status{white-space:normal}}
 
-@media print{.toolbar{display:none}.page{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><nav class="toolbar" aria-label="合同预览操作 / Contract preview actions">
+@media print{.toolbar{display:none}.page{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body.embedded{padding:12px;background:#fff}body.embedded .toolbar{display:none}body.embedded .page{box-shadow:none;margin-bottom:24px}
+</style></head><body{% if c.embedded %} class="embedded"{% endif %}><nav class="toolbar" aria-label="合同预览操作 / Contract preview actions">
   <a class="toolbar-back" href="/app/#order-{{ c.order_id }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span>返回订单 / Edit order</span></a>
   <div class="toolbar-heading"><small class="toolbar-eyebrow">DRAFT PREVIEW</small><strong>合同草稿预览</strong><span class="toolbar-status">尚未发送客户 <small>/ Not sent to customer</small></span></div>
   <button class="toolbar-print" id="contract-print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 15h12v6H6zM18 12h.01"/></svg><span>打印 / Print</span></button>

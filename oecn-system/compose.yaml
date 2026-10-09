@@ -1,0 +1,85 @@
+name: oecn
+
+services:
+  app:
+    build: .
+    image: oecn-system:local
+    restart: unless-stopped
+    init: true
+    # Linux only: retain the existing loopback-only listener and proxy trust.
+    network_mode: host
+    shm_size: 512m
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: bind
+        source: /srv/oecn/config/production.json
+        target: /run/oecn/production.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/oecn/data
+        target: /var/lib/oecn
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/oecn/static
+        target: /public/static
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import http.client,json;
+          host=json.load(open('/run/oecn/production.json'))['OECN_HOST'];
+          c=http.client.HTTPConnection('127.0.0.1',8878,timeout=5);
+          c.request('GET','/health/',headers={'Host':host,'X-Forwarded-Proto':'https'});
+          r=c.getresponse();
+          assert r.status==200,r.status
+      interval: 30s
+      timeout: 6s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  caddy:
+    image: caddy:2.11.7-alpine
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      OECN_HOST: ${OECN_HOST:?Set OECN_HOST in .env}
+      OECN_ACME_EMAIL: ${OECN_ACME_EMAIL:?Set OECN_ACME_EMAIL in .env}
+    volumes:
+      - ./deploy/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - type: bind
+        source: /srv/oecn/static
+        target: /srv/static
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/oecn/caddy-data
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/oecn/caddy-config
+        target: /config
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

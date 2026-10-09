@@ -48,7 +48,7 @@ TEMPLATES = [{
 }]
 DATABASES = {'default': {
     'ENGINE': 'django.db.backends.sqlite3', 'NAME': VAR_DIR / 'app.sqlite3',
-    # ponytail: SQLite serializes trial writes; move to PostgreSQL before shared deployment.
+    # ponytail: one SQLite writer; add row locks/PostgreSQL before high concurrency or multiple hosts.
     'OPTIONS': {'transaction_mode': 'IMMEDIATE', 'timeout': 5},
     'TEST': {'NAME': os.environ.get('OECN_TEST_DB', str(VAR_DIR / 'test.sqlite3'))},
 }}
@@ -66,6 +66,7 @@ USE_I18N = True
 USE_TZ = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_URL = '/static/'
+SERVE_LOCAL_STATIC = True
 STATIC_ROOT = BASE_DIR / 'static-built'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_ROOT = VAR_DIR / 'private-media'

@@ -60,12 +60,18 @@ def download(request, document_id):
         try:
             record_event(actor=request.user, action='document.downloaded', target=f'document:{document.pk}',
                          company=document.company, detail={'kind': document.kind, 'sha256': document.sha256})
+            inline = request.GET.get('inline') == '1' and document.content_type in {
+                'application/pdf', 'image/png', 'image/jpeg',
+            }
             response = FileResponse(handle, content_type=document.content_type,
-                                    as_attachment=True, filename=document.original_name)
+                                    as_attachment=not inline, filename=document.original_name)
         except BaseException:
             handle.close()
             raise
         response['X-Content-Type-Options'] = 'nosniff'
         response['Cache-Control'] = 'private, no-store'
         response['Content-Security-Policy'] = "default-src 'none'; sandbox"
+        if inline:
+            response['X-Frame-Options'] = 'SAMEORIGIN'
+            response['Content-Security-Policy'] += "; frame-ancestors 'self'"
         return response

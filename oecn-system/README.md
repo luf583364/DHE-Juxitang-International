@@ -28,7 +28,9 @@
 明确不含支付、实际物流、电子签章、库存、ERP 和公开价格。合同确认只是系统操作记录，不是电子签署。
 
 ## 维护与验收
+- `docs/deployment-ubuntu-docker.md`：在另一台 Ubuntu 服务器通过 Docker 部署，包含代码上传、Caddy HTTPS、SMTP、PDF、持久数据、备份恢复和更新回退。
 
+- `docs/deployment-windows.md`：Windows Server 的生产配置、IIS/Waitress、HTTPS、SMTP、任务启动、备份恢复与完整上线验收。默认本地配置仍只允许回环访问；服务器部署按独立生产配置操作。
 - `docs/runbook.md`：运行环境、初始管理员、启动停止、备份与恢复到新隔离目录。
 - `docs/acceptance.md`：实际验收结果及后续部署边界。
 - `docs/backend-acceptance.md`：跨模块权限、完整业务及本机五并发测试数据。

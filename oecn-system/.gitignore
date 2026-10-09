@@ -8,3 +8,6 @@ backups/
 *.sqlite3*
 test-results/
 .coverage
+static-built/
+production.json
+dist/

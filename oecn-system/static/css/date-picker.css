@@ -11,7 +11,12 @@
 .date-picker-control{position:relative;display:flex;align-items:center}
 .date-picker-control input[type=date]{width:100%;min-height:46px;padding-right:54px;font-size:14px}
 .date-picker-control input::-webkit-calendar-picker-indicator{display:none}
-.date-picker-toggle{position:absolute;right:5px;top:4px;display:grid;place-items:center;width:38px;height:38px;min-height:0;padding:8px;border:0;border-radius:6px;color:#697d8a;background:transparent}
+.date-picker-control input[type=date]:not(:focus){color:transparent;-webkit-text-fill-color:transparent}
+.date-picker-control input[type=date]:not(:focus)::-webkit-datetime-edit{color:transparent}
+.date-picker-display{position:absolute;left:15px;right:55px;top:0;bottom:0;z-index:1;display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;color:#344d40;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.date-picker-display.is-placeholder{color:#788a7e;font-size:13px;font-weight:500;letter-spacing:.035em}
+.date-picker-control input[type=date]:focus+.date-picker-display{opacity:0}
+.date-picker-toggle{position:absolute;z-index:2;right:5px;top:4px;display:grid;place-items:center;width:38px;height:38px;min-height:0;padding:8px;border:0;border-radius:6px;color:#697d8a;background:transparent}
 .date-picker-toggle:hover{background:#f4e8e1;color:#a34d30}
 .workspace-calendar{position:fixed;inset:auto;margin:0;width:350px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:18px;border:1px solid #d6dfe4;border-radius:12px;background:#fff;color:#304652;box-shadow:0 12px 40px #243b5326;font-family:Aptos,"Microsoft YaHei",sans-serif}
 .workspace-calendar::backdrop{background:transparent}

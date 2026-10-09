@@ -47,7 +47,7 @@ export function renderBuyerOverview({root,queries,orders,company,tasksOnly=false
     const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/static/css/overview.css';document.head.append(stylesheet);
   }
   const progress=profileProgress(company),tasks=tasksFor(queries,orders,company,progress.complete);
-  const nav=document.querySelector('[data-nav=tasks]');
+  const nav=document.querySelector('[data-nav=overview]');
   nav?.querySelectorAll('.dashboard-nav-count').forEach(el=>el.remove());
   if(nav&&tasks.length)nav.insertAdjacentHTML('beforeend',`<b class="dashboard-nav-count">${tasks.length}</b>`);
   if(tasksOnly){

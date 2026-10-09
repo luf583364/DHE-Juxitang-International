@@ -1,0 +1,27 @@
+{
+	email {$OECN_ACME_EMAIL}
+	# Reloads use docker compose up --force-recreate; do not expose an admin API.
+	admin off
+	# Proxy errors must not record invitation URLs, cookies or request bodies.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+}
+
+{$OECN_HOST} {
+	encode zstd gzip
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8878
+	}
+}

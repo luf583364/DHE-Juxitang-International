@@ -5,7 +5,7 @@ from django.conf import settings
 from django.test import LiveServerTestCase, override_settings
 from playwright.sync_api import expect
 from accounts.models import RegistrationMail
-from tests.e2e.test_contract_layout import ContractLayoutTests
+from tests.e2e import test_contract_layout as layouts
 from tests.e2e.test_admin_pages import db_call
 from trading.tests.test_contract_generation import complete_values
 from trading.tests.test_quotes import quote_data
@@ -16,10 +16,10 @@ from trading.tests.test_quotes import quote_data
 class RegistrationDirectJourneyTests(LiveServerTestCase):
     host='127.0.0.1'
     port=0
-    setUp=ContractLayoutTests.setUp
-    tearDown=ContractLayoutTests.tearDown
-    login=ContractLayoutTests.login
-    route=ContractLayoutTests.route
+    setUp=layouts.ContractLayoutTests.setUp
+    tearDown=layouts.ContractLayoutTests.tearDown
+    login=layouts.ContractLayoutTests.login
+    route=layouts.ContractLayoutTests.route
 
     def test_registration_verification_direct_contract_completion(self):
         context=self.browser.new_context(viewport={'width':1440,'height':1000})
@@ -117,7 +117,7 @@ class RegistrationDirectJourneyTests(LiveServerTestCase):
             admin.set_viewport_size({'width':width,'height':1000})
             self.assertFalse(admin.evaluate('document.documentElement.scrollWidth>innerWidth'))
             admin.screenshot(path=str(self.output/f'direct-order-{width}.png'),full_page=True)
-        order_form.locator('button[type=submit]').click()
+        admin.locator('button[form=direct-order-form]').click()
         expect(admin.locator('.contract-generation')).to_be_visible()
         order_id=int(admin.url.split('#order-')[1])
         saved_terms=admin.request.get(self.live_server_url+f'/app/api/orders/{order_id}/').json()['current_snapshot']['quote']['terms']
@@ -132,12 +132,13 @@ class RegistrationDirectJourneyTests(LiveServerTestCase):
         preview.wait_for_load_state()
         expect(preview.locator('body')).to_contain_text('Browser Registered Company')
         preview.close()
-        admin.locator('#contract-details-editor > summary').click()
+        admin.locator('#contract-details-form').evaluate("el=>el.querySelectorAll(':scope > details').forEach(d=>d.open=true)")
         for key,value in complete_values().items():
             if not key.startswith(('buyer_', 'clause_')):
                 admin.locator(f'#contract-details-form [name={key}]').fill(value)
-        admin.locator('#contract-details-form button[type=submit]').click()
+        admin.locator('button[form=contract-details-form]').click()
         expect(admin.locator('#global-message')).to_have_text('合同草稿已保存。')
+        admin.locator('#contract-review-action').click()
         admin.locator('#generate-contract-form [name=reviewed]').check()
         admin.locator('#generate-contract-form button[type=submit]').click()
         expect(admin.locator('#global-message')).to_have_text('PDF 合同已生成并提交，等待客户确认此版本。',timeout=60000)
@@ -147,7 +148,7 @@ class RegistrationDirectJourneyTests(LiveServerTestCase):
         link.click()
         expect(buyer.locator('#confirm-contract')).to_be_visible()
         buyer.locator('#confirm-contract [name=acknowledge]').check()
-        buyer.locator('#confirm-contract button[type=submit]').click()
+        buyer.locator('button[form=confirm-contract]').click()
         expect(buyer.locator('#global-message')).to_have_text('Contract confirmed. This order is completed.')
         result=buyer.request.get(self.live_server_url+f'/app/api/orders/{order_id}/').json()
         self.assertEqual(result['status'],'completed')
