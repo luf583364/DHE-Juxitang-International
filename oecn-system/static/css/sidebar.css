@@ -91,3 +91,18 @@
  [data-workspace-role=customer] .sidebar nav a{padding:9px 10px;margin:0;min-height:44px}
  [data-workspace-role=customer] .sidebar .sidebar-bottom{display:none}
 }
+
+/* One compact identity row leaves room for the actual work on phones. */
+@media(max-width:760px) {
+ .workspace-screen .sidebar { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 12px; }
+ .workspace-screen .sidebar .brand { padding:0; gap:8px; min-height:44px; }
+ .workspace-screen .sidebar .brand-mark { width:32px; height:32px; flex-basis:32px; }
+ .workspace-screen .sidebar .brand-wordmark { font-size:20px; }
+ .workspace-screen .sidebar .brand small { font-size:9px; letter-spacing:0; }
+ .workspace-screen .sidebar .organization-card { margin:0; padding:8px; min-height:44px; grid-template-columns:minmax(0,1fr) 6px; gap:6px; }
+ .workspace-screen .sidebar .organization-avatar { display:none; }
+ .workspace-screen .sidebar .organization-copy small { font-size:11px; }
+ .workspace-screen .sidebar #navigation { grid-column:1/-1; margin:0; padding:0; }
+ .workspace-screen .sidebar .nav-group { margin:0; }
+ .workspace-screen .sidebar nav a { font-size:13px; }
+}

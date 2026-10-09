@@ -137,10 +137,11 @@
       ? familyName(product.family) + text(' · selected grade', ' · 已选型号')
       : text('Tell us what you need', '填写采购需求');
     $('#inquiry-dialog-intro').textContent = product
-      ? text('To connect the quotation with your company requirements, sign in with an invited business account. You will go straight to the inquiry form to add quantity and delivery details.', '为了将报价与企业需求对应，提交询价需要使用受邀企业账户。登录后会直接进入询价表，填写数量、交付地点等需求。')
-      : text('To connect the quotation with your company requirements, sign in with an invited business account. You will then choose a grade and complete the inquiry form.', '为了将报价与企业需求对应，提交询价需要使用受邀企业账户。登录后进入询价表，选择型号并填写采购需求。');
+      ? text('Sign in to submit this grade to your sales contact. New here? Create a company account first; your selected grade will be kept.', '登录后即可为此型号填写采购需求并提交给销售。首次使用请先注册企业账号，已选型号会保留。')
+      : text('Sign in to choose a grade and submit your requirements. New here? Create a company account first.', '登录后选择型号并提交采购需求。首次使用请先注册企业账号。');
     $('#inquiry-dialog-saved').hidden = !product;
     $('#inquiry-dialog-login').href = loginURL(target);
+    $('#inquiry-dialog-register').href = '/app/register/?next=' + encodeURIComponent(target);
     inquiryDialog.showModal();
   }
   $('#inquiry-dialog-close').addEventListener('click', () => inquiryDialog.close());

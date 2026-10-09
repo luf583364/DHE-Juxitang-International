@@ -2,6 +2,7 @@ import {phoneField,bindPhonePicker} from './phone-picker.js';
 import {callingCodes} from './calling-codes.js';
 import {t,esc,setLanguage,field} from './ui.js';
 const form=document.querySelector('#registration-form'),status=document.querySelector('#registration-status');
+const signInURL='/app/login/'+(form.dataset.loginTarget==='/app/'?'':'?next='+encodeURIComponent(form.dataset.loginTarget));
 let csrf='',busy=false,completed=false,codeSentEmail='';
 const currentEmail=()=>String(form.elements.email?.value||'').trim().toLowerCase();
 const hasCode=()=>codeSentEmail===currentEmail()&&codeSentEmail!=='';
@@ -32,7 +33,7 @@ function render(){
  renderField('full_name')+renderField('country')+phoneField(old)+renderField('company_name')+renderField('company_address',true))+
  group('03','Secure your account','账号安全',renderField('password')+renderField('confirmation'))+
  '<div class="registration-submit"><p class="help">'+t('After creating your account, sign in. You can complete company verification from your workspace.','创建账号后请登录；进入工作台后可完善企业认证资料。')+'</p>'+
- '<div class="registration-actions"><a class="registration-signin" href="/app/login/">'+t('Already registered? Sign in →','已有账号？直接登录 →')+'</a>'+
+ '<div class="registration-actions"><a class="registration-signin" href="'+esc(signInURL)+'">'+t('Already registered? Sign in →','已有账号？直接登录 →')+'</a>'+
  '<button class="primary" type="submit"><span id="registration-submit-label"></span><span aria-hidden="true">↗</span></button></div></div>';
  form.elements.email.autocomplete='email';
  form.elements.password.autocomplete=form.elements.confirmation.autocomplete='new-password';
@@ -123,7 +124,7 @@ form.addEventListener('submit',async event=>{
  }
  d.mobile='+'+prefix+digits;delete d.phone_region;
  if(d.password!==d.confirmation){failure(new Error('registration_password_mismatch'));return;}
- lock(true);try{const r=await request('create',d);registrationComplete(r.next);}catch(e){failure(e);}finally{lock(false);}
+ lock(true);try{await request('create',d);registrationComplete(signInURL);}catch(e){failure(e);}finally{lock(false);}
 });
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{if(busy||completed)return;setLanguage(b.dataset.lang);render();}));
 render();

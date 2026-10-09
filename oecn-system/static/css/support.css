@@ -76,7 +76,12 @@ html[lang^="zh"] .support-header h2 { letter-spacing: 1.5px; }
 .support-panel :focus-visible, .support-launcher:focus-visible { outline: 2px solid #b49a5b; outline-offset: 3px; }
 .support-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 700px) {
-  .support-launcher { right: 16px; top: auto; bottom: max(22px, env(safe-area-inset-bottom)); transform: none; }
+  .support-launcher { right:8px; top:45%; bottom:auto; width:44px; height:44px; transform:translateY(-50%); }
+  .support-launcher svg { top:10px; right:10px; }
+  .support-launcher.is-left svg { left:10px; }
+  .support-launcher.is-dragging { width:44px !important; }
+  .support-launcher[aria-expanded="false"]:focus-visible { width:44px; }
+  .support-launcher span { display:none; }
   .support-panel { right: 12px; top: auto; bottom: max(90px, calc(env(safe-area-inset-bottom) + 80px)); transform: none; width: 400px; max-width: calc(100vw - 24px); height: min(610px, calc(100dvh - 112px)); animation-name: support-appear-mobile; }
   .support-header { padding: 18px; }
   .support-messages { padding: 20px; }
@@ -86,6 +91,11 @@ html[lang^="zh"] .support-header h2 { letter-spacing: 1.5px; }
   .support-topics button { min-height: 44px; }
 }
 @keyframes support-appear-mobile { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@media(max-width:600px) {
+  .sales-header-actions .support-launcher { position:relative; inset:auto; flex:none; transform:none; box-shadow:none; cursor:pointer; touch-action:manipulation; }
+  .sales-header-actions .support-launcher[aria-expanded="false"]:hover { width:44px; }
+  .sales-header-actions { gap:8px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .support-launcher, .support-launcher *, .support-panel, .support-panel * { animation: none !important; transition: none !important; }
 }

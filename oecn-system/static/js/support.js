@@ -10,9 +10,11 @@
   let statusKey = 'loading', exhausted = false;
   let position, drag = null, suppressClick = false;
   const positionKey = 'oecn-support-position';
+  const mobile = matchMedia('(max-width:600px)');
+  const launcherParent = launcher.parentElement, launcherNext = launcher.nextSibling;
   const clamp = (value, min, max) => Math.max(min, Math.min(value, Math.max(min, max)));
   function placePanel() {
-    if (!position || panel.hidden) return;
+    if (!position || panel.hidden || mobile.matches) return;
     const width = panel.offsetWidth, height = panel.offsetHeight;
     const x = position.x * innerWidth, y = position.y * innerHeight;
     const left = x > innerWidth / 2 ? x - 38 - width : x + 38;
@@ -27,9 +29,9 @@
     const left = x < innerWidth / 2;
     launcher.classList.toggle('is-left', left);
     Object.assign(launcher.style, {
-      left: left ? (x - 26) + 'px' : 'auto',
-      right: left ? 'auto' : (innerWidth - x - 26) + 'px',
-      top: (y - 26) + 'px', bottom: 'auto', transform: 'none',
+      left: left ? (x - launcher.offsetHeight / 2) + 'px' : 'auto',
+      right: left ? 'auto' : (innerWidth - x - launcher.offsetHeight / 2) + 'px',
+      top: (y - launcher.offsetHeight / 2) + 'px', bottom: 'auto', transform: 'none',
     });
     placePanel();
   }
@@ -39,8 +41,23 @@
   function snapToEdge() {
     if (position) placeLauncher(position.x < .5 ? 38 : innerWidth - 38, position.y * innerHeight);
   }
+  function dockLauncher() {
+    const menu = $('sales-menu');
+    if (!menu) return;
+    if (mobile.matches) {
+      menu.before(launcher);
+      for (const property of ['left','right','top','bottom','transform']) launcher.style.removeProperty(property);
+      launcher.classList.remove('is-left');
+      panel.classList.remove('is-positioned');
+      panel.style.removeProperty('left'); panel.style.removeProperty('top');
+    } else {
+      launcherParent.insertBefore(launcher, launcherNext);
+      snapToEdge();
+    }
+  }
+  mobile.addEventListener('change', dockLauncher);
   launcher.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (mobile.matches || !event.isPrimary || event.button !== 0) return;
     const icon = launcher.querySelector('svg').getBoundingClientRect();
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
       centerX: icon.x + icon.width / 2, centerY: icon.y + icon.height / 2, moved: false };
@@ -72,6 +89,7 @@
   launcher.addEventListener('pointercancel', endDrag);
   launcher.addEventListener('lostpointercapture', endDrag);
   launcher.addEventListener('keydown', event => {
+    if (mobile.matches) return;
     const delta = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
     if (!delta) return;
     event.preventDefault();
@@ -82,7 +100,7 @@
     rememberPosition();
   });
   window.addEventListener('resize', () => {
-    snapToEdge();
+    if (!mobile.matches) snapToEdge();
   });
   try {
     const saved = JSON.parse(localStorage.getItem(positionKey));
@@ -90,6 +108,7 @@
       placeLauncher(saved.x < .5 ? 38 : innerWidth - 38, saved.y * innerHeight);
     }
   } catch (_) { /* Use the default side position if storage is unavailable. */ }
+  dockLauncher();
   const strings = {
     launcher: ['Contact us', '联系客服'], title: ['Customer service', '客户服务'],
     welcomeLabel: ['HERE TO HELP', '每一次咨询，都认真对待'],
@@ -137,7 +156,7 @@
     panel.querySelectorAll('[data-support-text]').forEach(el => { el.textContent = text(el.dataset.supportText); });
     launcher.querySelector('span').textContent = text('launcher');
     launcher.setAttribute('aria-label', text('launcher'));
-    launcher.title = document.documentElement.lang.startsWith('zh') ? '点击咨询 · 拖动调整位置 · 方向键移动' : 'Click to chat · Drag or use arrow keys to move';
+    launcher.title = mobile.matches ? text('launcher') : document.documentElement.lang.startsWith('zh') ? '点击咨询 · 拖动调整位置 · 方向键移动' : 'Click to chat · Drag or use arrow keys to move';
     launcher.style.setProperty('--support-expanded-width', Math.ceil(launcher.querySelector('span').scrollWidth + 64) + 'px');
     $('support-close').setAttribute('aria-label', document.documentElement.lang.startsWith('zh') ? '关闭对话' : 'Close chat');
     panel.querySelector('.support-topics').setAttribute('aria-label', document.documentElement.lang.startsWith('zh') ? '咨询主题' : 'Conversation topics');

@@ -53,3 +53,12 @@ class AccountPageTests(TestCase):
                         self.assertRedirects(response, '/app/', fetch_redirect_response=False)
                     else:
                         self.assertContains(response, 'data-login-target="/app/"')
+
+    def test_registration_keeps_only_supported_inquiry_destinations(self):
+        for target, expected in [('/app/?product=42#inquiry-new', '/app/?product=42#inquiry-new'),
+                                 ('https://elsewhere.example/app/', '/app/'),
+                                 ('/app/api/accounts/', '/app/')]:
+            response = self.client.get('/app/register/', {'next': target})
+            self.assertContains(response, f'data-login-target="{expected}"')
+        response = self.client.get('/app/login/', {'next': '/app/?product=42#inquiry-new'})
+        self.assertContains(response, '/app/register/?next=/app/%3Fproduct%3D42%23inquiry-new')

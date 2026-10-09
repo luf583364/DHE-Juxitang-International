@@ -47,7 +47,7 @@
         <button class="primary" type="submit"><span data-en="{% if mode == 'login' %}Sign in{% else %}Save password{% endif %}" data-zh="{% if mode == 'login' %}登录{% else %}保存密码{% endif %}">{% if mode == 'login' %}Sign in{% else %}Save password{% endif %}</span><span aria-hidden="true">↗</span></button>
       </form>
       <a id="return-login" href="/app/login/" {% if mode == 'login' %}hidden{% endif %} data-en="Return to sign in →" data-zh="返回登录 →">Return to sign in →</a>
-      {% if mode == 'login' %}<div class="registration-entry"><strong data-en="New to OECN?" data-zh="首次使用 OECN？">New to OECN?</strong><a href="/app/register/" data-en="Create a company account ↗" data-zh="注册企业账号 ↗">Create a company account ↗</a><p data-en="One company profile, connected to every order." data-zh="完善一份企业资料，关联每一笔合作。">One company profile, connected to every order.</p></div>{% endif %}
+      {% if mode == 'login' %}<div class="registration-entry"><strong data-en="New to OECN?" data-zh="首次使用 OECN？">New to OECN?</strong><a href="/app/register/{% if login_target != '/app/' %}?next={{ login_target|urlencode }}{% endif %}" data-en="Create a company account ↗" data-zh="注册企业账号 ↗">Create a company account ↗</a><p data-en="One company profile, connected to every order." data-zh="完善一份企业资料，关联每一笔合作。">One company profile, connected to every order.</p></div>{% endif %}
       <p class="help" data-en="Forgot your password? Contact your administrator for a reset invitation." data-zh="忘记密码？请联系管理员获取密码重置邀请。">Forgot your password? Contact your administrator for a reset invitation.</p>
     </section>
   </main>

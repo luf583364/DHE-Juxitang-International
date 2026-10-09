@@ -147,7 +147,7 @@ function attentionItems(queries, orders, companies=[]) {
 function attentionMarkup(items) {
   const pending=items.filter(item=>item.count>0);
   const total=pending.reduce((sum,item)=>sum+item.count,0);
-  return `<div class="attention-heading"><div><div class="eyebrow">${t('ACTION QUEUE','待处理事项')}</div><h2>${total?t(`${total} items need action`,`${total} 项业务等待处理`):t('Everything is up to date','当前没有待处理事项')}</h2><p>${total?t('Choose a task below to open the record and continue.','选择下方事项，直接进入对应业务继续处理。'):t('Unread notifications are separate from pending business actions.','未读通知与待处理业务分别统计。')}</p></div><strong class="attention-total" aria-label="${esc(t(`${total} pending actions`,`${total} 项待处理`))}">${total}</strong></div>${total?`<div class="attention-links">${pending.map(item=>`<a class="has-pending" href="${item.href}">${icon(item.icon)}<span>${esc(item.label)}</span><strong>${item.count}</strong><span aria-hidden="true">↗</span></a>`).join('')}</div>`:''}`;
+  return `<div class="attention-heading"><div><div class="eyebrow">${t('ACTION QUEUE','待处理事项')}</div><h2 data-admin-review-heading>${total?t(`${total} items need action`,`${total} 项业务等待处理`):t('Everything is up to date','当前没有待处理事项')}</h2><p>${total?t('Choose a task below to open the record and continue.','选择下方事项，直接进入对应业务继续处理。'):t('Unread notifications are separate from pending business actions.','未读通知与待处理业务分别统计。')}</p></div><strong class="attention-total" aria-label="${esc(t(`${total} pending actions`,`${total} 项待处理`))}">${total}</strong></div>${total?`<div class="attention-links">${pending.map(item=>`<a class="has-pending" href="${item.href}">${icon(item.icon)}<span>${esc(item.label)}</span><strong>${item.count}</strong><span aria-hidden="true">↗</span></a>`).join('')}</div>`:''}`;
 }
 function setNavCount(key,attribute,count,labelEn,labelZh,href) {
   const link=document.querySelector(`#navigation [data-nav="${key}"]`),badge=link?.querySelector(`[${attribute}]`);
@@ -182,7 +182,7 @@ async function unread() {
     actionLink.setAttribute('aria-label',t(`${total} pending actions`,`${total} 项待处理`));
     setNavCount('overview','data-overview-count',total,'Overview','工作概览','#overview');
     const alert=document.querySelector('#pending-alert'),first=items.find(item=>item.count>0);
-    alert.hidden=!total;
+    alert.hidden=!total || currentRoute==='overview';
     if(first){
       const signature=items.map(item=>item.count+':'+item.href).join('|');
       if(alert.dataset.signature!==signature){
@@ -215,13 +215,6 @@ async function unread() {
       }
       if(user.role==='admin'){
         const reviewCount=items[0].count;
-        const heading=root.querySelector('[data-admin-review-heading]');
-        if(heading)heading.textContent=total?t(`${total} business actions need attention.`,`${total} 项业务等待处理。`):t('No business actions are waiting.','当前没有待处理业务。');
-        const reviewLink=root.querySelector('[data-admin-review-link]');
-        if(reviewLink){
-          reviewLink.href=first?.href||'#company';
-          reviewLink.firstChild.textContent=total?t('Handle first task ','处理首项待办 '):t('View companies ','查看企业 ');
-        }
         const reviewMetric=root.querySelector('.stats .stat:first-child strong');
         if(reviewMetric)reviewMetric.textContent=String(reviewCount);
         const reviewCommand=root.querySelector('.command-list>a:first-child b');
@@ -239,8 +232,7 @@ async function overview(tasksOnly=false) {
   const customer = user.role === 'customer', company = companies.companies[0];
   if(customer)return renderBuyerOverview({root,queries,orders,company,tasksOnly});
   const metrics = [[t('Inquiries','询价'),queries.length,'inquiries'],[t('Awaiting contract','待合同确认'),orders.filter(o=>o.status==='pending_contract').length,'orders'],[t('In execution','执行中'),orders.filter(o=>o.status==='executing').length,'execution'],[customer?t('Company status','企业状态'):t('Assigned companies','已分配企业'),customer?(company?state(company.verification_status):'—'):companies.companies.length,'company']];
-  root.innerHTML = head(customer ? 'Good to have you back.' : 'Keep every customer moving.', customer ? '欢迎回来，采购工作从这里继续。' : '让每个客户，都有清晰的下一步。', customer ? 'Track verification, inquiries, quotations and contracts from one calm workspace.' : 'Your assigned companies, inquiries and orders — in one operational view.', customer ? '企业认证、询价、报价与合同，集中在一个清晰的工作台。' : '集中查看已分配企业、询价与订单。') +
-    `<section class="workspace-welcome"><div><div class="eyebrow">${customer?t('NEXT ACTION','下一步'):t('TODAY\'S PORTFOLIO','今日客户')}</div><h2>${customer?t('Start with a material, finish with a traceable order.','从选材料开始，到可追溯的订单。'):t('Prioritize the requests that need your response.','优先处理等待响应的客户需求。')}</h2><p>${customer?t('One inquiry corresponds to one grade. All quotation and contract versions remain visible.','一张询价对应一个型号，报价与合同版本全程留痕。'):t('Only customers assigned to you appear here.','此处仅展示分配给你的客户。')}</p></div><a class="primary-action" href="${customer?'#inquiry-new':'#inquiries'}">${customer?t('Create an inquiry','创建询价'):t('Review inquiries','处理询价')} <span>↗</span></a></section>`+
+  root.innerHTML = head('Work overview','工作概览', customer ? 'Track verification, inquiries, quotations and contracts from one calm workspace.' : 'Your assigned companies, inquiries and orders — in one operational view.', customer ? '企业认证、询价、报价与合同，集中在一个清晰的工作台。' : '集中查看已分配企业、询价与订单。') +
     `<section class="attention-panel ${attentionItems(queries,orders).some(item=>item.count)?'has-pending':''}" id="attention-panel" aria-live="polite">${attentionMarkup(attentionItems(queries,orders))}</section>`+
     `<div id="quote-queue-live">${quoteQueue(queries)}</div>`+
     metricCards(metrics)+
@@ -270,10 +262,8 @@ async function adminOverview({queries,orders,companies}) {
   const activeProducts = products.products.filter(item=>item.is_active).length;
   const initialActions=attentionItems(queries,orders,companies);
   const initialTotal=initialActions.reduce((sum,item)=>sum+item.count,0);
-  const firstAction=initialActions.find(item=>item.count>0);
   const reviewHref=pending?'#company?status=pending':'#company';
-  root.innerHTML = head('Control the system without losing the business context.','把系统治理，放回真实业务现场。','Review companies, accounts, products and records from one accountable workspace.','企业审核、账号、产品与操作记录，在同一套可追溯工作台中管理。')+
-    `<section class="workspace-welcome admin-welcome"><div><div class="eyebrow">${t('ADMIN COMMAND CENTRE','管理控制台')}</div><h2 data-admin-review-heading>${initialTotal?t(`${initialTotal} business actions need attention.`,`${initialTotal} 项业务等待处理。`):t('No business actions are waiting.','当前没有待处理业务。')}</h2><p>${t('Business data remains separated by role; every critical operation leaves a record.','业务数据按角色隔离，关键操作全部留痕。')}</p></div><a class="primary-action" data-admin-review-link href="${firstAction?.href||'#company'}">${initialTotal?t('Handle first task','处理首项待办'):t('View companies','查看企业')} <span>↗</span></a></section>`+
+  root.innerHTML = head('Work overview','工作概览','Review companies, accounts, products and records from one accountable workspace.','企业审核、账号、产品与操作记录，在同一套可追溯工作台中管理。')+
     `<section class="attention-panel ${initialTotal?'has-pending':''}" id="attention-panel" aria-live="polite">${attentionMarkup(initialActions)}</section>`+
     `<div id="quote-queue-live">${quoteQueue(queries)}</div>`+
     metricCards([[t('Pending reviews','待企业审核'),pending,'company'],[t('Active accounts','启用账号'),accounts.users.filter(item=>item.is_active).length,'users'],[t('Active products','上架产品'),activeProducts,'products'],[t('Open invitations','有效邀请'),openInvites,'mail']])+
@@ -337,6 +327,7 @@ async function render() {
   const [route,queryString='']=fullRoute.split('?'),routeParams=new URLSearchParams(queryString);
   const routeChanged = currentRoute !== fullRoute;
   currentRoute = fullRoute; navigation();
+  document.querySelector('#pending-alert').hidden = route === 'overview' || !Number(document.querySelector('#attention-count').textContent);
   document.querySelectorAll('#navigation [aria-current]').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current');});
   const activeKey = route==='order-new' ? 'order-new' : route.startsWith('inquiry') ? 'inquiries' : route.startsWith('order') ? 'orders' : route.startsWith('company') ? 'company' : route.startsWith('admin-product') ? 'admin-products' : route;
   const selected=document.querySelector(`[data-nav="${CSS.escape(activeKey)}"]`);

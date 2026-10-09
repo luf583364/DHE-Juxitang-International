@@ -398,3 +398,27 @@ html[lang="zh-CN"] .sales-home em { font-style: normal; }
   .sales-footer-legal { display:grid; grid-template-columns:1fr; margin-top:34px; }
   .sales-footer-legal span:last-child { text-align:left; }
 }
+
+.inquiry-dialog-register { display:flex; align-items:center; justify-content:center; min-height:48px; margin-top:12px; padding:10px 14px; border:1px solid #b9c1b4; color:#314a38; font-size:13px; text-align:center; }
+.inquiry-dialog-register:hover { background:#eaece3; }
+.sales-contact-details address,.sales-contact-details p,.sales-footer-links,.sales-footer-legal,.inquiry-dialog-foot,.grade-footnote { font-size:clamp(12px,.65vw,24px); line-height:1.8; }
+@media(max-width:600px) {
+ .family-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ .family-card { padding:18px 16px; min-height:160px; }
+ .family-card-copy { padding-top:24px; }
+ .family-card h3 { font-size:23px; margin-bottom:14px; }
+ .family-art,.family-arrow,.family-card p,.family-models,.family-card .material-image-note { display:none; }
+ .family-card .sales-text-link { font-size:12px; gap:12px; }
+ .grade-index { margin-top:28px; }
+ .grade-layout { gap:24px; }
+ .grade-layout > .grade-preview { order:2; padding:20px; }
+ .grade-preview-art { display:none; }
+ .grade-preview h3 { font-size:28px; }
+ .grade-preview-note { font-size:12px; line-height:1.7; }
+ .grade-select { padding:18px 8px; }
+ .grade-select strong { font-size:26px; }
+ .grade-select small,.grade-quote { font-size:13px; }
+ .process-steps p,.sales-selection > div > p:not(.sales-eyebrow) { font-size:14px; }
+ .sales-contact-intro p { font-size:14px; }
+ .sales-footer { padding-bottom:32px; }
+}

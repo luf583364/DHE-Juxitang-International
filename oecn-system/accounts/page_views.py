@@ -45,4 +45,4 @@ def password_page(request):
 def register_page(request):
     if request.user.is_authenticated:
         return redirect('/app/')
-    return render(request,'accounts/register.html')
+    return render(request, 'accounts/register.html', {'login_target': login_target(request)})

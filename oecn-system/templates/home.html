@@ -62,7 +62,7 @@
 
       <section class="sales-process reveal" id="purchase-process">
         <div class="sales-section-heading"><div><p class="sales-eyebrow" data-zh="03 / 开始采购">03 / START A CONVERSATION</p><h2><span data-zh="下一步，">Your next step.</span><br><em data-zh="让需求更具体。">A better-informed quote.</em></h2></div><a class="sales-button gold" data-inquiry-link href="/app/#inquiry-new"><span data-zh="准备采购询价">Prepare your inquiry</span><i>↗</i></a></div>
-        <div class="process-steps"><article><span>01</span><h3 data-zh="选择材料">Choose a material</h3><p data-zh="无需登录即可浏览型号。选定材料后，点击询价进入工作台。">Browse grades without signing in. Select a material, then request a quote to continue in the workspace.</p></article><article><span>02</span><h3 data-zh="登录并提交询价">Sign in and submit</h3><p data-zh="使用受邀企业账户登录，填写数量、目的地与交期，直接提交给负责销售。">Sign in with your invited company account, add quantity, destination and timing, then submit directly to your sales contact.</p></article><article><span>03</span><h3 data-zh="在工作台接收报价">Receive your quotation</h3><p data-zh="销售在工作台回复报价，确认后转为订单。邮件仅用于提醒，无需另发询价邮件。">Sales replies with a quotation in your workspace. Accept it to create an order; email is only a notification.</p></article></div>
+        <div class="process-steps"><article><span>01</span><h3 data-zh="选择材料">Choose a material</h3><p data-zh="无需登录即可浏览型号。选定材料后，点击询价进入工作台。">Browse grades without signing in. Select a material, then request a quote to continue in the workspace.</p></article><article><span>02</span><h3 data-zh="登录并提交询价">Sign in and submit</h3><p data-zh="注册或登录企业账户，填写数量、目的地与交期，直接提交给负责销售。">Create or sign in to your company account, add quantity, destination and timing, then submit directly to your sales contact.</p></article><article><span>03</span><h3 data-zh="在工作台接收报价">Receive your quotation</h3><p data-zh="销售在工作台回复报价，确认后转为订单。邮件仅用于提醒，无需另发询价邮件。">Sales replies with a quotation in your workspace. Accept it to create an order; email is only a notification.</p></article></div>
       </section>
       <section class="sales-contact reveal" id="contact" aria-labelledby="contact-title">
         <div class="sales-contact-heading"><div><p class="sales-eyebrow" data-zh="04 / 联系我们">04 / CONTACT US</p><h2 id="contact-title"><span data-zh="让业务沟通，">Business conversations,</span><br><em data-zh="更直接。">made direct.</em></h2></div><div class="sales-contact-intro"><p data-zh="材料选型、采购条件或订单进度，都可以直接联系我们的业务团队。">Talk to our business team about material selection, purchasing terms or an existing order.</p><button class="sales-button gold magnetic" id="sales-contact-open" type="button"><span data-zh="在线留言">Start a conversation</span><i>↗</i></button></div></div>
@@ -79,7 +79,7 @@
           <nav class="sales-footer-links" aria-label="Business"><strong data-zh="业务">Business</strong><a href="#contact" data-zh="联系我们">Contact us</a><a data-workspace-link href="/app/" data-zh="业务工作台">Business workspace</a></nav>
           <a href="#top" class="sales-back-top" aria-label="Back to top"><span data-zh="返回顶部">Back to top</span><i>↑</i></a>
         </div>
-        <div class="sales-footer-legal"><span data-zh="东方能源 版权所有 © 2026">© 2026 Oriental Energy. All rights reserved.</span><span>苏ICP备2024070004号-4</span><span data-zh="仅受邀企业账号可办理业务">Invited business accounts only</span></div>
+        <div class="sales-footer-legal"><span data-zh="东方能源 版权所有 © 2026">© 2026 Oriental Energy. All rights reserved.</span><span>苏ICP备2024070004号-4</span><span data-zh="企业账户 · 交易前完成认证">Company accounts · Verification before purchase</span></div>
       </footer>
     </section>
 
@@ -95,9 +95,10 @@
       <p id="inquiry-dialog-intro"></p>
       <div id="inquiry-dialog-saved" class="inquiry-dialog-saved"><span aria-hidden="true">✓</span><span data-zh="已选型号会保留，登录后无需重新查找。">Your selected grade will be kept after sign-in.</span></div>
       <a id="inquiry-dialog-login" class="inquiry-dialog-login" href="/app/login/"><span data-zh="登录并继续询价">Sign in and continue</span><i aria-hidden="true">↗</i></a>
+      <a id="inquiry-dialog-register" class="inquiry-dialog-register" href="/app/register/" data-zh="首次使用？注册企业账号 ↗">New to OECN? Create a company account ↗</a>
       <button id="inquiry-dialog-browse" class="inquiry-dialog-browse" type="button" data-zh="继续浏览产品">Continue browsing</button>
     </div>
-    <p class="inquiry-dialog-foot" data-zh="尚无受邀账户？请联系试运行管理员获取邀请。">No invited account? Ask your trial administrator for an invitation.</p>
+    <p class="inquiry-dialog-foot" data-zh="注册成功后返回登录，已选型号会保留；企业资料可在工作台完善。">After registration, sign in with your selected grade saved. Complete company verification in your workspace.</p>
   </dialog>
   {% include 'support.html' %}
   <script src="/static/catalog/sales.js" defer></script>
