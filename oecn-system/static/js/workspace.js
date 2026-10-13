@@ -81,10 +81,14 @@ function initials(value) {
 function setIdentity(companies = identityCompanies) {
   identityCompanies=companies;
   const customer = user.role === 'customer';
-  const name = customer ? (companies === null ? t('Loading company…','正在加载企业…') : companies[0]?.name || t('Company not linked','尚未关联企业')) : user.role === 'admin' ? t('OECN administration','OECN 管理中心') : t('Assigned customer portfolio','已分配客户组合');
-  document.querySelector('#organization-name').textContent = name;
-  document.querySelector('#organization-initials').textContent = initials(name);
-  document.querySelector('#role-label').textContent = user.role === 'admin' ? t('Administration','管理后台') : user.role === 'sales' ? t('Sales workspace','销售工作台') : t('Company workspace','企业采购空间');
+  const name = customer ? t('Company purchasing space','企业采购空间') : user.role === 'admin' ? t('OECN administration','OECN 管理中心') : t('Assigned customer portfolio','已分配客户组合');
+  const organizationName = document.querySelector('#organization-name');
+  organizationName.textContent = name;
+  organizationName.title = name;
+  const avatar = document.querySelector('#organization-initials');
+  avatar.className = `organization-avatar is-role-icon is-${user.role}`;
+  avatar.innerHTML = icon(customer ? 'organization' : user.role === 'admin' ? 'settings' : 'users');
+  document.querySelector('#role-label').textContent = user.role === 'admin' ? t('Administration','管理后台') : user.role === 'sales' ? t('Sales workspace','销售工作台') : companies === null ? t('Loading company...','正在加载企业…') : companies.length ? t('Company account','企业账户') : t('Company not linked','尚未关联企业');
 }
 function navigation() {
   const key = `${user.role}:${lang()}`;

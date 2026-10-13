@@ -17,6 +17,7 @@ from django.test import LiveServerTestCase, override_settings
 from playwright.sync_api import sync_playwright, expect
 
 from tests.factories import account_case
+from tests.e2e import test_buyer_flow as buyer_flow
 
 
 OUTPUT = Path(__file__).resolve().parents[2] / 'stage-report-2026-09-09'
@@ -115,7 +116,7 @@ class StageReportJourneyTests(LiveServerTestCase):
     def new_page(self):
         context = self.browser.new_context(viewport={'width': 1920, 'height': 1080},
                                            locale='zh-CN', timezone_id='Asia/Shanghai')
-        context.add_init_script('localStorage.setItem("oecn-language", "zh")')
+        context.add_init_script(f'if(location.origin === {json.dumps(self.live_server_url)} && window.localStorage) localStorage.setItem("oecn-language", "zh")')
         page = context.new_page()
         page.on('pageerror', lambda error: self.errors.append(str(error)))
         page.on('dialog', lambda dialog: dialog.accept())
@@ -135,14 +136,7 @@ class StageReportJourneyTests(LiveServerTestCase):
         self.sign_in(page, email)
         return page
 
-    def route(self, page, route, selector='h1'):
-        target = self.live_server_url + '/app/#' + route
-        if page.url == target:
-            page.reload()
-        else:
-            page.goto(target)
-        page.locator('#content').locator(selector).first.wait_for()
-        page.wait_for_function('document.querySelector("#content").getAttribute("aria-busy") !== "true"')
+    route = buyer_flow.BuyerJourneyTests.route
 
     def saved(self, page, text):
         expect(page.locator('#global-message')).to_have_text(text)
@@ -155,12 +149,13 @@ class StageReportJourneyTests(LiveServerTestCase):
         grade = buyer.locator('.grade-row[data-code="PPH Y40"] .grade-quote')
         self.screenshot(buyer, '02-public-product-entry.png', '访客', '选择 PPH Y40，点击获取报价', '.grade-row[data-code="PPH Y40"]')
         grade.click()
+        buyer.locator('#inquiry-dialog-login').click()
         buyer.wait_for_url('**/app/login/**')
         self.screenshot(buyer, '03-login-required.png', '访客', '未登录询价进入账号登录；查询参数保留产品与询价目标')
         self.record('官网选择牌号后要求登录', '访客', 'PASS', path=buyer.url.replace(self.live_server_url, ''))
         self.sign_in(buyer, self.case.customer.email)
         expect(buyer.locator('#inquiry-form')).to_be_visible()
-        expect(buyer.locator('#organization-name')).to_have_text(self.case.company.name)
+        expect(buyer.locator('#organization-name')).to_have_text('企业采购空间')
         product_id = buyer.locator('#inquiry-form [name=product_id]').input_value()
         selected = buyer.request.get(self.live_server_url + '/app/api/products/').json()['products']
         self.assertEqual(next(p['model'] for p in selected if str(p['id']) == product_id), 'PPH Y40')
@@ -171,7 +166,7 @@ class StageReportJourneyTests(LiveServerTestCase):
         for name, value in values.items():
             buyer.locator(f'#inquiry-form [name={name}]').fill(value)
         self.screenshot(buyer, '04-buyer-inquiry-form.png', '客户', '牌号自动带入，填写 25,000 kg 与交付、付款需求')
-        buyer.locator('#inquiry-form button[type=submit]').click()
+        buyer.locator('button[form=inquiry-form]').click()
         buyer.locator('#submit-inquiry').wait_for()
         inquiry_id = int(buyer.url.split('#inquiry-')[1])
         buyer.locator('#submit-inquiry').click()
@@ -230,7 +225,7 @@ class StageReportJourneyTests(LiveServerTestCase):
         sales.locator('#quote-form [name=tax_status]').select_option('included')
         sales.locator('#quote-form [name=fees_final]').check()
         self.screenshot(sales, '10-sales-quotation-draft.png', '销售', '形成完整商业报价，25,000 kg × CNY 8.20，费用已明确', '#quote-form')
-        sales.locator('#quote-form button[type=submit]').click()
+        sales.locator('button[form=quote-form]').click()
         sales.locator('.publish-quote').wait_for()
         sales.locator('.publish-quote').click()
         self.saved(sales, '报价已发布给客户。')
@@ -261,19 +256,19 @@ class StageReportJourneyTests(LiveServerTestCase):
         self.assertTrue(response.body().startswith(b'%PDF-'))
         buyer.locator('#confirm-contract [name=acknowledge]').check()
         self.screenshot(buyer, '14-buyer-contract-confirmation.png', '客户', '受权限保护的合同文件可下载，客户仅确认指定合同 v1', '#confirm-contract')
-        buyer.locator('#confirm-contract button').click()
+        buyer.locator('button[form=confirm-contract]').click()
         self.saved(buyer, '已确认此合同版本，待销售或管理员核对后执行。')
         self.record('演示合同上传、客户下载与指定版本确认', '管理员/客户', 'PASS', contract_version=1,
                     contract_id=contract['id'], system_generates_pdf=False, electronic_signature=False)
         self.route(admin, 'orders')
         pending_row = admin.locator(f'tr:has(a[href="#order-{order_id}"])')
         expect(pending_row.locator('.badge')).to_have_text('待执行核对')
-        expect(pending_row).to_contain_text('销售或管理员核对')
+        expect(pending_row).to_contain_text('执行前核对')
         self.route(admin, f'order-{order_id}', '#execute-order')
         expect(admin.locator('#execute-order').locator('..').locator('h2')).to_have_text('执行前核对')
         admin.locator('#execute-order [name=acknowledge]').check()
         self.screenshot(admin, '15-admin-execution-review.png', '管理员', '管理员在执行前核对合同版本与商业条款', '#execute-order')
-        admin.locator('#execute-order button').click()
+        admin.locator('button[form=execute-order]').click()
         self.saved(admin, '订单已标记为执行中。')
         self.route(admin, 'orders')
         self.screenshot(admin, '16-admin-order-executing.png', '管理员', '核对后订单进入执行中，管理端订单中心显示最终金额和状态')

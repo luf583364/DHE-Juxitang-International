@@ -5,21 +5,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>OECN · Account</title>
   <link rel="stylesheet" href="{% static 'css/auth.css' %}">
-  {% if mode == 'login' %}<link rel="stylesheet" href="{% static 'css/auth-design.css' %}">{% endif %}
+  <link rel="stylesheet" href="{% static 'css/auth-design.css' %}">
   <script src="{% static 'js/auth.js' %}" defer></script>
 </head>
-<body class="{% if mode == 'login' %}auth-designed auth-login{% endif %}" data-auth-mode="{{ mode }}" data-login-target="{{ login_target|default:'/app/' }}">
-  <header><a class="brand" href="/" aria-label="OECN home"><img class="brand-mark" src="{% static 'assets/dhe-brand-seal-sidebar.png' %}" alt="" width="44" height="44"><span>OECN<small>ORIENTAL MATERIALS</small></span></a><nav aria-label="Language"><a class="home-link" href="/" data-en="Back to website ↗" data-zh="返回官网 ↗">Back to website ↗</a><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></nav></header>
+<body class="auth-designed auth-{{ mode }}" data-auth-mode="{{ mode }}" data-login-target="{{ login_target|default:'/app/' }}">
+  <header><a class="brand" href="/"><img class="brand-mark" src="{% static 'assets/dhe-brand-seal-sidebar.png' %}" alt="" width="44" height="44"><span>OECN<small>ORIENTAL MATERIALS</small></span></a><nav aria-label="Language"><a class="home-link" href="/" data-en="Back to website ↗" data-zh="返回官网 ↗">Back to website ↗</a><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></nav></header>
   <main>
-    {% if mode == 'login' %}{% include 'accounts/brand-panel.html' with entry='login' %}{% else %}
-    <section class="introduction" aria-label="OECN workspace">
-      <p class="eyebrow">OECN / PRIVATE WORKSPACE</p>
-      <h1><span data-en="The next step." data-zh="让合作，">The next step.</span><em data-en="Made clear." data-zh="清晰向前。">Made clear.</em></h1>
-      <p class="intro-text" data-en="From your first material inquiry to a confirmed order. One shared place for your company and your sales contact." data-zh="从材料询价，到订单确认。在一个工作空间里，与企业同事和销售共同推进。">From your first material inquiry to a confirmed order. One shared place for your company and your sales contact.</p>
-      <div class="material-labels"><span>01 / POLYPROPYLENE</span><span>02 / CARBON FIBER</span></div>
-      <p class="trial-note" data-en="Internal trial · Test data only" data-zh="内部试运行 · 仅使用测试数据">Internal trial · Test data only</p>
-    </section>
-    {% endif %}
+    {% include 'accounts/brand-panel.html' with entry=mode %}
     <section class="account-panel" aria-labelledby="form-title">
       <p class="eyebrow" data-en="YOUR ACCOUNT" data-zh="你的账户">YOUR ACCOUNT</p>
       {% if mode == 'login' %}
@@ -38,16 +30,16 @@
         {% else %}
         <label><span data-en="Current password" data-zh="当前密码">Current password</span><input type="password" name="old_password" autocomplete="current-password" required maxlength="128"></label>
         {% endif %}
-        <label><span data-en="{% if mode == 'login' %}Password{% else %}New password{% endif %}" data-zh="{% if mode == 'login' %}密码{% else %}新密码{% endif %}">{% if mode == 'login' %}Password{% else %}New password{% endif %}</span><input type="password" name="password" autocomplete="{% if mode == 'login' %}current-password{% else %}new-password{% endif %}" required maxlength="128" {% if mode != 'login' %}minlength="12" aria-describedby="password-hint"{% endif %}></label>
+        <label><span data-en="{% if mode == 'login' %}Password{% else %}New password{% endif %}" data-zh="{% if mode == 'login' %}密码{% else %}新密码{% endif %}">{% if mode == 'login' %}Password{% else %}New password{% endif %}</span><input type="password" name="password" autocomplete="{% if mode == 'login' %}current-password{% else %}new-password{% endif %}" required maxlength="128" {% if mode != 'login' %}minlength="8" aria-describedby="password-hint"{% endif %}></label>
         {% if mode != 'login' %}
-        <small id="password-hint" data-en="At least 12 characters. Avoid common passwords and personal information." data-zh="至少 12 位，避免常见密码及个人信息。">At least 12 characters. Avoid common passwords and personal information.</small>
-        <label><span data-en="Confirm new password" data-zh="确认新密码">Confirm new password</span><input type="password" name="confirmation" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+        <small id="password-hint" data-en="At least 8 characters. Avoid common passwords and numbers-only passwords." data-zh="至少 8 位，请勿使用常见密码或纯数字。">At least 8 characters. Avoid common passwords and numbers-only passwords.</small>
+        <label><span data-en="Confirm new password" data-zh="确认新密码">Confirm new password</span><input type="password" name="confirmation" autocomplete="new-password" required minlength="8" maxlength="128"></label>
         {% endif %}
         <p id="account-status" role="status" aria-live="polite" tabindex="-1"></p>
         <button class="primary" type="submit"><span data-en="{% if mode == 'login' %}Sign in{% else %}Save password{% endif %}" data-zh="{% if mode == 'login' %}登录{% else %}保存密码{% endif %}">{% if mode == 'login' %}Sign in{% else %}Save password{% endif %}</span><span aria-hidden="true">↗</span></button>
       </form>
       <a id="return-login" href="/app/login/" {% if mode == 'login' %}hidden{% endif %} data-en="Return to sign in →" data-zh="返回登录 →">Return to sign in →</a>
-      {% if mode == 'login' %}<div class="registration-entry"><strong data-en="New to OECN?" data-zh="首次使用 OECN？">New to OECN?</strong><a href="/app/register/{% if login_target != '/app/' %}?next={{ login_target|urlencode }}{% endif %}" data-en="Create a company account ↗" data-zh="注册企业账号 ↗">Create a company account ↗</a><p data-en="One company profile, connected to every order." data-zh="完善一份企业资料，关联每一笔合作。">One company profile, connected to every order.</p></div>{% endif %}
+      {% if mode == 'login' %}<div class="registration-entry">{% if registration_enabled %}<strong data-en="New to OECN?" data-zh="首次使用 OECN？">New to OECN?</strong><a href="/app/register/{% if login_target != '/app/' %}?next={{ login_target|urlencode }}{% endif %}" data-en="Create a company account ↗" data-zh="注册企业账号 ↗">Create a company account ↗</a><p data-en="One company profile, connected to every order." data-zh="完善一份企业资料，关联每一笔合作。">One company profile, connected to every order.</p>{% else %}<p data-en="Self-registration is temporarily unavailable. Contact your administrator for an account." data-zh="自助注册暂时关闭，请联系管理员开通账号。">Self-registration is temporarily unavailable. Contact your administrator for an account.</p>{% endif %}</div>{% endif %}
       <p class="help" data-en="Forgot your password? Contact your administrator for a reset invitation." data-zh="忘记密码？请联系管理员获取密码重置邀请。">Forgot your password? Contact your administrator for a reset invitation.</p>
     </section>
   </main>

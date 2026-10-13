@@ -34,6 +34,24 @@ class InvitationTests(TestCase):
         with self.assertRaises(ValidationError):
             accept_invitation(token=token, email=user.email, password=self.password)
 
+    def test_eight_character_personal_password_across_account_flows(self):
+        from accounts.registration import validate_registration
+        invite, token = self.invite(email='lufteam8@example.test')
+        for password, code in [('Desk-77', 'password_too_short'),
+                               ('password', 'password_too_common'),
+                               ('94627183', 'password_entirely_numeric')]:
+            with self.subTest(password=password), self.assertRaises(ValidationError) as error:
+                accept_invitation(token=token, email=invite.email, password=password)
+            self.assertIn(code, [item.code for item in error.exception.error_list])
+        user = accept_invitation(token=token, email=invite.email, password='lufteam8')
+        self.assertTrue(user.check_password('lufteam8'))
+        changed = change_password(actor=user, old_password='lufteam8', new_password='lufteam9')
+        self.assertTrue(changed.check_password('lufteam9'))
+        data = {'email': invite.email, 'code': '123456', 'password': 'lufteam8', 'confirmation': 'lufteam8',
+                'full_name': 'lufteam8', 'country': 'Singapore', 'mobile': '+65 555 0100',
+                'company_name': 'Test Company', 'company_address': 'Test Road'}
+        self.assertEqual(validate_registration(data), invite.email)
+
     def test_expired_revoked_wrong_email_and_weak_password(self):
         for mode in ['expired', 'revoked', 'wrong_email', 'weak_password']:
             with self.subTest(mode=mode):

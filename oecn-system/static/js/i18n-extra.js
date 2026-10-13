@@ -359,8 +359,8 @@ export const extraErrors = {
     "此项不能留空。"
   ],
   "password_too_short": [
-    "Use at least 12 characters for your password.",
-    "密码至少需要 12 位。"
+    "Use at least 8 characters for your password.",
+    "密码至少需要 8 位。"
   ],
   "password_too_common": [
     "Choose a less common password.",

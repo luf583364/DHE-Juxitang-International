@@ -80,6 +80,45 @@ class RegistrationTests(TestCase):
         session['registration_captcha']={'digest':digest('ABCDE'),'expires':(timezone.now()+timedelta(minutes=5)).timestamp()}
         session.save()
 
+    @override_settings(REGISTRATION_EMAIL_MODE='disabled')
+    def test_disabled_mail_blocks_delivery_and_registration_even_with_an_existing_code(self):
+        self.set_captcha(self.client)
+        from accounts.registration import session_identity
+        identity=session_identity(self.client.get('/app/login/').wsgi_request)
+        challenge=self.challenge(identity=identity)
+        with patch('accounts.registration.EmailMessage.send') as send:
+            for path,data in [('code',{'email':'new@example.test','captcha':'ABCDE'}),('create',self.data())]:
+                response=self.client.post('/app/api/registration/'+path+'/',data,content_type='application/json')
+                self.assertEqual(response.status_code,503)
+                self.assertEqual(response.json(),{'error':'registration_disabled'})
+            send.assert_not_called()
+        with self.assertRaisesMessage(ValidationError,'registration_disabled'):
+            register_customer(data=self.data(),identity=identity)
+        challenge.refresh_from_db()
+        self.assertEqual(challenge.attempts,0)
+        self.assertIsNone(challenge.consumed_at)
+        self.assertFalse(RegistrationMail.objects.exists())
+        self.assertFalse(User.objects.exists())
+        self.assertFalse(LoginThrottle.objects.exists())
+
+    @override_settings(REGISTRATION_EMAIL_MODE='disabled')
+    def test_disabled_registration_shows_notice_and_keeps_login_and_admin_invitations(self):
+        from accounts.services import create_invitation
+        self.assertContains(self.client.get('/app/login/'),'自助注册暂时关闭')
+        self.assertNotContains(self.client.get('/app/login/'),'/app/register/')
+        self.assertRedirects(self.client.get('/app/register/'),'/app/login/')
+        target='/app/?product=123#inquiry-new'
+        response=self.client.get('/app/register/',{'next':target})
+        self.assertRedirects(response,'/app/login/?next=%2Fapp%2F%3Fproduct%3D123%23inquiry-new')
+        case=account_case()
+        _,token=create_invitation(actor=case.admin,email='invited@example.test',role='customer',company_id=case.company.pk)
+        response=self.client.post('/app/api/invitations/accept/',
+            {'token':token,'email':'invited@example.test','password':self.data()['password']},content_type='application/json')
+        self.assertEqual(response.status_code,201)
+        response=self.client.post('/app/api/login/',
+            {'email':'invited@example.test','password':self.data()['password']},content_type='application/json')
+        self.assertEqual(response.status_code,200)
+
     def test_http_code_registration_csrf_and_private_local_mail(self):
         self.assertContains(self.client.get('/app/login/'),'/app/register/')
         self.assertContains(self.client.get('/app/register/'),'registration-form')

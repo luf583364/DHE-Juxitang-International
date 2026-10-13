@@ -105,6 +105,8 @@ OECN_ACME_EMAIL=admin@example.com
 
 私有 JSON 中的 `OECN_HOST` 必须与 `.env` 相同；填写真实 SMTP 服务地址、用户名、授权码/密码和发件地址。容器路径保持样例值：
 
+暂时关闭邮件时，将 `OECN_REGISTRATION_EMAIL_MODE` 设为 `disabled`，无需填写 SMTP 字段；自助注册同时暂停，已有账号登录和管理员手工分享邀请链接不受影响。下面展示启用 SMTP 的配置；Docker 配置样例默认使用 `disabled`。
+
 ```json
 {
   "OECN_HOST": "trade.example.com",

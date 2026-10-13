@@ -61,6 +61,8 @@ def check_captcha(request, value):
 
 @endpoint('POST',public=True)
 def send_code(request):
+    if settings.REGISTRATION_EMAIL_MODE == 'disabled':
+        return JsonResponse({'error':'registration_disabled'},status=503)
     if request.user.is_authenticated:
         invalid('registration_signed_in')
     data=payload(request,('email','captcha'),('email','captcha'))
@@ -112,6 +114,8 @@ def validate_registration(data):
 
 
 def register_customer(*, data, identity):
+    if settings.REGISTRATION_EMAIL_MODE == 'disabled':
+        invalid('registration_disabled')
     email=validate_registration(data)
     expected=digest(email+':'+data['code'])
     # Failed attempts must persist even when account creation is refused.
@@ -154,6 +158,8 @@ def register_customer(*, data, identity):
 
 @endpoint('POST',public=True)
 def register(request):
+    if settings.REGISTRATION_EMAIL_MODE == 'disabled':
+        return JsonResponse({'error':'registration_disabled'},status=503)
     if request.user.is_authenticated:
         invalid('registration_signed_in')
     data=payload(request,FIELDS,FIELDS)

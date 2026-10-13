@@ -103,10 +103,6 @@ const positive={type:'number',step:'0.001',min:'0.001'};
 const fileOptions={type:'file',accept:'.pdf,.jpg,.jpeg,.png',required:true};
 function clearDirty(form){delete form.dataset.dirty;}
 function decorateCompanyPage(root,c,user){
-  if(user.role==='customer'){
-    document.querySelector('#organization-name').textContent=c.name;
-    document.querySelector('#organization-initials').textContent=c.name.trim().slice(0,2).toUpperCase();
-  }
   const checks=[...companyFields.slice(0,7).map(([name,en,zh])=>({name,label:t(en,zh)})),
     ...documentKinds.slice(0,2).map(([kind,en,zh])=>({name:`document_${kind}`,kind,label:t(en,zh)}))];
   const panels=[...root.querySelectorAll(':scope > section.panel')];

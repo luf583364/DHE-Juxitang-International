@@ -125,7 +125,7 @@ class CompanyLayoutTests(LiveServerTestCase):
         page.locator('#language-toggle').click()
         self.route(page, 'company', '#company-form')
         expect(page.locator('#content h1')).to_have_text('一次整理，清晰完善。')
-        expect(page.locator('#organization-name')).to_have_text(self.case.company.name)
+        expect(page.locator('#organization-name')).to_have_text('企业采购空间')
         expect(page.locator('.company-profile-card')).to_have_count(1)
         expect(page.locator('#company-form .profile-section')).to_have_count(3)
         expect(page.locator('#company-form .profile-section').nth(0).locator('input')).to_have_count(9)

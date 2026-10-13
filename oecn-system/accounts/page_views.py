@@ -1,5 +1,6 @@
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -27,7 +28,8 @@ def login_page(request):
         return redirect(target)
     registered_email = request.session.pop('registration_complete_email', '')
     return render(request, 'accounts/auth.html', {'mode': 'login', 'login_target': target,
-                                                  'registered_email': registered_email})
+                                                  'registered_email': registered_email,
+                                                  'registration_enabled': settings.REGISTRATION_EMAIL_MODE != 'disabled'})
 
 
 @require_GET
@@ -45,4 +47,7 @@ def password_page(request):
 def register_page(request):
     if request.user.is_authenticated:
         return redirect('/app/')
+    if settings.REGISTRATION_EMAIL_MODE == 'disabled':
+        target = login_target(request)
+        return redirect('/app/login/' + ('?' + urlencode({'next': target}) if target != '/app/' else ''))
     return render(request, 'accounts/register.html', {'login_target': login_target(request)})

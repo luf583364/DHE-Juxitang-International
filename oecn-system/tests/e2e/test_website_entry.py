@@ -65,12 +65,12 @@ class WebsiteEntryBrowserTests(LiveServerTestCase):
         self.sign_in()
         self.page.wait_for_url(self.live_server_url + target)
         expect(self.page.locator('[name=product_id]')).to_have_value(str(self.product.pk))
-        expect(self.page.locator('#organization-name')).to_have_text(self.case.company.name)
+        expect(self.page.locator('#organization-name')).to_have_text('Company purchasing space')
         # A bookmark or another tab can still carry the login URL after login.
         self.page.goto(self.live_server_url + '/app/login/?next=' + quote(target, safe=''))
         self.page.wait_for_url(self.live_server_url + target)
         expect(self.page.locator('[name=product_id]')).to_have_value(str(self.product.pk))
-        expect(self.page.locator('#organization-name')).to_have_text(self.case.company.name)
+        expect(self.page.locator('#organization-name')).to_have_text('Company purchasing space')
 
     def test_generic_inquiry_requires_login_and_continues_to_form(self):
         self.page.goto(self.live_server_url + '/')
@@ -84,7 +84,7 @@ class WebsiteEntryBrowserTests(LiveServerTestCase):
         self.sign_in()
         self.page.wait_for_url(self.live_server_url + '/app/#inquiry-new')
         expect(self.page.locator('#inquiry-form')).to_be_visible()
-        expect(self.page.locator('#organization-name')).to_have_text(self.case.company.name)
+        expect(self.page.locator('#organization-name')).to_have_text('Company purchasing space')
 
     def test_signed_in_customer_goes_directly_to_selected_inquiry(self):
         self.page.goto(self.live_server_url + '/app/login/')

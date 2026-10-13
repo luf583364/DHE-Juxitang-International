@@ -1,11 +1,11 @@
-/* Shared visual language for sign-in and public registration only. */
-.auth-designed{--ink:#253d32;--muted:#737b73;--paper:#f3f1e9;--line:#dcded3;background:var(--paper)}
+/* Shared visual language for account access and public registration. */
+.auth-designed{--ink:#253d32;--muted:#626d63;--paper:#f3f1e9;--line:#dcded3;background:var(--paper)}
 .auth-designed>header{height:92px;padding:0 max(32px,calc((100vw - 1440px)/2));border:0}
 .auth-designed .brand{font-size:24px;gap:15px}.auth-designed .brand-mark{width:43px;height:43px}
 .auth-designed>header nav{gap:8px}.auth-designed .home-link{text-decoration:none;margin-right:28px;font-size:12px;color:#59665c}
 .auth-designed>main{width:calc(100% - 64px);max-width:1440px;margin:16px auto 24px;grid-template-columns:1fr 1fr;min-height:680px;overflow:hidden;border:1px solid #dedfd4;border-radius:20px;background:#fffef9;box-shadow:0 18px 60px -40px #34483b55}
-.auth-login>main{min-height:clamp(680px,76vh,800px)}
-.auth-login .account-panel{max-width:650px}
+:is(.auth-login,.auth-join,.auth-password)>main{min-height:clamp(680px,76vh,800px)}
+:is(.auth-login,.auth-join,.auth-password) .account-panel{max-width:650px}
 .auth-story{position:relative;isolation:isolate;overflow:hidden;background:#10251c;color:#ecebdf;display:flex;flex-direction:column;min-width:0}
 .story-copy{position:relative;z-index:2;padding:52px 48px 0}
 .auth-story .eyebrow{color:#c9b886;font-size:9px;display:flex;align-items:center;gap:12px;margin:0}
@@ -21,15 +21,16 @@ html[lang=zh-CN] .auth-story h1{font-family:"Songti SC","SimSun",serif;font-size
 .story-bottom{position:relative;z-index:2;padding:8px 48px 34px}
 .story-index{display:flex;align-items:center;gap:22px;border-top:1px solid #ffffff25;padding-top:22px;font-size:8px;letter-spacing:.08em;color:#c6d0c2}.story-index b{font-size:20px;margin-left:auto;color:#cfbc8c;font-weight:400}
 .auth-designed .account-panel{width:100%;max-width:none;padding:54px clamp(32px,5vw,78px);margin:auto;min-width:0}
-.auth-designed .account-panel>.eyebrow{font-size:9px;color:#997841;letter-spacing:.16em}
+.auth-designed .account-panel>.eyebrow{font-size:9px;color:#896936;letter-spacing:.16em}
 .auth-designed h2{font:400 40px/1.15 Georgia,"Songti SC","SimSun",serif;margin:16px 0}
 html[lang=zh-CN] .auth-designed h2{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:29px;font-weight:500;letter-spacing:.02em}
 .auth-designed .form-intro{font-size:13px;line-height:1.9;margin-bottom:28px;max-width:390px}
 .auth-designed label{font-size:12px;margin:0 0 20px;color:#354b3e}
 .auth-designed label>span{margin-bottom:9px}
+.auth-designed #password-hint{margin:-10px 0 20px;color:#58685a}
 .auth-designed input{border:1px solid #d8dcd2;border-radius:8px;background:#fbfcf8;min-height:49px;padding:13px 14px;font-size:14px;transition:border-color .2s,box-shadow .2s}
 .auth-designed input:hover{border-color:#acb7a8}
-.auth-designed input:focus{outline:none;border-color:#ad9662;box-shadow:0 0 0 3px #c9b38120;background:#fffef9}
+.auth-designed input:focus{outline:none;border-color:#897043;box-shadow:0 0 0 3px #c9b38120;background:#fffef9}
 .auth-designed input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #f2f5ed inset;-webkit-text-fill-color:var(--ink)}
 .auth-designed .primary{border-radius:8px;min-height:50px;background:#254635;border-color:#254635;margin-top:22px;font-weight:600;font-size:13px;transition:background .2s,transform .2s}
 .auth-designed .primary:hover{background:#335a43;transform:translateY(-1px)}
@@ -38,9 +39,9 @@ html[lang=zh-CN] .auth-designed h2{font-family:"Microsoft YaHei","PingFang SC",s
 .auth-designed .registration-entry strong{font-size:13px;font-weight:400;color:#687568}
 .auth-designed .registration-entry a{font-size:13px;text-decoration:none;color:#895a32}
 .auth-designed .registration-entry a:hover{text-decoration:underline;text-underline-offset:4px}
-.auth-designed .registration-entry p{width:100%;font-size:11px;margin:0;color:#7a8379}
+.auth-designed .registration-entry p{width:100%;font-size:11px;margin:0;color:var(--muted)}
 .auth-designed .help{border:0;padding:0;margin:24px 0 0;font-size:11px;line-height:1.8}
-.auth-designed>footer{max-width:1440px;margin:auto;height:54px;padding:0 2px;font-size:10px;color:#7b8479;gap:20px}
+.auth-designed>footer{max-width:1440px;margin:auto;height:54px;padding:0 2px;font-size:10px;color:var(--muted);gap:20px}
 .auth-designed .account-panel{animation:account-arrive .45s ease both}
 @keyframes account-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Registration: a compact, grouped form with a material-led side panel. */

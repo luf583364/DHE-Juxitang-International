@@ -12,7 +12,7 @@
     invalid_credentials: ['Email or password is incorrect.', '邮箱或密码不正确。'],
     invitation_invalid: ['This invitation is invalid, expired or already used. Ask your administrator for a new one.', '邀请无效、已过期或已使用，请向管理员获取新邀请。'],
     too_many_attempts: ['Too many attempts. Please try again in 15 minutes.', '尝试次数过多，请 15 分钟后再试。'],
-    password_too_short: ['Use at least 12 characters.', '密码至少需要 12 位。'],
+    password_too_short: ['Use at least 8 characters.', '密码至少需要 8 位。'],
     password_too_common: ['Choose a less common password.', '请勿使用常见密码。'],
     password_too_similar: ['Avoid personal information in your password.', '请勿在密码中使用个人信息。'],
     password_entirely_numeric: ['Your password cannot consist only of numbers.', '密码不能仅包含数字。'],

@@ -12,7 +12,7 @@ const fields=[
  ['country','Country / region','国家／地区',{maxlength:100}],
  ['company_name','Company name','企业名称',{maxlength:200}],
  ['company_address','Company address','企业地址',{maxlength:500}],
- ['password','Password (at least 12 characters)','密码（至少 12 位）',{type:'password',maxlength:128}],
+ ['password','Password (at least 8 characters)','密码（至少 8 位）',{type:'password',maxlength:128}],
  ['confirmation','Confirm password','确认密码',{type:'password',maxlength:128}],
 ];
 function render(){
@@ -37,7 +37,7 @@ function render(){
  '<button class="primary" type="submit"><span id="registration-submit-label"></span><span aria-hidden="true">↗</span></button></div></div>';
  form.elements.email.autocomplete='email';
  form.elements.password.autocomplete=form.elements.confirmation.autocomplete='new-password';
- form.elements.password.minLength=form.elements.confirmation.minLength=12;
+ form.elements.password.minLength=form.elements.confirmation.minLength=8;
  form.elements.code.inputMode='numeric';
  form.elements.full_name.autocomplete='name';
  bindPhonePicker(form);
@@ -62,6 +62,7 @@ function updateCodeStep(){
   :t('First send a code. Your email code is valid for 10 minutes in this browser.','请先发送验证码；成功后在当前浏览器中于 10 分钟内完成注册。');
 }
 const messages={
+ registration_disabled:['Self-registration is temporarily unavailable. Contact your administrator for an account.','自助注册暂时关闭，请联系管理员开通账号。'],
  captcha_invalid:['Incorrect or expired image code. Please try the new image.','图片验证码错误或已过期，请输入新验证码。'],
  registration_cooldown:['Please wait 60 seconds before requesting another code.','请间隔 60 秒后重新发送验证码。'],
  registration_code_invalid:['The code is invalid or expired. Request a new code in this browser, or sign in if you already have an account.','验证码错误或已过期，请在当前浏览器重新获取；已有账号请直接登录。'],
@@ -70,7 +71,7 @@ const messages={
  registration_password_mismatch:['Passwords do not match.','两次密码输入不一致。'],
  registration_delivery_failed:['The verification email could not be sent. Please contact support or try again later.','验证码邮件暂时无法发送，请稍后重试或联系管理员。'],
  too_many_attempts:['Too many attempts. Try again in 15 minutes.','尝试次数过多，请 15 分钟后再试。'],
- password_too_short:['Use at least 12 characters.','密码至少 12 位。'],
+ password_too_short:['Use at least 8 characters.','密码至少 8 位。'],
  password_too_common:['Choose a less common password.','请勿使用常见密码。'],
  password_entirely_numeric:['Include letters in your password.','密码不能只有数字。'],
  password_too_similar:['Avoid personal information in the password.','密码请避免使用个人信息。'],

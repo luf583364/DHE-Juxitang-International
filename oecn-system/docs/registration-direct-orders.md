@@ -34,7 +34,7 @@
 
 | 变量 | 示例／说明 |
 | --- | --- |
-| OECN_REGISTRATION_EMAIL_MODE | smtp |
+| OECN_REGISTRATION_EMAIL_MODE | smtp；disabled 暂停外发邮件和自助注册；local 仅供本地试用 |
 | OECN_SMTP_HOST | smtp.example.com |
 | OECN_SMTP_PORT | 587 |
 | OECN_SMTP_USER | 服务商分配的发件账号 |
@@ -44,6 +44,8 @@
 | OECN_SMTP_SSL | 0 |
 
 使用 465 隐式 SSL 时，改为 PORT=465、TLS=0、SSL=1。TLS 和 SSL 不能同时启用。
+
+暂不接入邮件服务时，将 `OECN_REGISTRATION_EMAIL_MODE` 设为 `disabled`。此时无需 SMTP 凭据，验证码发送和自助注册接口会明确拒绝操作，登录页提示联系管理员开通账号。已有账号登录、管理员生成并手工分享邀请链接、站内业务通知继续可用；不会自动给未验证邮箱创建账号。生产环境仍禁止 `local` 固定验证码模式。恢复邮件时改回 `smtp`，补齐真实 SMTP 配置并重启。
 
 当前本地默认 OECN_REGISTRATION_EMAIL_MODE=local，不向外发送邮件。本地测试验证码固定为 111111：仍需填写图片验证码并点击“发送验证码”建立本次验证，再输入 111111。有效期、浏览器绑定和尝试次数限制照常生效。管理员测试发件箱仍可查看验证码记录；普通客户和销售无权访问该发件箱。SMTP 模式使用随机验证码，不使用固定测试码，也不保存明文验证码到本地发件箱。发送失败返回明确错误，不提示发送成功。
 

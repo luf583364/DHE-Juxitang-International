@@ -85,6 +85,8 @@ class RegistrationDirectJourneyTests(LiveServerTestCase):
         self.assertEqual(saved['fax'],'+65 5550101')
         self.assertEqual(saved['phone'],'+655550100')
         admin=self.login(self.case.admin.email)
+        # Non-loopback HTTP provides getRandomValues, but not randomUUID.
+        admin.evaluate("Object.defineProperty(crypto,'randomUUID',{value:undefined})")
         self.route(admin,f'company-{company_id}','.review-company')
         admin.locator('.review-company [name=approve]').select_option('true')
         admin.locator('.review-company button[type=submit]').click()
@@ -117,7 +119,10 @@ class RegistrationDirectJourneyTests(LiveServerTestCase):
             admin.set_viewport_size({'width':width,'height':1000})
             self.assertFalse(admin.evaluate('document.documentElement.scrollWidth>innerWidth'))
             admin.screenshot(path=str(self.output/f'direct-order-{width}.png'),full_page=True)
-        admin.locator('button[form=direct-order-form]').click()
+        with admin.expect_request('**/app/api/orders/direct/') as direct_request:
+            admin.locator('button[form=direct-order-form]').click()
+        self.assertRegex(direct_request.value.post_data_json['request_id'],
+                         r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
         expect(admin.locator('.contract-generation')).to_be_visible()
         order_id=int(admin.url.split('#order-')[1])
         saved_terms=admin.request.get(self.live_server_url+f'/app/api/orders/{order_id}/').json()['current_snapshot']['quote']['terms']

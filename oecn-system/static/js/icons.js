@@ -8,6 +8,7 @@ const paths = {
   inquiries:'<path d="M8 19H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6l-5 3v-3Z"/><path d="M14.5 7h-4a2 2 0 0 0 0 4h3a2 2 0 0 1 0 4H9.5M12 5v12"/>',
   orders:'<path d="M8 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M7 12h10M7 17h6"/>',
   company:'<path d="M10 21H4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M8 7h2m4 0h.01M8 11h2M8 15h1"/><path d="m17 11 5 2v3c0 3-2 5-5 6-3-1-5-3-5-6v-3l5-2Z"/><path d="m14.5 16 1.5 1.5 3-3"/>',
+  organization:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M2 21h20M8 9h2m4 0h2M8 13h2m4 0h2M9 21v-4h6v4"/>',
   files:'<path d="M3 10V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1"/><path d="M4 20h15a1.6 1.6 0 0 0 1.6-1.4l1.1-7.2a1.2 1.2 0 0 0-1.2-1.4H3.4a1.2 1.2 0 0 0-1.2 1.4l.6 7.2A1.6 1.6 0 0 0 4.4 20Z"/>',
   notifications:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4M12 2V1"/>',
   users:'<circle cx="9" cy="7" r="3.5"/><path d="M2.5 21v-3a6.5 6.5 0 0 1 13 0v3M16 3.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 4.8V21"/>',

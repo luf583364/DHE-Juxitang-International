@@ -54,8 +54,7 @@ DATABASES = {'default': {
 }}
 AUTH_USER_MODEL = 'accounts.User'
 AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 12}},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 8}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
@@ -105,10 +104,12 @@ LOGGING = {
 
 # Registration email: local trial outbox by default; SMTP configured only on the server.
 REGISTRATION_EMAIL_MODE = os.environ.get('OECN_REGISTRATION_EMAIL_MODE','local')
-if REGISTRATION_EMAIL_MODE not in ('local','smtp'):
-    raise RuntimeError('OECN_REGISTRATION_EMAIL_MODE must be local or smtp')
+if REGISTRATION_EMAIL_MODE not in ('local','smtp','disabled'):
+    raise RuntimeError('OECN_REGISTRATION_EMAIL_MODE must be local, smtp or disabled')
+if REGISTRATION_EMAIL_MODE == 'disabled':
+    EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
 EMAIL_HOST = os.environ.get('OECN_SMTP_HOST','')
-EMAIL_PORT = int(os.environ.get('OECN_SMTP_PORT','587'))
+EMAIL_PORT = 587 if REGISTRATION_EMAIL_MODE == 'disabled' else int(os.environ.get('OECN_SMTP_PORT','587'))
 EMAIL_HOST_USER = os.environ.get('OECN_SMTP_USER','')
 EMAIL_HOST_PASSWORD = os.environ.get('OECN_SMTP_PASSWORD','')
 EMAIL_USE_TLS = os.environ.get('OECN_SMTP_TLS','1') == '1'

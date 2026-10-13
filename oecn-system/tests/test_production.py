@@ -18,6 +18,121 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class ProductionTests(SimpleTestCase):
+    def test_disabled_email_starts_without_smtp_configuration(self):
+        with tempfile.TemporaryDirectory(prefix='oecn-no-mail-') as temporary:
+            data=Path(temporary)/'data'
+            data.mkdir()
+            (data/'secret.key').write_text('random-test-key-'*8,encoding='ascii')
+            config=Path(temporary)/'production.json'
+            values={
+                'OECN_VAR_DIR':str(data),'OECN_STATIC_ROOT':str(Path(temporary)/'public'/'static'),
+                'OECN_HOST':'172.18.0.195','OECN_LAN_ORIGIN':'http://172.18.0.195:3030',
+                'OECN_REGISTRATION_EMAIL_MODE':'disabled',
+            }
+            for smtp in ({},{'OECN_SMTP_HOST':'REPLACE_ME','OECN_SMTP_USER':'REPLACE_ME',
+                             'OECN_SMTP_PASSWORD':'REPLACE_ME','OECN_SMTP_FROM':'REPLACE_ME',
+                             'OECN_SMTP_PORT':'REPLACE_ME','OECN_SMTP_TLS':'1','OECN_SMTP_SSL':'1'}):
+                with self.subTest(smtp=bool(smtp)):
+                    config.write_text(json.dumps({**values,**smtp}),encoding='utf-8')
+                    result=subprocess.run([sys.executable,'tools/production.py','--config',str(config),
+                                           'check','--deploy','--fail-level','ERROR'],cwd=ROOT,
+                                          capture_output=True,text=True,timeout=30)
+                    self.assertEqual(result.returncode,0,result.stderr)
+            result=subprocess.run([sys.executable,'-c',
+                "import django; django.setup(); from django.conf import settings; assert settings.EMAIL_BACKEND == 'django.core.mail.backends.dummy.EmailBackend'"],
+                cwd=ROOT,env={**os.environ,**values,'OECN_TESTING':'0','DJANGO_SETTINGS_MODULE':'config.production'},
+                capture_output=True,text=True,timeout=15)
+            self.assertEqual(result.returncode,0,result.stderr)
+            for mode in ('local','smtp'):
+                with self.subTest(rejected_mode=mode):
+                    config.write_text(json.dumps({**values,'OECN_REGISTRATION_EMAIL_MODE':mode}),encoding='utf-8')
+                    result=subprocess.run([sys.executable,'tools/production.py','--config',str(config),'check'],
+                                          cwd=ROOT,capture_output=True,text=True,timeout=15)
+                    self.assertNotEqual(result.returncode,0)
+
+    def test_private_lan_http_login_and_origin_boundary(self):
+        with tempfile.TemporaryDirectory(prefix='oecn-lan-') as temporary:
+            data = Path(temporary) / 'data'
+            data.mkdir()
+            (data / 'secret.key').write_text('random-test-key-' * 8, encoding='ascii')
+            config = Path(temporary) / 'production.json'
+            values = {
+                'OECN_VAR_DIR': str(data), 'OECN_STATIC_ROOT': str(Path(temporary) / 'public' / 'static'),
+                'OECN_HOST': '172.18.0.195', 'OECN_LAN_ORIGIN': 'http://172.18.0.195:3030',
+                'OECN_REGISTRATION_EMAIL_MODE': 'smtp', 'OECN_SMTP_HOST': 'smtp.example.com',
+                'OECN_SMTP_USER': 'user', 'OECN_SMTP_PASSWORD': 'fake-test-password',
+                'OECN_SMTP_FROM': 'trade@example.com',
+            }
+            config.write_text(json.dumps(values), encoding='utf-8')
+            result = subprocess.run([sys.executable, 'tools/production.py', '--config', str(config),
+                                     'migrate', '--noinput'], cwd=ROOT, capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            script = '''
+import django,json,http.client
+django.setup()
+from django.conf import settings
+from accounts.models import User
+from config.wsgi import application
+from tools.production import SERVER_OPTIONS
+from waitress import create_server
+from threading import Thread
+from contextlib import closing
+from http.cookies import SimpleCookie
+User.objects.create_user(email='lan-test@example.com',password='LAN-test-password-123')
+assert settings.CSRF_TRUSTED_ORIGINS == ['http://172.18.0.195:3030']
+assert not settings.SECURE_SSL_REDIRECT and not settings.SECURE_HSTS_SECONDS
+server=create_server(application,**{**SERVER_OPTIONS,'listen':'127.0.0.1:0'})
+Thread(target=server.run,daemon=True).start()
+def request(path,method='GET',body=None,extra=None):
+    headers={'Host':'172.18.0.195:3030','X-Forwarded-Proto':'http'}
+    headers.update(extra or {})
+    with closing(http.client.HTTPConnection('127.0.0.1',int(server.effective_port),timeout=10)) as c:
+        c.request(method,path,body=body,headers=headers)
+        r=c.getresponse()
+        return r.status,dict(r.getheaders()),r.read()
+try:
+    status,headers,body=request('/health/')
+    assert status==200 and 'Strict-Transport-Security' not in headers,(status,headers)
+    assert request('/health/',extra={'Host':'untrusted.example.org'})[0]==400
+    assert request('/app/login/')[0]==200
+    status,headers,body=request('/app/api/session/')
+    assert status==200,(status,body)
+    cookies=SimpleCookie();cookies.load(headers['Set-Cookie'])
+    assert not cookies['oecn_csrf']['secure']
+    token=json.loads(body)['csrf_token']
+    extra={'Cookie':'oecn_csrf='+cookies['oecn_csrf'].value,'X-CSRFToken':token,
+           'Origin':'http://172.18.0.195:3030','Content-Type':'application/json'}
+    body=json.dumps({'email':'lan-test@example.com','password':'LAN-test-password-123'})
+    assert request('/app/api/login/','POST',body,{**extra,'Origin':'http://attacker.example.org'})[0]==403
+    status,headers,body=request('/app/api/login/','POST',body,extra)
+    assert status==200,(status,body)
+    cookies=SimpleCookie();cookies.load(headers['Set-Cookie'])
+    assert cookies['oecn_session']['httponly'] and not cookies['oecn_session']['secure']
+    assert cookies['oecn_session']['samesite']=='Strict'
+finally:
+    server.close();server.task_dispatcher.shutdown()
+'''
+            result = subprocess.run([sys.executable, '-c', script], cwd=ROOT,
+                                    env={**os.environ, **values, 'OECN_TESTING': '0', 'DJANGO_SETTINGS_MODULE': 'config.production'},
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            broken = [
+                {'OECN_HOST': '8.8.8.8', 'OECN_LAN_ORIGIN': 'http://8.8.8.8:3030'},
+                {'OECN_LAN_ORIGIN': 'http://172.18.0.196:3030'},
+                {'OECN_LAN_ORIGIN': 'http://172.18.0.195'},
+                {'OECN_LAN_ORIGIN': 'http://172.18.0.195:0'},
+                {'OECN_LAN_ORIGIN': 'http://172.18.0.195:65536'},
+                {'OECN_LAN_ORIGIN': 'http://172.18.0.195:3030/path'},
+                {'OECN_LAN_ORIGIN': 'http://user@172.18.0.195:3030'},
+            ]
+            for change in broken:
+                with self.subTest(change=change):
+                    config.write_text(json.dumps({**values, **change}), encoding='utf-8')
+                    result = subprocess.run([sys.executable, 'tools/production.py', '--config', str(config), 'check'],
+                                            cwd=ROOT, capture_output=True, text=True, timeout=15)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn('fake-test-password', result.stderr)
+
     def test_private_config_and_deploy_checks(self):
         with tempfile.TemporaryDirectory(prefix='oecn-production-') as temporary:
             data = Path(temporary) / 'data'

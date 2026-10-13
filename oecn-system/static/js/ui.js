@@ -40,6 +40,7 @@ export const money = (n, places) => {
   return `${str.slice(0, -places)}.${str.slice(-places)}`;
 };
 export const errors = {
+  registration_disabled: ['Self-registration is temporarily unavailable. Contact your administrator for an account.', '自助注册暂时关闭，请联系管理员开通账号。'],
   csrf_failed: ['Your session token expired. Refresh the page and try again; your entries are still here.', '会话校验已过期，请刷新后重试；本页填写内容仍在。'],
   session_changed: ['The signed-in account changed. Review the account before retrying; your entries are still here.', '登录账号已变化，请核对账号后重试；本页填写内容仍在。'],
   forbidden: ['You no longer have permission. Refresh or contact your administrator.', '你没有此操作权限，请刷新或联系管理员。'],
