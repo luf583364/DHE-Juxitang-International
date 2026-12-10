@@ -129,7 +129,7 @@
   }));
   $('#grade-search').addEventListener('input', renderProducts);
 
-  const inquiryURL = id => id ? '../?grade=' + encodeURIComponent(id) + '#inquiry' : '../#inquiry';
+  const inquiryURL = id => id ? '../workspace.html?grade=' + encodeURIComponent(id) + '#inquiry' : '../workspace.html#inquiry';
   const inquiryDialog = $('#inquiry-entry-dialog');
   function openInquiryDialog(target) {
     const productId = new URL(target, location.href).searchParams.get('grade');
@@ -140,7 +140,7 @@
       'Continue to the workspace to try the inquiry and quotation workflow with a sample PPH Y40 case.',
       '进入工作台，用 PPH Y40 示例体验询价和报价流程。'
     );
-    $('#inquiry-dialog-login').href = '../#inquiry';
+    $('#inquiry-dialog-login').href = '../workspace.html#inquiry';
     inquiryDialog.showModal();
   }
   $('#inquiry-dialog-close').addEventListener('click', () => inquiryDialog.close());

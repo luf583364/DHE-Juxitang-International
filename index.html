@@ -1,25 +1,112 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-type="software">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"><link rel="icon" href="brand-mark.png">
-<title>OECN · 操作台 V3 设计预览</title>
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="navigation.css"><script src="icons.js" defer></script><script src="shell.js" defer></script><script src="app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="OECN 国际采购平台项目展示，体验产品目录、询价报价和合同确认。">
+  <title>OECN · 国际采购平台项目展示</title>
+  <link rel="icon" href="brand-mark.png">
+  <style>
+    :root{color-scheme:light;--ink:#18271f;--muted:#4b5c50;--paper:#f1ede3;--line:#d4d2c5;--gold:#ceb27b;--display:Georgia,"Noto Serif SC","Songti SC",SimSun,serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    a{color:inherit;text-underline-offset:.22em}
+    a:focus-visible{outline:3px solid #aa7440;outline-offset:4px}
+    .wrap{width:min(100% - 72px,1312px);margin-inline:auto}
+    header,.hero{background:#101a15;color:var(--paper)}
+    header .wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:750;letter-spacing:.16em}
+    .brand img{width:38px;height:38px}
+    nav{display:flex;align-items:center;gap:24px;font-size:14px}
+    nav a{text-decoration:none}
+    nav a:hover{text-decoration:underline}
+    .hero .wrap{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;min-height:calc(100svh - 76px);gap:clamp(30px,6vw,88px);padding-block:50px}
+    .eyebrow{color:#73572d;font-size:13px;font-weight:650;letter-spacing:.08em;margin:0 0 16px}
+    .hero .eyebrow{color:#dec591}
+    h1,h2{font-family:var(--display);font-weight:500;line-height:1.16;margin:0}
+    h1{font-size:clamp(44px,5.5vw,79px);letter-spacing:-.04em}
+    h1 span{display:block;margin-top:12px;color:#dec591;font-size:.71em}
+    h2{font-size:clamp(32px,4vw,52px)}
+    .hero-copy>p:not(.eyebrow){margin:24px 0;color:#d4dbcd;max-width:31em}
+    .actions{display:flex;align-items:center;flex-wrap:wrap;gap:15px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:10px 17px;border:1px solid var(--gold);border-radius:7px;text-decoration:none;font-weight:650;transition:transform .18s,background .18s}
+    .button:hover{transform:translateY(-2px);background:#e5cfa3;color:#18271f}
+    .button:active{transform:translateY(0)}
+    .primary{background:var(--gold);color:#18271f}
+    .visual{display:block;overflow:hidden;border:1px solid #738071;border-radius:8px;background:#24362b}
+    .visual img{display:block;width:100%;height:auto;transition:transform .3s}
+    .visual:hover img{transform:scale(1.025)}
+    .flow{padding-block:clamp(55px,8vw,112px)}
+    .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;list-style:none;margin:35px 0 40px;padding:0}
+    .steps a{display:block;border-top:1px solid #aaa58e;padding-top:16px;text-decoration:none}
+    .steps a:hover h3{text-decoration:underline}
+    .steps h3{margin:0;font-size:19px}
+    .steps p{color:var(--muted);margin:7px 0 0;font-size:15px}
+    .detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:center;gap:clamp(26px,6vw,84px)}
+    .detail p{color:var(--muted)}
+    footer{border-top:1px solid var(--line)}
+    footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+    @media(max-width:760px){
+      .wrap{width:calc(100% - 36px)}
+      header .wrap{min-height:64px}
+      nav{gap:12px;font-size:13px}
+      .hero .wrap,.detail{grid-template-columns:1fr}
+      .hero .wrap{min-height:auto;padding-block:38px;gap:30px}
+      .steps{grid-template-columns:1fr;gap:16px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+  </style>
 </head>
 <body>
-<a class="skip-link" href="#page-content">跳到业务内容</a>
-<div class="preview-bar"><span><strong>设计预览 V3</strong><span class="preview-description">示例数据 · 操作仅用于演示</span></span><div><a href="./website/" style="color:inherit">产品官网</a><button data-action="journey">查看完整流程</button><button data-action="reset">重置演示</button></div></div>
-<div class="app">
-<aside class="sidebar"><a class="brand" href="#contract" aria-label="OECN 操作台预览"><img src="brand-mark.png" alt="" width="40" height="40"><span><strong>OECN</strong><small>ORIENTAL MATERIALS</small></span></a>
-<div class="workspace-label"><span class="workspace-avatar">OE</span><div><strong id="workspace-name">OECN 业务中心</strong><small id="workspace-role">销售工作台</small></div></div>
-<nav id="side-nav" aria-label="业务导航"></nav>
-<div class="sidebar-context" id="sidebar-case"></div><div class="sidebar-account" id="sidebar-account"></div>
-</aside>
-<div class="main-area">
-<header class="topbar"><div class="topbar-left"><button class="icon-button mobile-menu" data-action="mobile-navigation" aria-label="打开工作台导航"><span data-icon="overview"></span></button><span id="breadcrumb">订单与合同 / 合同准备</span></div><div class="topbar-right"><button class="workspace-search-button" data-action="search-workspace" aria-label="搜索工作台功能"><span data-icon="search"></span><span>查找功能</span><kbd>Ctrl K</kbd></button><button class="notification-button" data-action="notifications"><span data-icon="notifications"></span><span>通知</span><span class="nav-count" id="top-task-count">3</span></button><label class="role-picker"><span class="sr-only">预览角色</span><select id="role-select"><option value="sales">销售视角</option><option value="admin">管理员视角</option><option value="customer">客户视角</option></select></label><span class="avatar" id="account-avatar" aria-hidden="true">陈</span></div></header>
-<div class="content-scroll" id="content-scroll"><main id="page-content" tabindex="-1"></main></div>
-<footer class="actionbar" id="actionbar" aria-label="当前业务操作"></footer>
-</div></div>
-<div class="toast" id="toast" role="status" hidden></div>
-<dialog id="modal" aria-labelledby="modal-title"><div class="dialog-head"><h2 id="modal-title"></h2><button class="icon-button" data-action="close-dialog" aria-label="关闭弹窗">×</button></div><div id="modal-content"></div></dialog>
-<dialog id="nav-drawer" aria-labelledby="navigation-title"><div class="navigation-drawer-head"><h2 id="navigation-title">工作台导航</h2><button class="icon-button" data-action="close-navigation" aria-label="关闭导航">×</button></div><nav id="mobile-navigation" aria-label="移动端业务导航"></nav></dialog></body></html>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="./"><img src="brand-mark.png" width="38" height="38" alt="">OECN</a>
+      <nav aria-label="展示导航">
+        <a href="website/">产品官网</a>
+        <a href="workspace.html">业务工作台</a>
+        <a href="https://github.com/luf583364/DHE-Juxitang-International">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">OECN · 项目展示</p>
+          <h1 id="title">国际采购平台<span>从选材到合同确认</span></h1>
+          <p>面向聚丙烯与碳纤维采购。客户从产品目录发起询价，销售发布报价，企业审核和合同确认在同一工作台完成。</p>
+          <div class="actions">
+            <a class="button primary" href="website/">浏览产品官网 <span aria-hidden="true">↗</span></a>
+            <a class="button" href="workspace.html">体验业务工作台 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <a class="visual" href="workspace.html#dashboard" aria-label="体验管理员工作概览">
+          <img src="screenshots/admin-overview.jpg" width="1440" height="1000" alt="管理员工作概览，包含企业审核、待报价和合同待办">
+        </a>
+      </div>
+    </section>
+    <section class="wrap flow" aria-labelledby="flow-title">
+      <p class="eyebrow">业务流程</p>
+      <h2 id="flow-title">一笔询价如何成为订单</h2>
+      <ol class="steps">
+        <li><a href="workspace.html#inquiry"><h3>客户提交采购需求 ↗</h3><p>选择产品牌号，填写数量、交付时间和目的港。</p></a></li>
+        <li><a href="workspace.html#quoteReview"><h3>销售核对并发布报价 ↗</h3><p>明确价格、交期和贸易条款，保留各版报价。</p></a></li>
+        <li><a href="workspace.html#customerContract"><h3>客户确认合同 ↗</h3><p>查看正式合同及其版本，确认后进入后续流程。</p></a></li>
+      </ol>
+      <div class="detail">
+        <a class="visual" href="workspace.html#contract" aria-label="体验合同草稿与预览">
+          <img src="screenshots/sales-contract-workspace.jpg" width="1440" height="1000" loading="lazy" alt="合同工作台左侧填写草稿，右侧预览保存的合同版本">
+        </a>
+        <div>
+          <h2>合同草稿与预览</h2>
+          <p>用资料方案带入卖方与收款信息，补齐单笔订单缺项后预览合同。正式系统以 Django 管理权限、交易记录和合同版本，使用 SQLite 保存数据，并提供 Docker 部署方式。</p>
+          <a href="workspace.html#contract">打开合同场景 ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>交互演示使用示例数据，无需登录</span><a href="https://github.com/luf583364/DHE-Juxitang-International">查看项目代码 ↗</a></div></footer>
+</body>
+</html>
