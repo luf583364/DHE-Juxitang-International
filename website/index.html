@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore OECN polypropylene and carbon fiber grades. Select a material and prepare your request for quotation.">
+  <title>OECN · Polypropylene & Carbon Fiber</title>
+  <link rel="stylesheet" href="./static/catalog/base.css">
+  <style>.demo-notice{padding:7px 16px;text-align:center;background:#18261e;color:#ede9df;font-size:13px;line-height:1.5}</style>
+  <link rel="preload" href="./static/catalog/assets/fonts/manrope-latin-variable-v1.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./static/catalog/assets/fonts/source-han-header-sc-variable-v1.woff?v=materials-v1" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./static/catalog/sales.css?v=inquiry-entry-v2">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-zh="跳到主要内容">Skip to content</a>
+  <div class="demo-notice" data-zh="面试演示 · 使用示例数据">Interview demo · Sample data</div>
+  <main id="main-content">
+    <section class="screen is-active sales-home" id="top" data-screen="home" aria-label="OECN sales website">
+      <header class="sales-header">
+        <a class="sales-brand" href="#top" aria-label="OECN Home"><img class="sales-mark" src="./static/assets/dhe-brand-seal-sidebar.png" alt="" width="44" height="44"><span>OECN<small>ORIENTAL MATERIALS</small></span></a>
+        <nav id="sales-nav" aria-label="Main navigation">
+          <a href="#products" data-zh="产品目录">Products</a><a href="#selection" data-zh="选材支持">Material selection</a><a href="#contact" data-zh="联系我们">Contact</a><a class="workspace-link" data-workspace-link href="../" data-zh="业务工作台 ↗">Business workspace ↗</a>
+        </nav>
+        <div class="sales-header-actions"><button id="language-toggle" type="button" aria-label="切换为中文"><span>EN</span><i>/</i><span>中文</span></button><a class="sales-button gold header-quote" data-inquiry-link href="../#inquiry"><span data-zh="获取报价">Request a quote</span><i>↗</i></a><button id="sales-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sales-nav">☰</button></div>
+      </header>
+      <section class="sales-cover" aria-labelledby="cover-title">
+        <picture class="sales-cover-media">
+          <source media="(max-width: 900px) and (orientation: portrait)" srcset="./static/catalog/assets/homepage-cover-mobile-v1.webp" width="940" height="1672">
+          <img src="./static/catalog/assets/homepage-cover-v1.webp" alt="" width="1774" height="887" fetchpriority="high" decoding="async">
+        </picture>
+        <div class="sales-cover-copy">
+          <p class="sales-cover-materials">
+            <span data-zh="聚丙烯">Polypropylene</span>
+            <span aria-hidden="true">·</span>
+            <span data-zh="碳纤维">Carbon fiber</span>
+          </p>
+          <h1 id="cover-title"><span data-zh="好材料">Good materials.</span><br><em data-zh="连接下一次合作">Better together.</em></h1>
+        </div>
+        <a class="sales-text-link sales-cover-scroll" href="#materials"><span data-zh="探索材料">Explore the materials</span><i aria-hidden="true">↓</i></a>
+      </section>
+      <section class="sales-hero" id="materials" aria-labelledby="sales-title">
+        <div class="sales-hero-copy">
+          <p class="sales-eyebrow"><span class="little-line"></span><span data-zh="聚合物与先进材料">POLYMERS & ADVANCED MATERIALS</span></p>
+          <h2 id="sales-title"><span data-zh="聚丙烯。">Polypropylene.</span><br><em data-zh="碳纤维。">Carbon fiber.</em></h2>
+          <p class="sales-hero-lead" data-zh="从材料选型，到采购询价。找到你的产品型号，让我们了解下一次采购的需求。">From material selection to your next order. Find your grade. Tell us what your production needs.</p>
+          <div class="sales-hero-actions"><a class="sales-button gold magnetic" href="#products"><span data-zh="浏览产品">Explore the materials</span><i>↗</i></a><a class="sales-text-link" data-inquiry-link href="../#inquiry"><span data-zh="获取报价">Request a quote</span><i>→</i></a></div>
+          <div class="hero-product-links"><a href="#products" data-category-link="pp"><span>01</span><b data-zh="聚丙烯">Polypropylene</b><i>↘</i></a><a href="#products" data-category-link="cf"><span>02</span><b data-zh="碳纤维">Carbon fiber</b><i>↘</i></a></div>
+        </div>
+        <div class="sales-specimen" data-specimen="pp">
+          <img id="specimen-image" class="specimen-photo" src="./static/catalog/assets/polypropylene-natural-pellets-v1.png" alt="AI illustration of natural translucent polypropylene pellets; not a specific grade photograph" width="1254" height="1254" loading="lazy" decoding="async">
+          <canvas id="pellet-pile" width="600" height="580" role="img" tabindex="0" aria-label="Interactive polypropylene pile. Move the pointer, tap, or use arrow keys to push pellets; press R to reset." hidden></canvas>
+          <div id="carbon-fiber" role="button" tabindex="0" aria-label="Explore carbon fiber material detail" aria-pressed="false" hidden></div>
+          <div class="specimen-top"><span data-zh="材料形态">MATERIAL FORM</span><span>OECN / 01—02</span></div>
+          <div class="specimen-note"><span class="pile-hint" data-zh="移动鼠标或轻点，拨动颗粒">Move or tap to push the pellets</span><span class="carbon-hint" data-zh="悬停看细节 · 点击后拖动查看">Hover to inspect · click, then drag</span><span class="carbon-touch-hint" data-zh="轻点放大 · 再次轻点返回">Tap to magnify · tap again to return</span><span class="photo-hint" data-zh="悬停查看材质细节">Hover to explore the material</span></div>
+          <button id="pile-reset" type="button" hidden><span aria-hidden="true">↻</span> <span data-zh="重新堆起">Rebuild pile</span></button>
+          <button id="carbon-reset" type="button" hidden><span aria-hidden="true">↗</span> <span data-zh="完整视图">Full view</span></button>
+          <div class="specimen-caption" aria-live="polite"><span id="specimen-category">POLYPROPYLENE</span><strong id="specimen-model">PP</strong><small><span class="pile-hint" data-zh="3D 材料模拟 · 非具体牌号实拍">3D material study · not a grade photograph</span><span class="carbon-hint" data-zh="AI 材料示意图 · 非具体牌号实拍">AI material illustration · not a grade photograph</span><span class="photo-hint" data-zh="AI 材料示意图 · 非具体牌号实拍">AI material illustration · not a grade photograph</span></small></div>
+          <div class="specimen-tabs" role="group" aria-label="Material preview"><button type="button" data-specimen-tab="pp" class="is-active" aria-pressed="true">PP <span>01</span></button><button type="button" data-specimen-tab="cf" aria-pressed="false">CF <span>02</span></button></div>
+        </div>
+        <div class="hero-bottom"><span data-zh="为你的下一次生产选材">MATERIALS FOR WHAT YOU MAKE NEXT</span><a href="#products"><span data-zh="探索产品系列">Discover the collection</span><i>↓</i></a></div>
+      </section>
+
+      <section class="sales-products" id="products" aria-labelledby="products-title">
+        <div class="sales-section-heading reveal"><div><p class="sales-eyebrow" data-zh="01 / 产品系列">01 / THE COLLECTION</p><h2 id="products-title"><span data-zh="两类材料。">Two materials.</span><br><em data-zh="从需求开始选择。">Your starting point.</em></h2></div><p data-zh="直接按牌号查找，或从产品系列开始。选中型号，即可带着产品信息发起询价。">Know your grade? Find it here. Still exploring? Start with a material family and build your inquiry from there.</p></div>
+        <div class="family-grid reveal">
+          <article class="family-card" data-family="pp"><div class="family-art"><img src="./static/catalog/assets/polypropylene-natural-pellets-v1.png" alt="AI illustration of natural polypropylene pellets" data-image-family="pp" width="1254" height="1254" loading="lazy" decoding="async"></div><div class="family-card-top"><span>01 / PP</span><a href="#grade-index" data-category-link="pp" class="family-arrow" aria-label="Browse polypropylene grades">↗</a></div><div class="family-card-copy"><h3 data-zh="聚丙烯">Polypropylene</h3><p data-zh="从聚丙烯牌号开始，明确所需规格与采购需求。">Explore polypropylene grades and discuss the specification your production requires.</p><div class="family-models"></div><a class="sales-text-link" data-inquiry-link data-product="Polypropylene / PP" href="../#inquiry"><span data-zh="询价聚丙烯">Inquire about PP</span><i>→</i></a></div></article>
+          <article class="family-card" data-family="cf"><div class="family-art"><img src="./static/catalog/assets/carbon-fiber-tow-v1.png" alt="AI illustration of continuous black carbon fiber tow wound on a cardboard core" data-image-family="cf" width="1254" height="1254" loading="lazy" decoding="async"></div><div class="family-card-top"><span>02 / CF</span><a href="#grade-index" data-category-link="cf" class="family-arrow" aria-label="Browse carbon fiber grades">↗</a></div><div class="family-card-copy"><h3 data-zh="碳纤维">Carbon fiber</h3><p data-zh="从碳纤维型号开始，与销售沟通材料规格和项目需求。">Explore carbon fiber grades and discuss material requirements for your next project.</p><div class="family-models"></div><a class="sales-text-link" data-inquiry-link data-product="Carbon fiber / CF" href="../#inquiry"><span data-zh="询价碳纤维">Inquire about CF</span><i>→</i></a></div></article>
+        </div>
+
+        <div id="grade-index" class="grade-index">
+          <div class="grade-toolbar"><div class="grade-filters" role="group" aria-label="Filter material grades"><button type="button" class="is-active" data-grade-filter="all" aria-pressed="true" data-zh="全部型号">All grades</button><button type="button" data-grade-filter="pp" aria-pressed="false" data-zh="聚丙烯">Polypropylene</button><button type="button" data-grade-filter="cf" aria-pressed="false" data-zh="碳纤维">Carbon fiber</button></div><label class="grade-search"><span aria-hidden="true">⌕</span><input type="search" id="grade-search" placeholder="Search a grade, e.g. Y40" aria-label="Search material grades"><span id="grade-count" aria-live="polite">—</span></label></div>
+          <div class="grade-layout"><aside class="grade-preview" data-preview-family="pp" hidden><div class="grade-preview-art"><img id="grade-preview-image" src="./static/catalog/assets/polypropylene-natural-pellets-v1.png" alt="Illustration of natural polypropylene pellets" width="1254" height="1254" loading="lazy" decoding="async"></div><small class="material-image-note" data-zh="材料示意图·非具体牌号实拍">Material illustration · not a grade photograph</small><span class="sales-eyebrow" data-zh="所选型号">SELECTED GRADE</span><h3 id="grade-preview-model">—</h3><p id="grade-preview-family"></p><p id="grade-unit"></p><a id="grade-document" class="sales-text-link" hidden></a><p id="grade-description" class="grade-preview-note"></p><a id="grade-preview-quote" class="sales-button gold" data-inquiry-link  href="../#inquiry"><span data-zh="询价此型号">Quote this grade</span><i>↗</i></a></aside><div><div class="grade-list-head"><span data-zh="牌号 / 材料">GRADE / MATERIAL</span><span data-zh="选择与询价">SELECT & INQUIRE</span></div><p id="catalog-status" role="status" aria-live="polite"></p><button id="catalog-retry" class="sales-button dark" type="button" hidden data-zh="重新加载">Try again</button><div id="grade-list" aria-busy="true"></div><div class="grade-empty" hidden><h3 data-zh="没有找到匹配型号">No matching grade.</h3><p data-zh="试试其他关键词，或将所需型号告诉我们。">Try another search, or tell us the grade you need.</p><a class="sales-button dark" data-inquiry-link href="../#inquiry"><span data-zh="提交材料需求">Ask about a material</span><i>↗</i></a></div><p class="grade-footnote" data-zh="产品性能、供货情况及交易条件以销售确认和正式资料为准。">Specifications, availability and commercial terms are subject to confirmation.</p></div></div>
+        </div>
+      </section>
+
+      <section class="sales-selection reveal" id="selection" aria-labelledby="selection-title">
+        <figure class="sales-selection-media">
+          <img src="./static/catalog/assets/material-selection-v1.webp" alt="AI material illustration of translucent polypropylene pellets and woven carbon fiber ribbons" width="1448" height="1086" loading="lazy" decoding="async">
+        </figure>
+        <div class="sales-selection-copy">
+          <p class="sales-closing-label" data-zh="选材支持">Material selection</p>
+          <h2 id="selection-title"><span data-zh="从应用出发，">From application,</span><br><em data-zh="找到合适的材料。">to the right material.</em></h2>
+          <div class="sales-selection-lead">
+            <p data-zh="不同的产品与加工方式，对材料的要求也不同。围绕聚丙烯与碳纤维，我们从你的实际应用出发，一起明确性能需求与选材方向。">Every product and production process places different demands on a material. For polypropylene and carbon fiber, we start with your application to clarify the performance you need and the grades worth considering.</p>
+            <p data-zh="还没有确定型号？告诉我们最终产品、加工方式和关键性能要求。已有目标牌号，也可以进一步沟通材料规格、技术资料与交付安排。">Still choosing a grade? Tell us about your product, process and key performance requirements. If you already have a grade in mind, we can discuss specifications, technical information and delivery needs.</p>
+          </div>
+          <a class="sales-button gold" data-inquiry-link href="../#inquiry"><span data-zh="预览选材询价">Preview a material inquiry</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </section>
+      <section class="sales-contact reveal" id="contact" aria-labelledby="contact-title">
+        <div class="sales-contact-heading">
+          <p class="sales-closing-label" data-zh="联系我们">Contact us</p>
+          <h2 id="contact-title" data-zh="聊聊你的材料需求。">Let's talk materials.</h2>
+        </div>
+        <div class="sales-contact-channels">
+          <a class="sales-contact-email" data-inquiry-link href="../#inquiry" data-zh="查看示例询价 ↗">Explore a sample inquiry ↗</a>
+        </div>
+      </section>
+      <footer class="sales-footer">
+        <div class="sales-footer-main">
+          <div class="sales-footer-brand"><a class="sales-brand" href="#top"><img class="sales-mark" src="./static/assets/dhe-brand-seal-sidebar.png" alt="" width="44" height="44"><span>OECN<small>ORIENTAL MATERIALS</small></span></a><p data-zh="好材料，连接下一次合作。">Good materials for what you make next.</p></div>
+          <nav class="sales-footer-links" aria-label="Footer navigation"><a href="#products" data-zh="产品目录">Products</a><a href="#selection" data-zh="选材支持">Material selection</a><a href="#contact" data-zh="联系我们">Contact us</a><a data-workspace-link href="../"><span data-zh="业务工作台">Business workspace</span><i aria-hidden="true">↗</i></a></nav>
+          <address class="sales-footer-address"><span data-zh="中国 · 南京">Nanjing · China</span><span data-zh="江苏省南京市仙林大道徐庄软件园紫气路1号">No. 1 Ziqi Road, Xuzhuang Software Park, Xianlin Avenue, Nanjing, Jiangsu</span></address>
+        </div>
+        <div class="sales-footer-legal"><span data-zh="东华能源 版权所有 © 2026">© 2026 Oriental Energy. All rights reserved.</span><span data-zh="面试演示">Interview demo</span><a href="#top" class="sales-back-top"><span data-zh="返回顶部">Back to top</span><i aria-hidden="true">↑</i></a></div>
+      </footer>
+    </section>
+
+  </main>
+  <dialog id="inquiry-entry-dialog" class="inquiry-entry-dialog" aria-labelledby="inquiry-dialog-title" aria-describedby="inquiry-dialog-intro">
+    <div class="inquiry-dialog-top">
+      <span class="inquiry-dialog-eyebrow" data-zh="OECN / 演示">OECN / DEMO</span>
+      <button id="inquiry-dialog-close" class="inquiry-dialog-close" type="button" aria-label="Close" data-zh-label="关闭弹窗">×</button>
+      <div class="inquiry-dialog-product"><strong id="inquiry-dialog-model"></strong><span id="inquiry-dialog-family"></span></div>
+    </div>
+    <div class="inquiry-dialog-body">
+      <h2 id="inquiry-dialog-title" data-zh="预览询价流程">Preview the inquiry workflow</h2>
+      <p id="inquiry-dialog-intro"></p>
+      <div class="inquiry-dialog-actions">
+        <a id="inquiry-dialog-login" class="inquiry-dialog-login" href="../#inquiry"><span data-zh="进入演示询价">Open the sample inquiry</span><i aria-hidden="true">↗</i></a>
+      </div>
+    </div>
+    <div class="inquiry-dialog-footer">
+      <p class="inquiry-dialog-foot" data-zh="工作台使用虚构数据，演示操作仅在浏览器内生效。">The workspace uses fictional data. Demo actions stay in your browser.</p>
+      <button id="inquiry-dialog-browse" class="inquiry-dialog-browse" type="button" data-zh="继续浏览">Continue browsing</button>
+    </div>
+  </dialog>
+  <script src="./static/catalog/sales.js?v=interview-website" defer></script>
+  <script src="./static/catalog/pellet-renderer.js" defer></script>
+  <script src="./static/catalog/pellet-pile.js" defer></script>
+  <script src="./static/catalog/carbon-fiber.js" defer></script>
+</body>
+</html>
