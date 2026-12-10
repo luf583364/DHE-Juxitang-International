@@ -25,6 +25,8 @@ class AccountPageTests(TestCase):
             'http://testserver/app/?product=42#inquiry-new': '/app/?product=42#inquiry-new',
             '/app/?product=bad#inquiry-new': '/app/#inquiry-new',
             '/app/': '/app/',
+            '/app/api/documents/42/download/': '/app/api/documents/42/download/',
+            'http://testserver/app/api/documents/42/download/': '/app/api/documents/42/download/',
         }
         for authenticated in [False, True]:
             if authenticated:
@@ -42,6 +44,9 @@ class AccountPageTests(TestCase):
             'https://elsewhere.example/app/?product=42', '//elsewhere.example/app/',
             'http://[', 'javascript:alert(1)', '/app/api/accounts/',
             'https://testserver/app/?product=42', '/app/?product=１２',
+            '/app/api/documents/0/download/', '/app/api/documents/42/download/?next=//elsewhere.example',
+            '/app/api/documents/42/download/#inquiry-new',
+            'https://elsewhere.example/app/api/documents/42/download/',
         ]
         for authenticated in [False, True]:
             if authenticated:

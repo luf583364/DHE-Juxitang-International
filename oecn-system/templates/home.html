@@ -119,10 +119,10 @@
       <div id="inquiry-dialog-saved" class="inquiry-dialog-saved"><span aria-hidden="true">✓</span><span data-zh="已选型号会保留，登录后即可继续。">Your selected grade is saved for sign-in.</span></div>
       <div class="inquiry-dialog-actions">
         <a id="inquiry-dialog-login" class="inquiry-dialog-login" href="/app/login/"><span data-zh="登录并继续询价">Sign in and continue</span><i aria-hidden="true">↗</i></a>
-        <div class="inquiry-dialog-registration">
+        {% if registration_enabled %}<div class="inquiry-dialog-registration">
           <span data-zh="还没有企业账号？">New to OECN?</span>
           <a id="inquiry-dialog-register" class="inquiry-dialog-register" href="/app/register/"><span data-zh="注册企业账号">Create a company account</span><i aria-hidden="true">↗</i></a>
-        </div>
+        </div>{% else %}<p class="inquiry-dialog-registration" data-zh="自助注册暂时关闭，请联系管理员开通账号。">Self-registration is temporarily unavailable. Contact your administrator for an account.</p>{% endif %}
       </div>
     </div>
     <div class="inquiry-dialog-footer">

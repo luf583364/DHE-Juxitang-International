@@ -1,7 +1,10 @@
 from datetime import timedelta
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 import re
 from unittest.mock import patch
-from django.test import TestCase, Client, override_settings
+from django.db import connections
+from django.test import TestCase, TransactionTestCase, Client, override_settings
 from django.utils import timezone
 from accounts.models import User, Company, LoginThrottle, RegistrationChallenge, RegistrationMail
 from accounts.registration import digest, register_customer
@@ -188,3 +191,65 @@ class RegistrationTests(TestCase):
         self.assertNotIn('111111',send.call_args.args[0].body)
         self.assertFalse(RegistrationMail.objects.exists())
         self.assertEqual(len(RegistrationChallenge.objects.get().code_digest),64)
+
+
+@override_settings(REGISTRATION_EMAIL_MODE='smtp', DEFAULT_FROM_EMAIL='sender@example.test')
+class RegistrationDeliveryTests(TransactionTestCase):
+    set_captcha = RegistrationTests.set_captcha
+
+    def test_waiting_smtp_releases_write_lock_and_keeps_code_inactive_until_delivery(self):
+        for succeed in (True, False):
+            with self.subTest(succeed=succeed):
+                client = Client()
+                self.set_captcha(client)
+                email = f'waiting-{str(succeed).lower()}@example.test'
+                started, release = Event(), Event()
+                atomic_states = []
+                def send_email(message):
+                    atomic_states.append(connections['default'].in_atomic_block)
+                    started.set()
+                    if not release.wait(10):
+                        raise OSError('Test delivery timed out')
+                    if not succeed:
+                        raise OSError('Test delivery failure')
+                    return 1
+                def request_code():
+                    try:
+                        return client.post('/app/api/registration/code/',
+                            {'email':email,'captcha':'ABCDE'},content_type='application/json')
+                    finally:
+                        connections.close_all()
+                with patch('accounts.registration.EmailMessage.send', autospec=True, side_effect=send_email):
+                    with ThreadPoolExecutor(max_workers=1) as executor:
+                        result = executor.submit(request_code)
+                        try:
+                            self.assertTrue(started.wait(5))
+                            Company.objects.create(name='Business write while SMTP waits')
+                            self.assertEqual(atomic_states, [False])
+                            self.assertTrue(RegistrationChallenge.objects.filter(email=email).exists())
+                            self.assertFalse(RegistrationChallenge.objects.filter(
+                                email=email,expires_at__gt=timezone.now()).exists())
+                        finally:
+                            release.set()
+                        response = result.result(timeout=10)
+                self.assertEqual(response.status_code, 200 if succeed else 503)
+                if succeed:
+                    self.assertTrue(RegistrationChallenge.objects.filter(
+                        email=email,expires_at__gt=timezone.now()).exists())
+                else:
+                    self.assertFalse(RegistrationChallenge.objects.filter(email=email).exists())
+
+    def test_failed_old_delivery_does_not_remove_a_newer_challenge(self):
+        self.set_captcha(self.client)
+        def replace_then_fail(message):
+            RegistrationChallenge.objects.filter(email='new@example.test').update(
+                code_digest=digest('new@example.test:333333'),
+                sent_at=timezone.now()+timedelta(seconds=61),
+                expires_at=timezone.now()+timedelta(minutes=10))
+            raise OSError('Old delivery failed')
+        with patch('accounts.registration.EmailMessage.send', autospec=True, side_effect=replace_then_fail):
+            response = self.client.post('/app/api/registration/code/',
+                {'email':'new@example.test','captcha':'ABCDE'},content_type='application/json')
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(RegistrationChallenge.objects.get(email='new@example.test').code_digest,
+                         digest('new@example.test:333333'))

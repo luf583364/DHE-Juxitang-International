@@ -1,6 +1,8 @@
 # DHE-Juxitang-International
 
-东华能源聚烯堂国际业务网站与业务工作台。当前版本 **1.0.0**，保存日期 **2026-10-09**，发布标签 **v1.0.0**。
+东华能源聚烯堂国际业务网站与业务工作台。
+
+[在线体验业务工作台](https://luf583364.github.io/oecn-interview-demo/) · 使用示例数据，无需登录。点击「查看完整流程」可预览从企业审核、询价报价到合同确认的各个环节，也可以在右上角切换管理员、销售和客户视角。
 
 本地目录名称：`e-juxitang-international`。网站现有页面品牌仍使用 OECN；这次目录与仓库重命名不改变业务页面文案。
 
@@ -44,7 +46,7 @@ python -m venv .venv
 在已安装 Docker 的 Ubuntu 服务器上安装并登录 GitHub CLI，然后获取固定版本：
 
 ```bash
-gh repo clone luf583364/DHE-Juxitang-International /opt/oecn/repo -- --branch v1.0.0 --single-branch --depth 1
+gh repo clone luf583364/DHE-Juxitang-International /opt/oecn/repo -- --branch v1.0.0.1 --single-branch --depth 1
 cd /opt/oecn/repo/oecn-system
 git describe --tags --exact-match
 ```
@@ -71,4 +73,4 @@ git describe --tags --exact-match
 
 ## 后续版本
 
-`main` 为主分支，历史标签为 `0.1.0`、`0.2.0`，本次为 `v1.0.0`。后续改动验证后发布；发布时更新 `VERSION`、`CHANGELOG.md` 并创建新的标签，保留历史标签不变。
+`main` 为主分支。已发布标签包括 `0.1.0`、`0.2.0`、`v1.0.0` 和 `v1.0.0.1`。发布新标签时更新 `VERSION` 和 `CHANGELOG.md`。

@@ -73,28 +73,37 @@ def send_code(request):
     now=timezone.now()
     identity=session_identity(request)
     code='111111' if settings.REGISTRATION_EMAIL_MODE=='local' else f'{secrets.randbelow(1000000):06d}'
-    try:
-        with transaction.atomic():
-            previous=RegistrationChallenge.objects.filter(email=email).first()
-            if previous and previous.sent_at>now-timedelta(seconds=60):
-                return JsonResponse({'error':'registration_cooldown'},status=429)
-            challenge,_=RegistrationChallenge.objects.update_or_create(email=email,defaults={
-                'session_digest':identity,'code_digest':digest(email+':'+code),'expires_at':now+timedelta(minutes=10),
-                'sent_at':now,'attempts':0,'consumed_at':None})
-            # Do not deliver codes for an existing account; keep the public response identical.
-            if not User.objects.filter(email=email).exists():
-                body=f'OECN registration code: {code}\nValid for 10 minutes. Do not share this code.'
-                if settings.REGISTRATION_EMAIL_MODE=='smtp':
-                    connection=get_connection('django.core.mail.backends.smtp.EmailBackend',timeout=15)
-                    sent=EmailMessage('OECN registration verification',body,settings.DEFAULT_FROM_EMAIL,[email],connection=connection).send()
-                    if sent!=1:
-                        raise OSError('No email delivered')
-                else:
-                    RegistrationMail.objects.filter(expires_at__lte=now).delete()
-                    RegistrationMail.objects.filter(recipient=email).delete()
-                    RegistrationMail.objects.create(recipient=email,body=body,expires_at=challenge.expires_at)
-    except (OSError,smtplib.SMTPException):
-        return JsonResponse({'error':'registration_delivery_failed'},status=503)
+    with transaction.atomic():
+        previous=RegistrationChallenge.objects.filter(email=email).first()
+        if previous and previous.sent_at>now-timedelta(seconds=60):
+            return JsonResponse({'error':'registration_cooldown'},status=429)
+        # Do not deliver codes for an existing account; keep the public response identical.
+        deliver=not User.objects.filter(email=email).exists()
+        smtp=deliver and settings.REGISTRATION_EMAIL_MODE=='smtp'
+        challenge,_=RegistrationChallenge.objects.update_or_create(email=email,defaults={
+            'session_digest':identity,'code_digest':digest(email+':'+code),
+            'expires_at':now if smtp else now+timedelta(minutes=10),
+            'sent_at':now,'attempts':0,'consumed_at':None})
+        if deliver:
+            body=f'OECN registration code: {code}\nValid for 10 minutes. Do not share this code.'
+            if not smtp:
+                RegistrationMail.objects.filter(expires_at__lte=now).delete()
+                RegistrationMail.objects.filter(recipient=email).delete()
+                RegistrationMail.objects.create(recipient=email,body=body,expires_at=challenge.expires_at)
+    if smtp:
+        # Reserve the cooldown first; only activate this exact code after delivery, without holding a DB lock.
+        pending=RegistrationChallenge.objects.filter(pk=challenge.pk,session_digest=identity,
+            code_digest=challenge.code_digest,sent_at=now,consumed_at__isnull=True)
+        try:
+            connection=get_connection('django.core.mail.backends.smtp.EmailBackend',timeout=15)
+            sent=EmailMessage('OECN registration verification',body,settings.DEFAULT_FROM_EMAIL,[email],connection=connection).send()
+            if sent!=1:
+                raise OSError('No email delivered')
+        except (OSError,smtplib.SMTPException):
+            pending.delete()
+            return JsonResponse({'error':'registration_delivery_failed'},status=503)
+        if not pending.update(expires_at=timezone.now()+timedelta(minutes=10)):
+            return JsonResponse({'error':'registration_delivery_failed'},status=503)
     return JsonResponse({'sent':True,'delivery':settings.REGISTRATION_EMAIL_MODE})
 
 

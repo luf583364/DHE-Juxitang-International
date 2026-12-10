@@ -227,6 +227,25 @@ class InquiryLayoutTests(LiveServerTestCase):
         finally:
             connections.close_all()
 
+    def test_unsent_change_request_requires_confirmation_before_leaving(self):
+        page = self.login(self.case.customer.email)
+        inquiry = self.rows[1]
+        self.route(page, f'inquiry-{inquiry.pk}', '.submitted-record')
+        page.locator('#toggle-change-request').click()
+        note = page.locator('#request-change [name=note]')
+        note.fill('Keep this unsent delivery change')
+        page.evaluate('() => {window.leavePrompts=0;window.confirm=()=>{window.leavePrompts++;return false;};}')
+        page.locator('#navigation [data-nav=orders]').click()
+        expect(page).to_have_url(self.live_server_url + f'/app/#inquiry-{inquiry.pk}')
+        expect(note).to_have_value('Keep this unsent delivery change')
+        self.assertEqual(page.evaluate('window.leavePrompts'), 1)
+        page.evaluate('() => {window.confirm=()=>{window.leavePrompts++;return true;};}')
+        page.locator('#navigation [data-nav=orders]').click()
+        expect(page.locator('.order-list')).to_be_visible()
+        self.assertEqual(page.evaluate('window.leavePrompts'), 2)
+        self.assertEqual(page.request.get(self.live_server_url + f'/app/api/inquiries/{inquiry.pk}/')
+                         .json()['change_requests'], [])
+
     def create_incomplete_quote(self):
         try:
             return self._create_incomplete_quote()

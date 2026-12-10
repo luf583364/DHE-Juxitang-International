@@ -149,6 +149,20 @@ class InquiryTests(TestCase):
             event__target=f'inquiry:{inquiry.pk}').values_list('recipient_id', flat=True))
         self.assertEqual(recipients, {self.sales.pk, self.admin.pk})
 
+    def test_change_request_falls_back_to_active_admin_when_sales_is_inactive_or_unassigned(self):
+        inquiry = self.submit()
+        User.objects.create_user('inactive-admin@example.test', role='admin', is_active=False)
+        for assignment in ('active', 'inactive', 'unassigned'):
+            with self.subTest(assignment=assignment):
+                self.sales.is_active = assignment == 'active'
+                self.sales.save(update_fields=['is_active'])
+                self.company.assigned_sales = self.sales if assignment != 'unassigned' else None
+                self.company.save(update_fields=['assigned_sales'])
+                change = request_change(actor=self.customer, inquiry_id=inquiry.pk, note=assignment)
+                recipients = set(Notification.objects.filter(event__target=f'inquiry_change:{change.pk}')
+                                 .values_list('recipient_id', flat=True))
+                self.assertEqual(recipients, {self.sales.pk} if assignment == 'active' else {self.admin.pk})
+
     def test_unassigned_submission_notifies_admin_and_event_failure_rolls_back(self):
         self.company.assigned_sales = None
         self.company.save(update_fields=['assigned_sales'])

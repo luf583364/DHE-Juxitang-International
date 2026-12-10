@@ -36,8 +36,9 @@ def customer_actor(actor):
 
 
 def responsible_recipients(company):
-    if company.assigned_sales_id:
-        return User.objects.filter(pk=company.assigned_sales_id, is_active=True)
+    sales = User.objects.filter(pk=company.assigned_sales_id, role=User.Role.SALES, is_active=True)
+    if sales.exists():
+        return sales
     return User.objects.filter(role=User.Role.ADMIN, is_active=True)
 
 

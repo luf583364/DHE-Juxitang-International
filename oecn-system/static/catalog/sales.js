@@ -67,7 +67,7 @@
       try {
         const response = await fetch('/app/api/session/', {credentials: 'same-origin'});
         const session = response.ok ? await response.json() : null;
-        location.href = session?.user ? documentLink.href : '/app/login/?next=' + encodeURIComponent('/app/?product=' + product.id + '#products');
+        location.href = session?.user ? documentLink.href : '/app/login/?next=' + encodeURIComponent(documentLink.getAttribute('href'));
       } catch (_) {
         $('#catalog-status').textContent = text('Unable to check your session. Please try again.', '无法确认登录状态，请重试。');
       }
@@ -167,7 +167,8 @@
       : text('Sign in to choose a grade and send your requirements to our sales team.', '登录后选择产品型号，填写采购需求并提交给销售。');
     $('#inquiry-dialog-saved').hidden = !product;
     $('#inquiry-dialog-login').href = loginURL(target);
-    $('#inquiry-dialog-register').href = '/app/register/?next=' + encodeURIComponent(target);
+    const registrationLink = $('#inquiry-dialog-register');
+    if (registrationLink) registrationLink.href = '/app/register/?next=' + encodeURIComponent(target);
     inquiryDialog.showModal();
   }
   $('#inquiry-dialog-close').addEventListener('click', () => inquiryDialog.close());

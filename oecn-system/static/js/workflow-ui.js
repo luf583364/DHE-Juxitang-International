@@ -272,7 +272,8 @@ const draftRevision=record=>JSON.stringify([record?.kind,record?.data?.revision,
 const editableForms=new Set(['inquiry-form','quote-form','company-form','contract-details-form','direct-order-form']);
 export function rememberDraft(root,route,record) {
   if([...root.querySelectorAll('input[type=file]')].some(input=>input.files.length))return false;
-  const forms=[...root.querySelectorAll('form[data-dirty="1"]')].filter(form=>editableForms.has(form.id));
+  const forms=[...root.querySelectorAll('form[data-dirty="1"]')];
+  if(forms.some(form=>!editableForms.has(form.id)))return false;
   if(!forms.length)return true;
   drafts.set(route,{revision:draftRevision(record),forms:forms.map(form=>({id:form.id,values:[...form.elements].filter(el=>el.name&&!['password','file','hidden'].includes(el.type)&&!el.disabled).map(el=>({name:el.name,value:el.value,checked:el.checked,type:el.type}))}))});
   if(drafts.size>8)drafts.delete(drafts.keys().next().value);

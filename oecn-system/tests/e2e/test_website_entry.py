@@ -1,15 +1,20 @@
 """Public website to authenticated inquiry, using an isolated random-port server."""
 import secrets
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
 from django.conf import settings
 from django.core.management import call_command
+from django.db import connections
 from django.test import LiveServerTestCase, override_settings
 from playwright.sync_api import expect, sync_playwright
 
 from tests.factories import account_case
 from trading.models import Product
+from documents.services import store_document
+from documents.tests.test_storage import pdf_upload
 
 
 @override_settings(MIDDLEWARE=[
@@ -86,6 +91,40 @@ class WebsiteEntryBrowserTests(LiveServerTestCase):
         expect(self.page.locator('#inquiry-form')).to_be_visible()
         expect(self.page.locator('#organization-name')).to_have_text('Company purchasing space')
 
+    def test_registration_setting_matches_home_dialog_and_login(self):
+        target = f'/app/?product={self.product.pk}#inquiry-new'
+        for mode in ('local', 'smtp', 'disabled'):
+            with self.subTest(mode=mode), override_settings(REGISTRATION_EMAIL_MODE=mode):
+                self.page.goto(self.live_server_url + '/')
+                self.page.locator('.grade-row[data-code="PPH Y40"] .grade-quote').click()
+                dialog = self.page.locator('#inquiry-entry-dialog')
+                expect(dialog).to_be_visible()
+                expect(dialog.locator('#inquiry-dialog-login')).to_have_attribute(
+                    'href', '/app/login/?next=' + quote(target, safe=''))
+                if mode == 'disabled':
+                    expect(dialog.locator('#inquiry-dialog-register')).to_have_count(0)
+                    expect(dialog).to_contain_text('Self-registration is temporarily unavailable')
+                    self.page.locator('#inquiry-dialog-close').click()
+                    self.page.locator('#language-toggle').click()
+                    self.page.locator('.header-quote').click()
+                    expect(dialog).to_be_visible()
+                    expect(dialog).to_contain_text('自助注册暂时关闭，请联系管理员开通账号。')
+                    expect(dialog.locator('#inquiry-dialog-register')).to_have_count(0)
+                    self.page.locator('#inquiry-dialog-close').click()
+                    self.page.locator('#language-toggle').click()
+                    self.page.locator('.grade-row[data-code="PPH Y40"] .grade-quote').click()
+                else:
+                    expect(dialog.locator('#inquiry-dialog-register')).to_have_attribute(
+                        'href', '/app/register/?next=' + quote(target, safe=''))
+                dialog.locator('#inquiry-dialog-login').click()
+                self.page.wait_for_url(lambda url: '/app/login/?next=' in url)
+                expect(self.page.locator('.registration-entry a')).to_have_count(
+                    0 if mode == 'disabled' else 1)
+                if mode == 'disabled':
+                    self.sign_in()
+                    self.page.wait_for_url(self.live_server_url + target)
+                    expect(self.page.locator('[name=product_id]')).to_have_value(str(self.product.pk))
+
     def test_signed_in_customer_goes_directly_to_selected_inquiry(self):
         self.page.goto(self.live_server_url + '/app/login/')
         self.sign_in()
@@ -94,6 +133,31 @@ class WebsiteEntryBrowserTests(LiveServerTestCase):
         self.page.locator('.grade-row[data-code="PPH Y40"] .grade-quote').click()
         self.page.wait_for_url(self.live_server_url + f'/app/?product={self.product.pk}#inquiry-new')
         expect(self.page.locator('[name=product_id]')).to_have_value(str(self.product.pk))
+
+    def test_technical_document_download_continues_after_sign_in(self):
+        def attach_document():
+            try:
+                document = store_document(actor=self.case.admin, company_id=None, kind='product',
+                                          uploaded_file=pdf_upload())
+                Product.objects.filter(pk=self.product.pk).update(technical_document=document)
+                return document.pk
+            finally:
+                connections.close_all()
+        with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                document_id = executor.submit(attach_document).result()
+            target = f'/app/api/documents/{document_id}/download/'
+            self.page.goto(self.live_server_url + '/')
+            self.page.locator('.grade-row[data-code="PPH Y40"] .grade-select').click()
+            self.page.locator('#grade-document').click()
+            self.page.wait_for_url(self.live_server_url + '/app/login/?next=' + quote(target, safe=''))
+            with self.page.expect_download() as pending:
+                self.sign_in()
+            download = pending.value
+            self.assertIsNone(download.failure())
+            self.assertEqual(download.url, self.live_server_url + target)
+            self.assertTrue(Path(download.path()).read_bytes().startswith(b'%PDF'))
+            expect(self.page.locator('#inquiry-form')).to_have_count(0)
 
     def test_contact_section_opens_customer_service(self):
         self.page.goto(self.live_server_url + '/#contact')

@@ -1,3 +1,4 @@
+import re
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from django.conf import settings
@@ -8,12 +9,17 @@ from django.views.decorators.http import require_GET
 
 
 def login_target(request):
-    """Restore only supported workspace destinations, for both login paths."""
+    """Preserve supported workspace and document destinations after sign-in."""
     target = request.GET.get('next', '/app/')
     if not url_has_allowed_host_and_scheme(target, {request.get_host()}, require_https=request.is_secure()):
         return '/app/'
     parsed = urlsplit(target)
-    if parsed.path != '/app/' or (parsed.scheme and parsed.scheme != request.scheme):
+    if parsed.scheme and parsed.scheme != request.scheme:
+        return '/app/'
+    if (re.fullmatch(r'/app/api/documents/[1-9][0-9]*/download/', parsed.path)
+            and not parsed.query and not parsed.fragment):
+        return parsed.path
+    if parsed.path != '/app/':
         return '/app/'
     product = parse_qs(parsed.query).get('product', [''])[0]
     if product and product.isascii() and product.isdecimal():
